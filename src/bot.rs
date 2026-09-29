@@ -1234,6 +1234,10 @@ impl EventHandler for Bot {
         self.run_automod_rule_event(&ctx, "onAutomodRuleUpdate", rule).await;
     }
 
+    async fn auto_moderation_rule_delete(&self, ctx: Context, rule: Rule) {
+        self.run_automod_rule_event(&ctx, "onAutomodRuleDelete", rule).await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
