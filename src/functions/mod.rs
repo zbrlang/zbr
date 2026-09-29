@@ -2459,6 +2459,11 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
         min_args: 3,
         max_args: 3,
     });
+    registry.insert("regexCapture".to_string(), FnMeta {
+        func: string::regexCapture::run,
+        min_args: 3,
+        max_args: 3,
+    });
     registry.insert("padLeft".to_string(), FnMeta {
         func: string::padLeft::run,
         min_args: 2,
