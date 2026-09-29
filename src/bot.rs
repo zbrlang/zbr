@@ -1085,6 +1085,35 @@ impl EventHandler for Bot {
         self.run_event_command(&ctx, "onThreadUpdate", context).await;
     }
 
+    async fn thread_delete(
+        &self,
+        ctx: Context,
+        thread: PartialGuildChannel,
+        _full_thread_data: Option<GuildChannel>
+    ) {
+        let mut options = HashMap::new();
+        options.insert("parentID".to_string(), thread.parent_id.to_string());
+        options.insert("type".to_string(), format!("{:?}", thread.kind));
+
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: thread.id.to_string(),
+            guild_id: thread.guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onThreadDelete".to_string(),
+            trigger_message_id: Some(thread.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onThreadDelete", context).await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
