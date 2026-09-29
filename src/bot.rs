@@ -1238,6 +1238,34 @@ impl EventHandler for Bot {
         self.run_automod_rule_event(&ctx, "onAutomodRuleDelete", rule).await;
     }
 
+    async fn auto_moderation_action_execution(&self, ctx: Context, execution: ActionExecution) {
+        let mut options = HashMap::new();
+        options.insert("ruleID".to_string(), execution.rule_id.to_string());
+        options.insert("action".to_string(), format!("{:?}", execution.action));
+        options.insert("triggerType".to_string(), format!("{:?}", execution.trigger_type));
+        if let Some(message_id) = execution.message_id {
+            options.insert("messageID".to_string(), message_id.to_string());
+        }
+
+        let context = RunContext {
+            author_id: execution.user_id.to_string(),
+            username: String::new(),
+            channel_id: execution.channel_id.map(|c| c.to_string()).unwrap_or_default(),
+            guild_id: execution.guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onAutomodAction".to_string(),
+            trigger_message_id: execution.message_id.map(|m| m.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onAutomodAction", context).await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
