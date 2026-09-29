@@ -132,6 +132,18 @@ async fn total_shard_count(ctx: &Context) -> u64 {
     runners.len() as u64
 }
 
+fn thread_options(thread: &GuildChannel) -> HashMap<String, String> {
+    let mut options = HashMap::new();
+    options.insert("threadID".to_string(), thread.id.to_string());
+    options.insert("name".to_string(), thread.name.to_string());
+    options.insert(
+        "parentID".to_string(),
+        thread.parent_id.map(|p| p.to_string()).unwrap_or_default()
+    );
+    options.insert("type".to_string(), format!("{:?}", thread.kind));
+    options
+}
+
 impl Bot {
     async fn run_event_command(&self, ctx: &Context, trigger: &str, context: RunContext) {
         let commands = self.commands.read().await;
