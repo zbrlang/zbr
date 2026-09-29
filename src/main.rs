@@ -117,7 +117,10 @@ async fn main() {
         GatewayIntents::GUILD_MEMBERS |
         GatewayIntents::GUILD_MODERATION |
         GatewayIntents::GUILDS |
-        GatewayIntents::GUILD_VOICE_STATES;
+        GatewayIntents::GUILD_VOICE_STATES |
+        GatewayIntents::AUTO_MODERATION_CONFIGURATION |
+        GatewayIntents::AUTO_MODERATION_EXECUTION |
+        GatewayIntents::GUILD_MESSAGE_POLLS;
 
     let mut client = Client::builder(&token, intents)
         .event_handler(bot).await
