@@ -145,6 +145,31 @@ fn thread_options(thread: &GuildChannel) -> HashMap<String, String> {
 }
 
 impl Bot {
+    async fn run_stage_event(&self, ctx: &Context, trigger: &str, stage: StageInstance) {
+        let mut options = HashMap::new();
+        options.insert("topic".to_string(), stage.topic.clone());
+        options.insert("privacy".to_string(), format!("{:?}", stage.privacy_level));
+        options.insert("discoverable".to_string(), stage.discoverable_disabled.to_string());
+
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: stage.channel_id.to_string(),
+            guild_id: stage.guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: trigger.to_string(),
+            trigger_message_id: Some(stage.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(ctx, trigger, context).await;
+    }
+
     async fn run_event_command(&self, ctx: &Context, trigger: &str, context: RunContext) {
         let commands = self.commands.read().await;
         if
