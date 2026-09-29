@@ -1045,6 +1045,26 @@ impl EventHandler for Bot {
         self.run_event_command(&ctx, "onAuditLogEntry", context).await;
     }
 
+    async fn thread_create(&self, ctx: Context, thread: GuildChannel) {
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: thread.id.to_string(),
+            guild_id: thread.guild_id.to_string(),
+            message: String::new(),
+            options: thread_options(&thread),
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onThreadCreate".to_string(),
+            trigger_message_id: Some(thread.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onThreadCreate", context).await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
