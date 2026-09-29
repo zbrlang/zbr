@@ -995,6 +995,56 @@ impl EventHandler for Bot {
         self.run_event_command(&ctx, "onVoiceStateUpdate", context).await;
     }
 
+    async fn guild_audit_log_entry_create(
+        &self,
+        ctx: Context,
+        entry: AuditLogEntry,
+        guild_id: GuildId
+    ) {
+        let mut options = HashMap::new();
+        options.insert("entryID".to_string(), entry.id.to_string());
+        options.insert("action".to_string(), format!("{:?}", entry.action));
+        options.insert("actionCode".to_string(), entry.action.num().to_string());
+        options.insert(
+            "targetID".to_string(),
+            entry.target_id.map(|t| t.to_string()).unwrap_or_default()
+        );
+        options.insert("reason".to_string(), entry.reason.clone().unwrap_or_default());
+        let channel_id = entry.options
+            .as_ref()
+            .and_then(|o| o.channel_id)
+            .map(|c| c.to_string())
+            .unwrap_or_default();
+        if !channel_id.is_empty() {
+            options.insert("channelID".to_string(), channel_id.clone());
+        }
+        if
+            let Some(rule_name) = entry.options
+                .as_ref()
+                .and_then(|o| o.auto_moderation_rule_name.clone())
+        {
+            options.insert("automodRuleName".to_string(), rule_name);
+        }
+
+        let context = RunContext {
+            author_id: entry.user_id.to_string(),
+            username: String::new(),
+            channel_id,
+            guild_id: guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onAuditLogEntry".to_string(),
+            trigger_message_id: Some(entry.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onAuditLogEntry", context).await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
