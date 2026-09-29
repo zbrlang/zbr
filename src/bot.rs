@@ -27,6 +27,8 @@ use serenity::model::gateway::Ready;
 use serenity::model::channel::{ PartialGuildChannel, StageInstance };
 use serenity::model::event::{ MessagePollVoteAddEvent, MessagePollVoteRemoveEvent };
 use serenity::model::guild::Member;
+use serenity::model::guild::audit_log::AuditLogEntry;
+use serenity::model::guild::automod::{ ActionExecution, Rule };
 use serenity::model::id::{ EmojiId, GuildId };
 use serenity::model::prelude::{
     Guild,
