@@ -1143,6 +1143,10 @@ impl EventHandler for Bot {
         self.run_stage_event(&ctx, "onStageInstanceCreate", stage_instance).await;
     }
 
+    async fn stage_instance_update(&self, ctx: Context, stage_instance: StageInstance) {
+        self.run_stage_event(&ctx, "onStageInstanceUpdate", stage_instance).await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
