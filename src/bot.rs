@@ -1065,6 +1065,26 @@ impl EventHandler for Bot {
         self.run_event_command(&ctx, "onThreadCreate", context).await;
     }
 
+    async fn thread_update(&self, ctx: Context, _old: Option<GuildChannel>, new: GuildChannel) {
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: new.id.to_string(),
+            guild_id: new.guild_id.to_string(),
+            message: String::new(),
+            options: thread_options(&new),
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onThreadUpdate".to_string(),
+            trigger_message_id: Some(new.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onThreadUpdate", context).await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
