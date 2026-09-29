@@ -170,6 +170,33 @@ impl Bot {
         self.run_event_command(ctx, trigger, context).await;
     }
 
+    async fn run_automod_rule_event(&self, ctx: &Context, trigger: &str, rule: Rule) {
+        let mut options = HashMap::new();
+        options.insert("ruleID".to_string(), rule.id.to_string());
+        options.insert("name".to_string(), rule.name.clone());
+        options.insert("eventType".to_string(), format!("{:?}", rule.event_type));
+        options.insert("trigger".to_string(), format!("{:?}", rule.trigger));
+        options.insert("enabled".to_string(), rule.enabled.to_string());
+
+        let context = RunContext {
+            author_id: rule.creator_id.to_string(),
+            username: String::new(),
+            channel_id: String::new(),
+            guild_id: rule.guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: trigger.to_string(),
+            trigger_message_id: Some(rule.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(ctx, trigger, context).await;
+    }
+
     async fn run_event_command(&self, ctx: &Context, trigger: &str, context: RunContext) {
         let commands = self.commands.read().await;
         if
