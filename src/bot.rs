@@ -1175,6 +1175,30 @@ impl EventHandler for Bot {
         self.run_event_command(&ctx, "onPollVoteAdd", context).await;
     }
 
+    async fn poll_vote_remove(&self, ctx: Context, event: MessagePollVoteRemoveEvent) {
+        let mut options = HashMap::new();
+        options.insert("messageID".to_string(), event.message_id.to_string());
+        options.insert("answerID".to_string(), event.answer_id.get().to_string());
+
+        let context = RunContext {
+            author_id: event.user_id.to_string(),
+            username: String::new(),
+            channel_id: event.channel_id.to_string(),
+            guild_id: event.guild_id.map(|g| g.to_string()).unwrap_or_default(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onPollVoteRemove".to_string(),
+            trigger_message_id: Some(event.message_id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onPollVoteRemove", context).await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
