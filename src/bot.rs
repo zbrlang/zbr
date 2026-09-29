@@ -24,6 +24,8 @@ use serenity::builder::{
 use serenity::gateway::ActivityData;
 use serenity::model::application::{ CommandOptionType, Interaction };
 use serenity::model::gateway::Ready;
+use serenity::model::channel::{ PartialGuildChannel, StageInstance };
+use serenity::model::event::{ MessagePollVoteAddEvent, MessagePollVoteRemoveEvent };
 use serenity::model::guild::Member;
 use serenity::model::id::{ EmojiId, GuildId };
 use serenity::model::prelude::{
