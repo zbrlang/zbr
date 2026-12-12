@@ -133,6 +133,18 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Diagnose npm auth
+        continue-on-error: true
+        run: |
+          echo "token identity:"
+          npm whoami --registry=https://registry.npmjs.org || echo "  REJECTED - token expired, revoked or truncated"
+          echo "access to main package:"
+          npm access get status @zbrlang/zbr --registry=https://registry.npmjs.org || echo "  NO ACCESS - token scope may not cover @zbrlang"
+          echo "access to platform package:"
+          npm access get status @zbrlang/zbr-darwin-arm64 --registry=https://registry.npmjs.org || echo "  NO ACCESS - token scope may not cover @zbrlang"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
       - name: Update versions and publish platform packages
         run: |
           VERSION=${{ steps.tag_version.outputs.VERSION }}
