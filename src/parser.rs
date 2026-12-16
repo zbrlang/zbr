@@ -25,7 +25,7 @@ fn strip_inline_comments(line: &str) -> &str {
             '}' => {
                 depth -= 1;
             }
-            '/' if depth == 0 => {
+            '/' if depth == 0 && !line[..i].ends_with(':') => {
                 if let Some(&(_, next)) = chars.peek() {
                     if next == '/' {
                         return line[..i].trim_end();
@@ -64,6 +64,10 @@ pub fn parse_line(line: &str, registry: Option<&HashMap<String, FnMeta>>) -> Opt
     Some(Node::Concat(segments))
 }
 
+fn is_escapable(c: char) -> bool {
+    matches!(c, '{' | '}' | ';' | '\\' | 'Z')
+}
+
 fn parse_template(line: &str, registry: Option<&HashMap<String, FnMeta>>) -> Vec<Node> {
     let mut segments = Vec::new();
     let mut chars = line.char_indices().peekable();
@@ -97,62 +101,40 @@ fn parse_template(line: &str, registry: Option<&HashMap<String, FnMeta>>) -> Vec
             continue;
         }
 
-        if ch.is_alphabetic() {
-            // Identify the full identifier name
-            let mut name_end = i + 1;
-            let mut name_chars = line[i + 1..].char_indices().peekable();
-            while let Some((_, c)) = name_chars.next() {
-                if c.is_alphanumeric() {
-                    name_end += 1;
-                } else {
-                    break;
-                }
-            }
+        if ch == 'Z' {
+            let name_end = line[i..]
+                .find(|c: char| !c.is_ascii_alphanumeric())
+                .map_or(line.len(), |offset| i + offset);
             let name = &line[i..name_end];
 
-            // Check for brace
-            let has_brace = line[name_end..].starts_with('{');
-
-            if has_brace {
-                // Look for call end
+            if line[name_end..].starts_with('{') {
                 let rest = &line[i..];
                 if let Some(end) = find_call_end(rest) {
-                    let call_str = &rest[..end];
-                    if let Some(node) = parse_call(call_str, registry) {
+                    if let Some(node) = parse_call(&rest[..end], registry) {
                         if !current.is_empty() {
                             segments.push(Node::StringLiteral(current.clone()));
                             current.clear();
                         }
                         segments.push(node);
-                        let skip = end - 1;
-                        for _ in 0..skip {
+                        while chars.peek().is_some_and(|&(j, _)| j < i + end) {
                             chars.next();
                         }
                         continue;
                     }
                 }
-            } else if let Some(reg) = registry {
-                // No brace, check registry for zero-arg function (only for Z-names to keep backward compat?)
-                // The user said: "regardless of whether it starts with Z or not."
-                // I will apply this to all.
-                if let Some(meta) = reg.get(if name.starts_with('Z') { &name[1..] } else { name }) {
-                    if meta.min_args == 0 {
-                        if !current.is_empty() {
-                            segments.push(Node::StringLiteral(current.clone()));
-                            current.clear();
-                        }
-                        segments.push(Node::FunctionCall {
-                            name: name.to_string(),
-                            args: Vec::new(),
-                        });
-                        // skip past the name
-                        let skip = name_end - i - 1;
-                        for _ in 0..skip {
-                            chars.next();
-                        }
-                        continue;
-                    }
+            } else if registry.and_then(|reg| reg.get(&name[1..])).is_some_and(|meta| meta.min_args == 0) {
+                if !current.is_empty() {
+                    segments.push(Node::StringLiteral(current.clone()));
+                    current.clear();
                 }
+                segments.push(Node::FunctionCall {
+                    name: name.to_string(),
+                    args: Vec::new(),
+                });
+                while chars.peek().is_some_and(|&(j, _)| j < name_end) {
+                    chars.next();
+                }
+                continue;
             }
         }
         current.push(ch);
@@ -175,8 +157,12 @@ fn find_call_end(s: &str) -> Option<usize> {
     }
 
     let mut depth = 0;
-    for (i, ch) in s[brace_pos..].char_indices() {
+    let mut chars = s[brace_pos..].char_indices().peekable();
+    while let Some((i, ch)) = chars.next() {
         match ch {
+            '\\' => {
+                chars.next_if(|&(_, next)| is_escapable(next));
+            }
             '{' => {
                 depth += 1;
             }
@@ -230,8 +216,12 @@ fn parse_arg(s: &str, registry: Option<&HashMap<String, FnMeta>>) -> Node {
 fn extract_args(s: &str) -> Option<String> {
     let mut depth = 1;
     let mut end = 0;
-    for (i, ch) in s.char_indices() {
+    let mut chars = s.char_indices().peekable();
+    while let Some((i, ch)) = chars.next() {
         match ch {
+            '\\' => {
+                chars.next_if(|&(_, next)| is_escapable(next));
+            }
             '{' => {
                 depth += 1;
             }
@@ -265,8 +255,9 @@ fn split_args(s: &str) -> Vec<String> {
         // Escape sequences inside arguments
         if ch == '\\' {
             if let Some(&next) = chars.peek() {
-                if next == '{' || next == '}' || next == ';' || next == '\\' || next == 'Z' {
+                if is_escapable(next) {
                     chars.next();
+                    current.push(ch);
                     current.push(next);
                     continue;
                 }
@@ -295,4 +286,78 @@ fn split_args(s: &str) -> Vec<String> {
 
     args.push(current.trim().to_string());
     args
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn registry() -> HashMap<String, FnMeta> {
+        let mut registry = HashMap::new();
+        crate::functions::register(&mut registry);
+        registry
+    }
+
+    fn shape(node: &Node) -> String {
+        match node {
+            Node::StringLiteral(text) => format!("\"{text}\""),
+            Node::FunctionCall { name, args } => {
+                let args: Vec<String> = args.iter().map(shape).collect();
+                format!("{}({})", name.trim_start_matches('Z'), args.join(", "))
+            }
+            Node::Concat(parts) => parts.iter().map(shape).collect::<Vec<_>>().join(" + "),
+            #[allow(unreachable_patterns)]
+            _ => "other".to_string(),
+        }
+    }
+
+    fn parsed(line: &str) -> String {
+        shape(&parse_line(line, Some(&registry())).expect("line should parse"))
+    }
+
+    #[test]
+    fn registry_names_have_no_z_prefix() {
+        let wrong: Vec<String> = registry().into_keys().filter(|name| name.starts_with('Z')).collect();
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    #[test]
+    fn plain_words_are_not_functions() {
+        for line in ["I went shopping today", "What time is it", "Check your username"] {
+            assert_eq!(parsed(line), format!("\"{line}\""));
+        }
+    }
+
+    #[test]
+    fn functions_with_z_still_run() {
+        assert_eq!(parsed("Pong! Zping ms"), "\"Pong! \" + ping() + \" ms\"");
+        assert_eq!(parsed("Zreply{hi Zusername}"), "reply(\"hi \" + username())");
+        assert_eq!(parsed("ZuserLocale"), "userLocale()");
+    }
+
+    #[test]
+    fn links_are_not_comments() {
+        let line = "Go to https://zbrlang.tech now";
+        assert_eq!(parsed(line), format!("\"{line}\""));
+        assert_eq!(parsed("hello // note"), "\"hello\"");
+    }
+
+    #[test]
+    fn non_english_text_is_kept() {
+        for line in ["café", "नमस्ते", "😀 ok"] {
+            assert_eq!(parsed(line), format!("\"{line}\""));
+        }
+        assert_eq!(parsed("Zreply{café} and more"), "reply(\"café\") + \" and more\"");
+        assert_eq!(parsed("Zusernameलाई"), "username() + \"लाई\"");
+    }
+
+    #[test]
+    fn escapes_work_inside_arguments() {
+        assert_eq!(parsed(r"Zreply{\Zusername}"), "reply(\"Zusername\")");
+        assert_eq!(parsed(r"Zreply{a \} b}"), "reply(\"a } b\")");
+        assert_eq!(parsed(r"Zreply{a \{ b}"), "reply(\"a { b\")");
+        assert_eq!(parsed(r"Zreply{a\;b}"), "reply(\"a;b\")");
+        assert_eq!(parsed(r"Zreply{a\\b}"), r#"reply("a\b")"#);
+        assert_eq!(parsed(r"Zreply{\d+}"), r#"reply("\d+")"#);
+    }
 }
