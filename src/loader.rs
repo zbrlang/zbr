@@ -37,7 +37,7 @@ fn get_brace_change(s: &str) -> i32 {
     let mut depth = 0;
     let mut chars = s.char_indices().peekable();
     while let Some((i, ch)) = chars.next() {
-        if ch == '/' && depth == 0 {
+        if ch == '/' && depth == 0 && !s[..i].ends_with(':') {
             if let Some(&(_, next)) = chars.peek() {
                 if next == '/' {
                     break;
