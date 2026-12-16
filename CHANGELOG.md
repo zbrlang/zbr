@@ -2,6 +2,80 @@
 
 All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.tech/docs/changelog) website.
 
+## v1.9.0 - The Web Revamp
+
+This release is a full redesign of everything around ZBR on the web: the website, the documentation, the webapp and the server that runs your bots, along with a long list of fixes. The language itself is unchanged, so your `.zbr` files work as before.
+
+### Website
+
+#### A new look
+- Black and white throughout, with square edges, hard borders and offset shadows.
+- A new set of fonts: Unbounded for headings, Inter for the interface, Space Grotesk for text and Instrument Serif for intro lines.
+- Every page opens with its name built out of particles that move aside when you hover over them.
+- A custom cursor, a loading screen and animations that follow your scrolling. Motion is turned off if your system asks for reduced motion.
+
+#### Homepage
+- Rebuilt from scratch, with a live demo, features, quick start, engine, functions, triggers, editors and FAQ sections.
+- A playground that lets you try ZBR code in the browser.
+- A navigation bar that jumps between sections.
+
+#### Other pages
+- Redesigned the API, Extensions, Support Bot, Contact, Privacy and Terms pages.
+- Added a custom 404 page and a new footer.
+
+### Documentation
+
+- Replaced Nextra with our own docs pages, kept quiet and simple for long reading.
+- New search across every function and trigger.
+- A sidebar and an "On this page" list that stay in view, with the current section highlighted as you scroll.
+- Copy buttons on code blocks, a light and dark switch and a link back to the main site.
+- Pages are now plain markdown. `scripts/generate-docs.mjs` still generates the function and trigger pages.
+
+### Webapp
+
+#### Redesign
+- Every screen has been redesigned, including login, with a layout built for long sessions.
+- A top bar with breadcrumbs, a bot switcher and a way back from every page.
+- Search with `Ctrl+K` to jump to any page, bot or command.
+
+#### New features
+- **Bot overview**: running state, time left, counts, a setup checklist, recent commands and an invite link.
+- **Command templates**: Ping, Greeting, Dice roll, Embed, Slash command and Welcome message.
+- **Function browser**: search every function beside the editor and click to insert it.
+- **Commands**: duplicate, import `.zbr` files and download them.
+- **Variables**: copy the code that reads a variable, and export all of them as JSON.
+- **Projects**: import a project ZIP into an existing bot.
+- A new 404 page and dashboard footer.
+
+### API
+
+- Endpoints are served at `api.zbrlang.tech/<endpoint>`.
+- `api.zbrlang.tech` and `zbrlang.tech/api` both show the API page.
+
+### Fixes
+
+#### Running bots
+- A bot that crashes on startup now shows the reason, and no longer stays marked as running or blocks you from starting another.
+- Restarting a bot no longer inherits the previous run's two hour timer.
+- Deleting a running bot now stops it.
+- Saving the status page no longer resets the running state.
+
+#### Commands and variables
+- Two variables with the same name can no longer stop a bot from starting.
+- Commands with the same name no longer overwrite each other.
+- Editing or deleting something that no longer exists now gives a clear error and keeps counts correct.
+
+#### Project import
+- Slash command options and scope are kept.
+- Importing twice no longer duplicates variables.
+- Broken or oversized ZIP files are rejected with a clear message.
+
+### Security
+
+- Stricter input checks in the webapp and the server.
+- Better handling of tokens and server secrets.
+- The server no longer runs as root.
+
 ## v1.8.6 - Regex Capture & Event Triggers
 
 This release adds 3 regex functions for working with capture groups, plus 13 new triggers for audit logs, threads, stages, polls, and automod.
