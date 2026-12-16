@@ -30,8 +30,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             return FnOutput::error("editChannelPerms", format!("permission '{}' must be prefixed with +, -, or /", arg));
         }
 
-        let prefix = &arg[0..1];
-        let perm_name = &arg[1..];
+        let prefix = arg.get(..1).unwrap_or("");
+        let perm_name = arg.get(1..).unwrap_or("");
 
         if prefix != "+" && prefix != "-" && prefix != "/" {
             return FnOutput::error("editChannelPerms", format!("permission '{}' must be prefixed with +, -, or /", arg));
