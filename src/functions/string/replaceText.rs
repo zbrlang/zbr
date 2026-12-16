@@ -15,22 +15,12 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         return FnOutput::Text(text.clone());
     }
 
-    let result = if amount < 0 {
-        text.replace(sample.as_str(), new.as_str())
-    } else {
-        let mut out = text.clone();
-        let mut count = 0i64;
-        while count < amount {
-            match out.find(sample.as_str()) {
-                Some(pos) => {
-                    out.replace_range(pos..pos + sample.len(), new);
-                    count += 1;
-                }
-                None => break,
-            }
-        }
-        out
-    };
+    let limit = if amount < 0 { usize::MAX } else { amount as usize };
+    let matches = text.matches(sample.as_str()).take(limit).count();
+    if text.len().saturating_add(matches.saturating_mul(new.len())) > crate::functions::MAX_TEXT {
+        return FnOutput::error("replaceText", "result is too long");
+    }
+    let result = text.replacen(sample.as_str(), new.as_str(), limit);
 
     FnOutput::Text(result)
 }
