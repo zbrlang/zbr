@@ -17,7 +17,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     with_json(ctx, |obj| match obj {
         None => FnOutput::Text(String::new()),
         Some(v) => {
-            let indent_str = " ".repeat(indent);
+            let indent_str = " ".repeat(indent.min(16));
             let formatter = serde_json::ser::PrettyFormatter::with_indent(indent_str.as_bytes());
             let mut buf = Vec::new();
             let mut ser = serde_json::Serializer::with_formatter(&mut buf, formatter);
