@@ -11,6 +11,10 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let pad_char = args.get(2).and_then(|s| s.chars().next()).unwrap_or(' ');
     let side = args.get(3).map(|s| s.to_lowercase()).unwrap_or_else(|| "right".to_string());
 
+    if width > crate::functions::MAX_TEXT {
+        return FnOutput::error("pad", "width is too large");
+    }
+
     let len = text.chars().count();
     if len >= width {
         return FnOutput::Text(text.clone());
