@@ -25,7 +25,7 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let result = (part / total) * 100.0;
     
     let output = match decimals {
-        Some(d) => format!("{:.1$}", result, d as usize),
+        Some(d) => format!("{:.1$}", result, d.clamp(0, 20) as usize),
         None => result.to_string(),
     };
 
