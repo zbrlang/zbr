@@ -8,6 +8,10 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("padLeft", crate::error_messages::required(2, "width")),
     };
     let pad_char: char = args.get(2).and_then(|s| s.chars().next()).unwrap_or(' ');
+    if width > crate::functions::MAX_TEXT {
+        return FnOutput::error("padLeft", "width is too large");
+    }
+
     let char_count = text.chars().count();
     if char_count >= width {
         return FnOutput::Text(text);
