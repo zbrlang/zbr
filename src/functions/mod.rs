@@ -50,6 +50,8 @@ use crate::context::FnMeta;
 use crate::context::FnOutput;
 use std::collections::HashMap;
 
+pub const MAX_TEXT: usize = 100_000;
+
 pub fn register(registry: &mut HashMap<String, FnMeta>) {
     // context
     registry.insert("username".to_string(), FnMeta {
@@ -2527,21 +2529,21 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
         min_args: 1,
         max_args: 2,
     });
-    registry.insert("ZmessageLink".to_string(), FnMeta {
+    registry.insert("messageLink".to_string(), FnMeta {
         func: message::messageLink::run,
         min_args: 1,
         max_args: 2,
     });
 
     // Invites
-    registry.insert("ZfetchInvite".to_string(), FnMeta {
+    registry.insert("fetchInvite".to_string(), FnMeta {
         func: invites::fetchInvite::run,
         min_args: 1,
         max_args: 1,
     });
 
     // Users extras
-    registry.insert("ZuserLocale".to_string(), FnMeta {
+    registry.insert("userLocale".to_string(), FnMeta {
         func: users::userLocale::run,
         min_args: 0,
         max_args: 1,
