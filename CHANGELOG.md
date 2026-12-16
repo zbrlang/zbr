@@ -2,6 +2,31 @@
 
 All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.tech/docs/changelog) website.
 
+## v1.9.1 - Parser & Function Fixes
+
+A bug fix release for the engine.
+
+### Breaking
+
+- Functions must now be written with their `Z` prefix. A bare word such as `username` or `ping` is now plain text.
+
+### Parser
+
+- Ordinary words are no longer run as functions, so "shopping today" stays as written.
+- Accented letters, emoji and other non-English text no longer crash the engine or cut off the text around a function.
+- `\Z`, `\{`, `\}` and `\;` now work inside function arguments.
+- Links such as `https://example.com` are no longer cut off as comments.
+- Fixed `ZuserLocale`, `ZmessageLink` and `ZfetchInvite`, which could not run.
+
+### Functions
+
+- Invalid input, such as an ID of `0`, now returns an error instead of crashing.
+- `ZrepeatText`, `Zpad`, `ZpadLeft`, `ZpadRight` and `ZreplaceText` are limited to 100,000 characters, so they can no longer run the bot out of memory.
+- `ZreplaceText` no longer loops over its own replacements.
+- Fixed crashes in `ZroleGrant`, `ZmodifyRolePerms`, `ZeditChannelPerms`, `Zclamp`, `Zpercent`, `ZtimeFormat` and `ZspliceText`.
+- `Zgcd`, `Zlcm`, `ZtimeDiff` and `ZrelativeTime` handle very large numbers safely.
+- `Zcalculate` rejects overly long expressions.
+
 ## v1.9.0 - The Web Revamp
 
 This release is a full redesign of everything around ZBR on the web: the website, the documentation, the webapp and the server that runs your bots, along with a long list of fixes. The language itself is unchanged, so your `.zbr` files work as before.
