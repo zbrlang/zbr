@@ -3,10 +3,10 @@ use super::helpers::parse_i64;
 
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let a = match parse_i64(&args[0], "lcm", 1, "a") {
-        Ok(v) => v.abs(), Err(e) => return e,
+        Ok(v) => v.unsigned_abs(), Err(e) => return e,
     };
     let b = match parse_i64(&args[1], "lcm", 2, "b") {
-        Ok(v) => v.abs(), Err(e) => return e,
+        Ok(v) => v.unsigned_abs(), Err(e) => return e,
     };
 
     if a == 0 || b == 0 {
@@ -23,6 +23,8 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         x
     };
 
-    let result = (a / gcd) * b;
-    FnOutput::Text(result.to_string())
+    match (a / gcd).checked_mul(b) {
+        Some(result) => FnOutput::Text(result.to_string()),
+        None => FnOutput::error("lcm", "result is too large"),
+    }
 }
