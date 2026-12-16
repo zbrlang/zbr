@@ -357,7 +357,14 @@ impl Runtime {
                                 )
                             );
                         }
-                        Ok((meta.func)(resolved, &self.context))
+                        let func = meta.func;
+                        let context = &self.context;
+                        let called = std::panic::catch_unwind(
+                            std::panic::AssertUnwindSafe(|| func(resolved, context))
+                        );
+                        Ok(called.unwrap_or_else(|_| {
+                            FnOutput::error(name.trim_start_matches('Z'), "invalid input")
+                        }))
                     }
                     None => Err(format!("Z{} - Unknown function", name)),
                 }
@@ -877,5 +884,67 @@ impl Runtime {
         self.aliases.insert(alias_name, aliased_node);
 
         Ok(FnOutput::Empty)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+
+    fn ctx() -> DiscordContext {
+        DiscordContext {
+            author_id: "1".into(), username: "é".into(), channel_id: "2".into(), guild_id: "3".into(),
+            message: "!cmd héllo 😀".into(), options: Default::default(), bot_id: "4".into(), db: None,
+            embed: Default::default(), http: None, cache: Default::default(), consumed_embeds: Default::default(),
+            options_list: vec![], trigger: Some("!cmd".into()), timezone: Arc::new(tokio::sync::Mutex::new("UTC".to_string())), async_tasks: Default::default(), modal_values: Default::default(), selected_values: Default::default(),
+            temp_vars: Default::default(), var_cache: Default::default(), command_name: "c".into(),
+            cooldown_labels: Default::default(), pending_reactions: Default::default(), trigger_message_id: None,
+            split_text: Default::default(), execution_start: std::time::Instant::now(), shard_latency: None,
+            shard_id: 0, total_shards: 1, allowed_user_mentions: Default::default(),
+            allowed_role_mentions: Default::default(), ephemeral: Default::default(), use_channel: Default::default(),
+            http_headers: Default::default(), http_last_status: Default::default(), http_last_body: Default::default(),
+            json_object: Default::default(), suppress_error_text: Default::default(),
+            suppress_error_embed: Default::default(), components: Default::default(), custom_id: None,
+        }
+    }
+
+    fn run(line: &str) -> String {
+        let mut runtime = Runtime::new(ctx());
+        let node = crate::parser::parse_line(line, Some(&runtime.registry)).expect("line should parse");
+        match runtime.evaluate(node) {
+            Ok(FnOutput::Text(text)) => text,
+            Ok(FnOutput::Error(error)) | Ok(FnOutput::UserError(error)) | Err(error) => format!("error: {error}"),
+            _ => String::new(),
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn bad_input_gives_an_error_instead_of_a_panic() {
+        for line in ["ZserverName{0}", "ZguildExists{0}", "ZtimeFormat{9223372036854775807;%Y}", "ZcreationDate{1;%é}"] {
+            assert!(run(line).starts_with("error:"), "{line} gave {}", run(line));
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn huge_text_is_refused() {
+        for line in [
+            "ZrepeatText{a;999999999999}",
+            "Zpad{a;999999999999}",
+            "ZpadLeft{a;999999999999}",
+            "ZpadRight{a;999999999999}",
+        ] {
+            assert!(run(line).starts_with("error:"), "{line} gave {}", run(line));
+        }
+        assert_eq!(run("ZrepeatText{ab;3}"), "ababab");
+        assert_eq!(run("ZreplaceText{a a a;a;aa;999999999999}"), "aa aa aa");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn maths_edges_do_not_panic() {
+        assert!(run("Zclamp{1;5;0}").starts_with("error:"));
+        assert_eq!(run("Zgcd{12;18}"), "6");
+        assert_eq!(run("Zlcm{4;6}"), "12");
+        assert_eq!(run("ZtimeDiff{10;4}"), "6");
     }
 }
