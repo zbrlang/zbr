@@ -10,5 +10,9 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         Err(_) => return FnOutput::error("repeatText", error_messages::expected_number(2, "count", &args[1])),
     };
 
+    if text.len().saturating_mul(count) > crate::functions::MAX_TEXT {
+        return FnOutput::error("repeatText", "result is too long");
+    }
+
     FnOutput::Text(text.repeat(count))
 }
