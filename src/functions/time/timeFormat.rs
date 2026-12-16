@@ -15,7 +15,10 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let timezone_str = args.get(2).map(|s| s.as_str()).unwrap_or("UTC");
     
     let tz: Tz = timezone_str.parse().unwrap_or(Tz::UTC);
-    let dt = Utc.timestamp_opt(ts, 0).unwrap().with_timezone(&tz);
+    let dt = match Utc.timestamp_opt(ts, 0).single() {
+        Some(time) => time.with_timezone(&tz),
+        None => return FnOutput::error("timeFormat", "timestamp is out of range"),
+    };
     
     FnOutput::Text(dt.format(format).to_string())
 }
