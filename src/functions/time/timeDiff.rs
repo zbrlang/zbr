@@ -12,7 +12,7 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         Some(n) => n,
         None => return FnOutput::error("timeDiff", crate::error_messages::required(2, "timestamp2")),
     };
-    let diff = (t1 - t2).abs();
+    let diff = t1.abs_diff(t2);
     let unit = args.get(2).map(|s| s.as_str()).unwrap_or("seconds");
     let result = match unit {
         "minutes" => diff / 60,
