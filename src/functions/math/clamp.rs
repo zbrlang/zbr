@@ -12,6 +12,10 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         Ok(v) => v, Err(e) => return e,
     };
 
+    if min.is_nan() || max.is_nan() || min > max {
+        return FnOutput::error("clamp", "min must not be greater than max");
+    }
+
     let result = value.clamp(min, max);
     FnOutput::Text(result.to_string())
 }
