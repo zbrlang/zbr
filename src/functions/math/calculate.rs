@@ -14,6 +14,10 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     if expr.is_empty() {
         return FnOutput::error("calculate", crate::error_messages::required(1, "expression"));
     }
+    let nesting = expr.chars().filter(|&c| c == '(' || c == '*').count();
+    if expr.len() > 2000 || nesting > 200 {
+        return FnOutput::error("calculate", "expression is too long");
+    }
     let input: Vec<char> = expr.chars().collect();
     let mut pos = 0usize;
     match parse_expr(&input, &mut pos) {
