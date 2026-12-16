@@ -31,7 +31,7 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     };
 
     let replacement = &args[3];
-    let end = (start + length).min(text_len);
+    let end = start.saturating_add(length).min(text_len);
 
     let mut result = String::with_capacity(text.len() + replacement.len());
     result.push_str(&chars[0..start].iter().collect::<String>());
