@@ -9,7 +9,7 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     };
     
     let now = Utc::now().timestamp();
-    let diff = now - ts;
+    let diff = now.saturating_sub(ts);
     
     let result = if diff < 0 {
         "in the future".to_string()
