@@ -32,8 +32,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             return FnOutput::error("roleGrant", format!("role '{}' must be prefixed with + or -", arg));
         }
 
-        let prefix = &arg[0..1];
-        let rid_str = &arg[1..];
+        let prefix = arg.get(..1).unwrap_or("");
+        let rid_str = arg.get(1..).unwrap_or("");
 
         if prefix != "+" && prefix != "-" {
             return FnOutput::error("roleGrant", format!("role '{}' must be prefixed with + or -", arg));
