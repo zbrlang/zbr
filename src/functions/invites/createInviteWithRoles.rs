@@ -1,5 +1,4 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::builder::CreateInvite;
 use serenity::model::id::{ChannelId, RoleId};
 
 /// ZcreateInviteWithRoles{channelID;roleIDs;maxAgeDays?}
@@ -41,7 +40,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             if trimmed.is_empty() {
                 None
             } else {
-                trimmed.parse::<u64>().ok().map(RoleId::new)
+                trimmed.parse::<u64>().ok().map(crate::ids::new::<RoleId>)
             }
         })
         .collect();
@@ -66,7 +65,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 "role_ids": role_ids
             });
 
-            http.create_invite(ChannelId::new(cid), &map, None)
+            http.create_invite(crate::ids::new::<ChannelId>(cid), &map, None)
                 .await
                 .map(|inv| inv.code)
                 .map_err(|e| {

@@ -22,7 +22,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .invites(&http)
                 .await
                 .map_err(|e| format!("{}", e))

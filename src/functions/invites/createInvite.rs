@@ -33,7 +33,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let builder = CreateInvite::new().max_uses(max_uses).max_age(max_age);
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .create_invite(&http, builder)
                 .await
                 .map(|inv| inv.code)
