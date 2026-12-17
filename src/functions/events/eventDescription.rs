@@ -33,8 +33,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid)
-                .scheduled_event(&http, ScheduledEventId::new(eid), false)
+            crate::ids::new::<GuildId>(gid)
+                .scheduled_event(&http, crate::ids::new::<ScheduledEventId>(eid), false)
                 .await
                 .map_err(|e| format!("{}", e))
         })

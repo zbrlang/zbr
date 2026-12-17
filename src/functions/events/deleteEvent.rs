@@ -26,8 +26,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid)
-                .delete_scheduled_event(&http, ScheduledEventId::new(eid))
+            crate::ids::new::<GuildId>(gid)
+                .delete_scheduled_event(&http, crate::ids::new::<ScheduledEventId>(eid))
                 .await
                 .map_err(|e| {
                     crate::error_messages::action_failed_reason("delete event", &e.to_string())

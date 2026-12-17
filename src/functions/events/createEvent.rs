@@ -49,6 +49,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             )
         }
     };
+    if !(0..=253402300799).contains(&start_unix) {
+        return FnOutput::error("createEvent", "invalid Unix timestamp");
+    }
     let timestamp = match Timestamp::from_unix_timestamp(start_unix) {
         Ok(ts) => ts,
         Err(_) => return FnOutput::error("createEvent", "invalid Unix timestamp"),
@@ -67,11 +70,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         tokio::runtime::Handle::current().block_on(async move {
             let mut builder =
                 CreateScheduledEvent::new(ScheduledEventType::Voice, &name, timestamp)
-                    .channel_id(ChannelId::new(cid));
+                    .channel_id(crate::ids::new::<ChannelId>(cid));
             if let Some(desc) = description {
                 builder = builder.description(desc);
             }
-            GuildId::new(gid)
+            crate::ids::new::<GuildId>(gid)
                 .create_scheduled_event(&http, builder)
                 .await
                 .map(|e| e.id.to_string())
