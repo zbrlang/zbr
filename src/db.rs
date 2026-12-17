@@ -125,6 +125,27 @@ pub async fn connect() -> SqlitePool {
 
     sqlx::query(
         "
+        CREATE TABLE IF NOT EXISTS schedules (
+            bot_id TEXT NOT NULL,
+            guild_id TEXT NOT NULL,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            spec TEXT NOT NULL,
+            channel_id TEXT NOT NULL DEFAULT '',
+            timezone TEXT NOT NULL DEFAULT 'Asia/Tokyo',
+            next_run INTEGER NOT NULL,
+            paused INTEGER NOT NULL DEFAULT 0,
+            data TEXT NOT NULL DEFAULT '',
+            PRIMARY KEY (bot_id, guild_id, name)
+        )
+    ",
+    )
+    .execute(&pool)
+    .await
+    .expect("Failed to create schedules table");
+
+    sqlx::query(
+        "
         CREATE TABLE IF NOT EXISTS spam_tracker (
             bot_id TEXT NOT NULL,
             guild_id TEXT NOT NULL,
@@ -692,24 +713,170 @@ pub async fn get_raid_count(
     .unwrap_or(0)
 }
 
-/// Clean up old spam tracker records (older than 1 hour)
-pub async fn cleanup_old_spam_records(pool: &SqlitePool) {
-    let now = chrono::Utc::now().timestamp();
-    let cutoff = now - 3600; // 1 hour
-
-    let _ = sqlx::query("DELETE FROM spam_tracker WHERE timestamp < ?")
-        .bind(cutoff)
-        .execute(pool)
-        .await;
+pub async fn cleanup_old_trackers(pool: &SqlitePool) {
+    let cutoff = chrono::Utc::now().timestamp() - 86400;
+    for table in ["spam_tracker", "raid_tracker"] {
+        let _ = sqlx::query(&format!("DELETE FROM {} WHERE timestamp < ?", table))
+            .bind(cutoff)
+            .execute(pool)
+            .await;
+    }
 }
 
-/// Clean up old raid tracker records (older than 1 hour)
-pub async fn cleanup_old_raid_records(pool: &SqlitePool) {
-    let now = chrono::Utc::now().timestamp();
-    let cutoff = now - 3600; // 1 hour
+#[derive(Clone, Debug, sqlx::FromRow)]
+pub struct Schedule {
+    pub guild_id: String,
+    pub name: String,
+    pub kind: String,
+    pub spec: String,
+    pub channel_id: String,
+    pub timezone: String,
+    pub next_run: i64,
+    pub paused: bool,
+    pub data: String,
+}
 
-    let _ = sqlx::query("DELETE FROM raid_tracker WHERE timestamp < ?")
-        .bind(cutoff)
+pub async fn set_schedule(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+    kind: &str,
+    spec: &str,
+    channel_id: &str,
+    timezone: &str,
+    next_run: i64,
+    data: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx
+        ::query(
+            "INSERT INTO schedules (bot_id, guild_id, name, kind, spec, channel_id, timezone, next_run, paused, data)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+         ON CONFLICT(bot_id, guild_id, name) DO UPDATE SET
+            kind=excluded.kind, spec=excluded.spec, channel_id=excluded.channel_id,
+            timezone=excluded.timezone, next_run=excluded.next_run, paused=0, data=excluded.data"
+        )
+        .bind(bot_id)
+        .bind(guild_id)
+        .bind(name)
+        .bind(kind)
+        .bind(spec)
+        .bind(channel_id)
+        .bind(timezone)
+        .bind(next_run)
+        .bind(data)
+        .execute(pool).await?;
+    Ok(())
+}
+
+pub async fn get_schedule(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+) -> Result<Option<Schedule>, sqlx::Error> {
+    sqlx
+        ::query_as::<_, Schedule>(
+            "SELECT guild_id, name, kind, spec, channel_id, timezone, next_run, paused, data FROM schedules
+         WHERE bot_id=? AND guild_id=? AND name=?"
+        )
+        .bind(bot_id)
+        .bind(guild_id)
+        .bind(name)
+        .fetch_optional(pool).await
+}
+
+pub async fn list_schedules(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+) -> Result<Vec<Schedule>, sqlx::Error> {
+    sqlx
+        ::query_as::<_, Schedule>(
+            "SELECT guild_id, name, kind, spec, channel_id, timezone, next_run, paused, data FROM schedules
+         WHERE bot_id=? AND guild_id=? ORDER BY name"
+        )
+        .bind(bot_id)
+        .bind(guild_id)
+        .fetch_all(pool).await
+}
+
+pub async fn count_schedules(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar("SELECT COUNT(*) FROM schedules WHERE bot_id=? AND guild_id=?")
+        .bind(bot_id)
+        .bind(guild_id)
+        .fetch_one(pool)
+        .await
+}
+
+pub async fn delete_schedule(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query("DELETE FROM schedules WHERE bot_id=? AND guild_id=? AND name=?")
+        .bind(bot_id)
+        .bind(guild_id)
+        .bind(name)
         .execute(pool)
-        .await;
+        .await?;
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn due_schedules(
+    pool: &SqlitePool,
+    bot_id: &str,
+    now: i64,
+) -> Result<Vec<Schedule>, sqlx::Error> {
+    sqlx
+        ::query_as::<_, Schedule>(
+            "SELECT guild_id, name, kind, spec, channel_id, timezone, next_run, paused, data FROM schedules
+         WHERE bot_id=? AND paused=0 AND next_run<=? ORDER BY next_run"
+        )
+        .bind(bot_id)
+        .bind(now)
+        .fetch_all(pool).await
+}
+
+pub async fn set_schedule_next_run(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+    next_run: i64,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE schedules SET next_run=? WHERE bot_id=? AND guild_id=? AND name=?")
+        .bind(next_run)
+        .bind(bot_id)
+        .bind(guild_id)
+        .bind(name)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+pub async fn set_schedule_paused(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+    paused: bool,
+    next_run: i64,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query(
+        "UPDATE schedules SET paused=?, next_run=? WHERE bot_id=? AND guild_id=? AND name=?",
+    )
+    .bind(paused)
+    .bind(next_run)
+    .bind(bot_id)
+    .bind(guild_id)
+    .bind(name)
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected() > 0)
 }
