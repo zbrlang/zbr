@@ -70,9 +70,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 .execute(
                     &http,
                     (
-                        GuildId::new(gid),
-                        ChannelId::new(cid),
-                        Some(UserId::new(uid)),
+                        crate::ids::new::<GuildId>(gid),
+                        crate::ids::new::<ChannelId>(cid),
+                        Some(crate::ids::new::<UserId>(uid)),
                     ),
                 )
                 .await

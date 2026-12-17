@@ -48,7 +48,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 .suppress(false)
                 .request_to_speak(!cancel);
             builder
-                .execute(&http, (GuildId::new(gid), ChannelId::new(cid), None))
+                .execute(
+                    &http,
+                    (
+                        crate::ids::new::<GuildId>(gid),
+                        crate::ids::new::<ChannelId>(cid),
+                        None,
+                    ),
+                )
                 .await
                 .map_err(|e| format!("{}", e))
         })

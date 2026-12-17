@@ -37,7 +37,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let is_set = args.len() > 1;
-    let cid = ChannelId::new(cid);
+    let cid = crate::ids::new::<ChannelId>(cid);
 
     if is_set {
         let result = tokio::task::block_in_place(|| {

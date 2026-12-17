@@ -20,11 +20,14 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         }
     };
 
-    let channel_id = ctx.cache.guild(GuildId::new(gid)).and_then(|g| {
-        g.voice_states
-            .get(&UserId::new(author_uid))
-            .and_then(|vs| vs.channel_id)
-    });
+    let channel_id = ctx
+        .cache
+        .guild(crate::ids::new::<GuildId>(gid))
+        .and_then(|g| {
+            g.voice_states
+                .get(&crate::ids::new::<UserId>(author_uid))
+                .and_then(|vs| vs.channel_id)
+        });
 
     match channel_id {
         Some(cid) => FnOutput::Text(cid.to_string()),

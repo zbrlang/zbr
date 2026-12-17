@@ -27,8 +27,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let val = ctx
         .cache
-        .guild(GuildId::new(gid))
-        .and_then(|g| g.voice_states.get(&UserId::new(uid)).map(|vs| vs.deaf))
+        .guild(crate::ids::new::<GuildId>(gid))
+        .and_then(|g| {
+            g.voice_states
+                .get(&crate::ids::new::<UserId>(uid))
+                .map(|vs| vs.deaf)
+        })
         .unwrap_or(false);
 
     FnOutput::Text(val.to_string())

@@ -25,10 +25,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let in_voice = ctx
         .cache
-        .guild(GuildId::new(gid))
+        .guild(crate::ids::new::<GuildId>(gid))
         .and_then(|g| {
             g.voice_states
-                .get(&UserId::new(uid))
+                .get(&crate::ids::new::<UserId>(uid))
                 .and_then(|vs| vs.channel_id)
         })
         .is_some();

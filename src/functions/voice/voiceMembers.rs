@@ -30,11 +30,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     )
                 }
             };
-            match ctx.cache.guild(GuildId::new(gid)).and_then(|g| {
-                g.voice_states
-                    .get(&UserId::new(author_uid))
-                    .and_then(|vs| vs.channel_id)
-            }) {
+            match ctx
+                .cache
+                .guild(crate::ids::new::<GuildId>(gid))
+                .and_then(|g| {
+                    g.voice_states
+                        .get(&crate::ids::new::<UserId>(author_uid))
+                        .and_then(|vs| vs.channel_id)
+                }) {
                 Some(cid) => cid.get(),
                 None => {
                     return FnOutput::error(
@@ -46,11 +49,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         }
     };
 
-    let target = ChannelId::new(channel_id);
+    let target = crate::ids::new::<ChannelId>(channel_id);
 
     let members = ctx
         .cache
-        .guild(GuildId::new(gid))
+        .guild(crate::ids::new::<GuildId>(gid))
         .map(|g| {
             g.voice_states
                 .iter()
