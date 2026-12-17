@@ -175,6 +175,84 @@
     }
   },
   {
+    "name": "onEmojiCreate",
+    "description": "Fires when a custom emoji is added to a guild. Requires the GUILD_EMOJIS_AND_STICKERS intent. Emoji fields are read with `Zoption{key}`.",
+    "when": "Emoji is added",
+    "context": {
+      "author_id": "User ID who uploaded the emoji, if known",
+      "username": "Username of the user who uploaded the emoji",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: name, animated, available",
+      "trigger_message_id": "Emoji ID"
+    }
+  },
+  {
+    "name": "onEmojiDelete",
+    "description": "Fires when a custom emoji is removed from a guild. Requires the GUILD_EMOJIS_AND_STICKERS intent. Emoji fields are read with `Zoption{key}`.",
+    "when": "Emoji is removed",
+    "context": {
+      "author_id": "User ID who uploaded the emoji, if known",
+      "username": "Username of the user who uploaded the emoji",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: name, animated, available",
+      "trigger_message_id": "Emoji ID"
+    }
+  },
+  {
+    "name": "onEmojiUpdate",
+    "description": "Fires when a custom emoji is renamed. Requires the GUILD_EMOJIS_AND_STICKERS intent. Emoji fields are read with `Zoption{key}`.",
+    "when": "Emoji is renamed",
+    "context": {
+      "author_id": "User ID who uploaded the emoji, if known",
+      "username": "Username of the user who uploaded the emoji",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: name (new name), animated, available",
+      "trigger_message_id": "Emoji ID"
+    }
+  },
+  {
+    "name": "onEntitlementCreate",
+    "description": "Fires when a user or server gets an entitlement to one of your SKUs, such as a purchase or a subscription. Entitlement fields are read with `Zoption{key}`.",
+    "when": "Entitlement is created",
+    "context": {
+      "author_id": "User ID the entitlement belongs to, if any",
+      "username": "Empty",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID, if the entitlement belongs to a server",
+      "message": "Empty. Zoption keys: skuID, kind (e.g. Purchase), deleted, startsAt, endsAt",
+      "trigger_message_id": "Entitlement ID"
+    }
+  },
+  {
+    "name": "onEntitlementDelete",
+    "description": "Fires when an entitlement is removed. Entitlement fields are read with `Zoption{key}`.",
+    "when": "Entitlement is deleted",
+    "context": {
+      "author_id": "User ID the entitlement belongs to, if any",
+      "username": "Empty",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID, if the entitlement belongs to a server",
+      "message": "Empty. Zoption keys: skuID, kind (e.g. Purchase), deleted, startsAt, endsAt",
+      "trigger_message_id": "Entitlement ID"
+    }
+  },
+  {
+    "name": "onEntitlementUpdate",
+    "description": "Fires when an entitlement changes, such as a subscription renewing. Entitlement fields are read with `Zoption{key}`.",
+    "when": "Entitlement is updated",
+    "context": {
+      "author_id": "User ID the entitlement belongs to, if any",
+      "username": "Empty",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID, if the entitlement belongs to a server",
+      "message": "Empty. Zoption keys: skuID, kind (e.g. Purchase), deleted, startsAt, endsAt",
+      "trigger_message_id": "Entitlement ID"
+    }
+  },
+  {
     "name": "onGuildUpdate",
     "description": "Fires when guild information is updated.",
     "when": "Guild settings change",
@@ -184,6 +262,32 @@
       "channel_id": "Empty",
       "guild_id": "Guild ID",
       "message": "Empty"
+    }
+  },
+  {
+    "name": "onInviteCreate",
+    "description": "Fires when an invite is created. Requires the GUILD_INVITES intent. Invite fields are read with `Zoption{key}`.",
+    "when": "Invite is created",
+    "context": {
+      "author_id": "User ID who created the invite",
+      "username": "Username of the user who created the invite",
+      "channel_id": "Channel ID the invite points to",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: code, maxUses, maxAge, temporary",
+      "trigger_message_id": "Invite code"
+    }
+  },
+  {
+    "name": "onInviteDelete",
+    "description": "Fires when an invite is deleted or expires. Requires the GUILD_INVITES intent.",
+    "when": "Invite is deleted",
+    "context": {
+      "author_id": "Empty",
+      "username": "Empty",
+      "channel_id": "Channel ID the invite pointed to",
+      "guild_id": "Guild ID",
+      "message": "Empty",
+      "trigger_message_id": "Invite code"
     }
   },
   {
@@ -211,6 +315,30 @@
     }
   },
   {
+    "name": "onMemberTimeout",
+    "description": "Fires when a member is timed out. Requires the GUILD_MEMBERS intent. Only fires when the member was cached before the change. The timeout end is read with `Zoption{until}`.",
+    "when": "Member is timed out",
+    "context": {
+      "author_id": "User ID who was timed out",
+      "username": "Username of the user who was timed out",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: until (Unix timestamp the timeout ends)"
+    }
+  },
+  {
+    "name": "onMemberTimeoutRemove",
+    "description": "Fires when a member's timeout ends early or is removed. Requires the GUILD_MEMBERS intent. Only fires when the member was cached before the change.",
+    "when": "Timeout is removed",
+    "context": {
+      "author_id": "User ID whose timeout was removed",
+      "username": "Username of the user whose timeout was removed",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty"
+    }
+  },
+  {
     "name": "onMemberUpdate",
     "description": "Fires when a member's information is updated (nickname, roles, etc.).",
     "when": "Member data changes",
@@ -233,6 +361,18 @@
       "guild_id": "Guild ID (empty for DMs)",
       "message": "Full message content",
       "trigger_message_id": "Message ID"
+    }
+  },
+  {
+    "name": "onMessageBulkDelete",
+    "description": "Fires when many messages are deleted at once, such as by a purge. Requires the GUILD_MESSAGES intent. Details are read with `Zoption{key}`.",
+    "when": "Messages are bulk deleted",
+    "context": {
+      "author_id": "Empty",
+      "username": "Empty",
+      "channel_id": "Channel ID",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: count, messageIDs (comma separated)"
     }
   },
   {
@@ -288,6 +428,18 @@
     }
   },
   {
+    "name": "onPresenceUpdate",
+    "description": "Fires when a member's status or activity changes. Requires the GUILD_PRESENCES intent. This fires very often on large servers, so keep the code short. Details are read with `Zoption{key}`.",
+    "when": "Member status or activity changes",
+    "context": {
+      "author_id": "User ID",
+      "username": "Username of the user, if known",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: status (e.g. Online, Idle, DoNotDisturb, Offline), activity (name of the first activity)"
+    }
+  },
+  {
     "name": "onReactionAdd",
     "description": "Fires when a reaction is added to a message.",
     "when": "Reaction is added",
@@ -298,6 +450,19 @@
       "guild_id": "Guild ID (if applicable)",
       "message": "Empty",
       "trigger_message_id": "Message ID that was reacted to"
+    }
+  },
+  {
+    "name": "onReactionClear",
+    "description": "Fires when all reactions are removed from a message. Requires the GUILD_MESSAGE_REACTIONS intent.",
+    "when": "All reactions are cleared from a message",
+    "context": {
+      "author_id": "Empty",
+      "username": "Empty",
+      "channel_id": "Channel ID",
+      "guild_id": "Empty",
+      "message": "Empty",
+      "trigger_message_id": "Message ID"
     }
   },
   {
@@ -353,6 +518,84 @@
     }
   },
   {
+    "name": "onSchedule",
+    "description": "Fires when a schedule made with ZscheduleCron, ZscheduleEvery or ZscheduleOnce runs. The schedule name is read with `ZscheduleName` or `Zoption{name}`.",
+    "when": "A schedule is due",
+    "context": {
+      "author_id": "Empty",
+      "username": "Empty",
+      "channel_id": "Channel ID the schedule was created with",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: name, type (cron, every or once)",
+      "trigger_message_id": "Schedule name"
+    }
+  },
+  {
+    "name": "onScheduledEventCreate",
+    "description": "Fires when a scheduled event is created. Requires the GUILD_SCHEDULED_EVENTS intent. Event fields are read with `Zoption{key}`.",
+    "when": "Event is created",
+    "context": {
+      "author_id": "User ID who created the event",
+      "username": "Username of the user who created the event",
+      "channel_id": "Event channel ID, if any",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: name, description, startTime, endTime, status, type, userCount",
+      "trigger_message_id": "Scheduled event ID"
+    }
+  },
+  {
+    "name": "onScheduledEventDelete",
+    "description": "Fires when a scheduled event is deleted. Requires the GUILD_SCHEDULED_EVENTS intent. Event fields are read with `Zoption{key}`.",
+    "when": "Event is deleted",
+    "context": {
+      "author_id": "User ID who created the event",
+      "username": "Username of the user who created the event",
+      "channel_id": "Event channel ID, if any",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: name, description, startTime, endTime, status, type, userCount",
+      "trigger_message_id": "Scheduled event ID"
+    }
+  },
+  {
+    "name": "onScheduledEventUpdate",
+    "description": "Fires when a scheduled event is edited or changes status. Requires the GUILD_SCHEDULED_EVENTS intent. Event fields are read with `Zoption{key}`.",
+    "when": "Event changes",
+    "context": {
+      "author_id": "User ID who created the event",
+      "username": "Username of the user who created the event",
+      "channel_id": "Event channel ID, if any",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: name, description, startTime, endTime, status, type, userCount",
+      "trigger_message_id": "Scheduled event ID"
+    }
+  },
+  {
+    "name": "onScheduledEventUserAdd",
+    "description": "Fires when a user marks interest in a scheduled event. Requires the GUILD_SCHEDULED_EVENTS intent.",
+    "when": "User subscribes to an event",
+    "context": {
+      "author_id": "User ID",
+      "username": "Empty",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty",
+      "trigger_message_id": "Scheduled event ID"
+    }
+  },
+  {
+    "name": "onScheduledEventUserRemove",
+    "description": "Fires when a user removes interest from a scheduled event. Requires the GUILD_SCHEDULED_EVENTS intent.",
+    "when": "User unsubscribes from an event",
+    "context": {
+      "author_id": "User ID",
+      "username": "Empty",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty",
+      "trigger_message_id": "Scheduled event ID"
+    }
+  },
+  {
     "name": "onStageInstanceCreate",
     "description": "Fires when a stage instance starts. Requires the GUILDS intent. Stage fields are read with `Zoption{key}`.",
     "when": "Stage goes live",
@@ -389,6 +632,18 @@
       "guild_id": "Guild ID",
       "message": "Empty. Zoption keys: topic, privacy (e.g. GuildOnly), discoverable",
       "trigger_message_id": "Stage instance ID"
+    }
+  },
+  {
+    "name": "onStickerUpdate",
+    "description": "Fires when a guild sticker is added, edited or removed. Requires the GUILD_EMOJIS_AND_STICKERS intent. Sticker fields are read with `Zoption{key}`.",
+    "when": "Guild stickers change",
+    "context": {
+      "author_id": "Empty",
+      "username": "Empty",
+      "channel_id": "Empty",
+      "guild_id": "Guild ID",
+      "message": "Empty. Zoption keys: count, names (comma separated)"
     }
   },
   {
@@ -431,6 +686,18 @@
     }
   },
   {
+    "name": "onTypingStart",
+    "description": "Fires when a user starts typing. Requires the GUILD_MESSAGE_TYPING intent. This fires very often on busy servers, so keep the code short.",
+    "when": "User starts typing",
+    "context": {
+      "author_id": "User ID",
+      "username": "Username of the user, if known",
+      "channel_id": "Channel ID",
+      "guild_id": "Guild ID",
+      "message": "Empty"
+    }
+  },
+  {
     "name": "onVoiceStateUpdate",
     "description": "Fires when a user joins, leaves, or moves voice channels.",
     "when": "Voice state changes",
@@ -438,6 +705,18 @@
       "author_id": "User ID",
       "username": "Empty",
       "channel_id": "Voice channel ID (if joined)",
+      "guild_id": "Guild ID",
+      "message": "Empty"
+    }
+  },
+  {
+    "name": "onWebhookUpdate",
+    "description": "Fires when a channel's webhooks are created, edited or deleted. Requires the GUILD_WEBHOOKS intent.",
+    "when": "Webhooks change in a channel",
+    "context": {
+      "author_id": "Empty",
+      "username": "Empty",
+      "channel_id": "Channel ID the webhooks belong to",
       "guild_id": "Guild ID",
       "message": "Empty"
     }
