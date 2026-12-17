@@ -6,6 +6,7 @@ pub mod blacklists;
 pub mod bot;
 pub mod channels;
 pub mod components;
+pub mod componentsV2;
 pub mod context;
 pub mod control;
 pub mod cooldown;
@@ -28,6 +29,7 @@ pub mod polls;
 pub mod random;
 pub mod reactions;
 pub mod roles;
+pub mod schedule;
 pub mod servers;
 pub mod soundboard;
 pub mod stage;
@@ -51,6 +53,56 @@ use crate::context::FnOutput;
 use std::collections::HashMap;
 
 pub const MAX_TEXT: usize = 100_000;
+
+pub const RUNTIME_FUNCTIONS: &[&str] = &[
+    "if", "tryRun", "delay", "repeat", "forSplit", "forJson", "async", "await", "alias", "eval",
+];
+
+fn edit_distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    let mut previous: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.iter().enumerate() {
+        let mut current = vec![i + 1];
+        for (j, cb) in b.iter().enumerate() {
+            let cost = if ca == cb { 0 } else { 1 };
+            current.push(
+                (previous[j] + cost)
+                    .min(previous[j + 1] + 1)
+                    .min(current[j] + 1),
+            );
+        }
+        previous = current;
+    }
+    previous[b.len()]
+}
+
+pub fn suggest(name: &str, registry: &HashMap<String, FnMeta>) -> Option<String> {
+    let name = name.trim_start_matches('Z');
+    let lowered = name.to_lowercase();
+    let limit = (name.chars().count() / 3).clamp(1, 3);
+
+    let mut best: Option<(usize, &str)> = None;
+    for candidate in registry
+        .keys()
+        .map(|k| k.as_str())
+        .chain(RUNTIME_FUNCTIONS.iter().copied())
+    {
+        let distance = if candidate.to_lowercase() == lowered {
+            0
+        } else {
+            edit_distance(&lowered, &candidate.to_lowercase())
+        };
+        if distance <= limit
+            && best.map_or(true, |(d, c)| {
+                distance < d || (distance == d && candidate < c)
+            })
+        {
+            best = Some((distance, candidate));
+        }
+    }
+    best.map(|(_, candidate)| candidate.to_string())
+}
 
 pub fn register(registry: &mut HashMap<String, FnMeta>) {
     // context
@@ -1100,6 +1152,232 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
             func: errors::tryRun::run,
             min_args: 1,
             max_args: 2,
+        },
+    );
+
+    registry.insert(
+        "messageV2".to_string(),
+        FnMeta {
+            func: componentsV2::messageV2::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "container".to_string(),
+        FnMeta {
+            func: componentsV2::container::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "textDisplay".to_string(),
+        FnMeta {
+            func: componentsV2::textDisplay::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "separator".to_string(),
+        FnMeta {
+            func: componentsV2::separator::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "section".to_string(),
+        FnMeta {
+            func: componentsV2::section::run,
+            min_args: 2,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "thumbnailV2".to_string(),
+        FnMeta {
+            func: componentsV2::thumbnailV2::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "mediaGallery".to_string(),
+        FnMeta {
+            func: componentsV2::mediaGallery::run,
+            min_args: 1,
+            max_args: 10,
+        },
+    );
+    registry.insert(
+        "mediaItem".to_string(),
+        FnMeta {
+            func: componentsV2::mediaItem::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "actionRow".to_string(),
+        FnMeta {
+            func: componentsV2::actionRow::run,
+            min_args: 1,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "buttonV2".to_string(),
+        FnMeta {
+            func: componentsV2::buttonV2::run,
+            min_args: 1,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "selectV2".to_string(),
+        FnMeta {
+            func: componentsV2::selectV2::run,
+            min_args: 6,
+            max_args: 30,
+        },
+    );
+    registry.insert(
+        "selectOptionV2".to_string(),
+        FnMeta {
+            func: componentsV2::selectOptionV2::run,
+            min_args: 2,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "userSelectV2".to_string(),
+        FnMeta {
+            func: componentsV2::userSelectV2::run,
+            min_args: 1,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "roleSelectV2".to_string(),
+        FnMeta {
+            func: componentsV2::roleSelectV2::run,
+            min_args: 1,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "mentionableSelectV2".to_string(),
+        FnMeta {
+            func: componentsV2::mentionableSelectV2::run,
+            min_args: 1,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "sendV2".to_string(),
+        FnMeta {
+            func: componentsV2::sendV2::run,
+            min_args: 3,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "editV2".to_string(),
+        FnMeta {
+            func: componentsV2::editV2::run,
+            min_args: 3,
+            max_args: 100,
+        },
+    );
+
+    registry.insert(
+        "scheduleCron".to_string(),
+        FnMeta {
+            func: schedule::scheduleCron::run,
+            min_args: 2,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "scheduleEvery".to_string(),
+        FnMeta {
+            func: schedule::scheduleEvery::run,
+            min_args: 2,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "scheduleOnce".to_string(),
+        FnMeta {
+            func: schedule::scheduleOnce::run,
+            min_args: 2,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "schedulePause".to_string(),
+        FnMeta {
+            func: schedule::schedulePause::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleResume".to_string(),
+        FnMeta {
+            func: schedule::scheduleResume::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleData".to_string(),
+        FnMeta {
+            func: schedule::scheduleData::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleCancel".to_string(),
+        FnMeta {
+            func: schedule::scheduleCancel::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleExists".to_string(),
+        FnMeta {
+            func: schedule::scheduleExists::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleList".to_string(),
+        FnMeta {
+            func: schedule::scheduleList::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleNext".to_string(),
+        FnMeta {
+            func: schedule::scheduleNext::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "scheduleName".to_string(),
+        FnMeta {
+            func: schedule::scheduleName::run,
+            min_args: 0,
+            max_args: 0,
         },
     );
 
@@ -2430,7 +2708,7 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
         },
     );
     registry.insert(
-        "guildSplash".to_string(),
+        "serverSplash".to_string(),
         FnMeta {
             func: servers::serverSplash::run,
             min_args: 0,
@@ -2438,7 +2716,7 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
         },
     );
     registry.insert(
-        "guildDiscoverySplash".to_string(),
+        "serverDiscoverySplash".to_string(),
         FnMeta {
             func: servers::serverDiscoverySplash::run,
             min_args: 0,
@@ -4310,6 +4588,14 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
         },
     );
     registry.insert(
+        "automodRuleUpdate".to_string(),
+        FnMeta {
+            func: automod::automodRuleEdit::run,
+            min_args: 2,
+            max_args: 9,
+        },
+    );
+    registry.insert(
         "automodRuleDelete".to_string(),
         FnMeta {
             func: automod::automodRuleDelete::run,
@@ -4972,4 +5258,151 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
             max_args: 1,
         },
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::context::DiscordContext;
+    use std::collections::BTreeSet;
+
+    #[test]
+    fn docs_match_the_registry() {
+        let mut registry = HashMap::new();
+        register(&mut registry);
+        let registered: BTreeSet<String> = registry.keys().map(|k| format!("Z{}", k)).collect();
+
+        let docs: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("../../docs/functions.json")).unwrap();
+        let documented: BTreeSet<String> = docs
+            .iter()
+            .map(|d| d["name"].as_str().unwrap().to_string())
+            .collect();
+
+        let handled_by_runtime: BTreeSet<String> = [
+            "Zasync",
+            "Zawait",
+            "Zdelay",
+            "ZforJson",
+            "ZforSplit",
+            "Zrepeat",
+        ]
+        .iter()
+        .map(|n| n.to_string())
+        .collect();
+        let undocumented: Vec<_> = registered.difference(&documented).collect();
+        let unregistered: Vec<_> = documented
+            .difference(&registered)
+            .filter(|n| !handled_by_runtime.contains(*n))
+            .collect();
+        assert!(
+            undocumented.is_empty() && unregistered.is_empty(),
+            "undocumented: {:?}, not registered: {:?}",
+            undocumented,
+            unregistered
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn no_function_panics_on_bad_input() {
+        let mut registry = HashMap::new();
+        register(&mut registry);
+
+        let mut context = DiscordContext::default();
+        context.author_id = "1".to_string();
+        context.channel_id = "2".to_string();
+        context.guild_id = "3".to_string();
+        context.message = "hello".to_string();
+        context.bot_id = "4".to_string();
+
+        let big = "9".repeat(40);
+        let values: Vec<&str> = vec![
+            "",
+            " ",
+            "0",
+            "-1",
+            "1",
+            "5",
+            "abc",
+            "1.5",
+            "NaN",
+            "inf",
+            "-0",
+            "9223372036854775807",
+            "-9223372036854775808",
+            "18446744073709551615",
+            &big,
+            "é😀",
+            "%Y-%m-%d",
+            "%Q",
+            "%",
+            "{}",
+            "[]",
+            "[1,2",
+            "null",
+            "#ff00zz",
+            "1d",
+            "99999999999y",
+            "a;b",
+            "\\",
+            "true",
+            "../../x",
+        ];
+
+        let previous_hook = std::panic::take_hook();
+        std::panic::set_hook(Box::new(|_| {}));
+
+        let mut names: Vec<&String> = registry.keys().collect();
+        names.sort();
+        let mut failures: Vec<String> = Vec::new();
+        for name in names {
+            let meta = &registry[name];
+            for count in meta.min_args..=meta.max_args.min(6) {
+                for value in &values {
+                    for first in [value, &"1"] {
+                        let mut args = vec![value.to_string(); count];
+                        if let Some(slot) = args.get_mut(0) {
+                            *slot = first.to_string();
+                        }
+                        let func = meta.func;
+                        let ctx = &context;
+                        let outcome =
+                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                func(args.clone(), ctx)
+                            }));
+                        if outcome.is_err() {
+                            failures.push(format!("{} {:?}", name, args));
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        std::panic::set_hook(previous_hook);
+        failures.sort();
+        failures.dedup_by(|a, b| a.split(' ').next() == b.split(' ').next());
+        assert!(
+            failures.is_empty(),
+            "{} functions panic, first inputs: {:#?}",
+            failures.len(),
+            failures
+        );
+    }
+
+    #[test]
+    fn trigger_docs_are_in_the_tag_list() {
+        let triggers: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("../../docs/triggers.json")).unwrap();
+        let tags: Vec<String> =
+            serde_json::from_str(include_str!("../../docs/triggers_tag.json")).unwrap();
+        let mut names: Vec<String> = triggers
+            .iter()
+            .map(|t| t["name"].as_str().unwrap().to_string())
+            .collect();
+        names.sort();
+        let mut sorted_tags = tags.clone();
+        sorted_tags.sort();
+        assert_eq!(names, sorted_tags);
+    }
 }
