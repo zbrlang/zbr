@@ -25,5 +25,8 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("timeFormat", "timestamp is out of range"),
     };
 
-    FnOutput::Text(dt.format(format).to_string())
+    match crate::functions::time::helpers::format_datetime(&dt, format) {
+        Some(text) => FnOutput::Text(text),
+        None => FnOutput::error("timeFormat", format!("invalid time format: '{}'", format)),
+    }
 }
