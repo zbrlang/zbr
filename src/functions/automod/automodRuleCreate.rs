@@ -124,7 +124,7 @@ fn parse_actions(json_str: &str) -> Result<Vec<Action>, String> {
                     let cid: u64 = cid_str
                         .parse()
                         .map_err(|_| format!("invalid channel_id: '{}'", cid_str))?;
-                    Ok(Action::Alert(ChannelId::new(cid)))
+                    Ok(Action::Alert(crate::ids::new::<ChannelId>(cid)))
                 }
                 "timeout" => {
                     let secs = v
@@ -232,7 +232,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         .get(6)
         .map(|s| {
             s.split(',')
-                .filter_map(|id| id.trim().parse::<u64>().ok().map(RoleId::new))
+                .filter_map(|id| id.trim().parse::<u64>().ok().map(crate::ids::new::<RoleId>))
                 .collect::<Vec<RoleId>>()
         })
         .unwrap_or_default();
@@ -241,7 +241,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         .get(7)
         .map(|s| {
             s.split(',')
-                .filter_map(|id| id.trim().parse::<u64>().ok().map(ChannelId::new))
+                .filter_map(|id| {
+                    id.trim()
+                        .parse::<u64>()
+                        .ok()
+                        .map(crate::ids::new::<ChannelId>)
+                })
                 .collect::<Vec<ChannelId>>()
         })
         .unwrap_or_default();
@@ -272,7 +277,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 builder
             };
 
-            GuildId::new(guild_id)
+            crate::ids::new::<GuildId>(guild_id)
                 .create_automod_rule(&http, builder)
                 .await
                 .map(|r| r.id.to_string())

@@ -124,7 +124,7 @@ fn parse_actions(json_str: &str) -> Result<Vec<Action>, String> {
                     let cid: u64 = cid_str
                         .parse()
                         .map_err(|_| format!("invalid channel_id: '{}'", cid_str))?;
-                    Ok(Action::Alert(ChannelId::new(cid)))
+                    Ok(Action::Alert(crate::ids::new::<ChannelId>(cid)))
                 }
                 "timeout" => {
                     let secs = v
@@ -263,7 +263,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             if exempt_roles_str != "!unchanged" {
                 let roles: Vec<RoleId> = exempt_roles_str
                     .split(',')
-                    .filter_map(|id| id.trim().parse::<u64>().ok().map(RoleId::new))
+                    .filter_map(|id| id.trim().parse::<u64>().ok().map(crate::ids::new::<RoleId>))
                     .collect();
                 builder = builder.exempt_roles(roles);
             }
@@ -276,13 +276,18 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             if exempt_channels_str != "!unchanged" {
                 let channels: Vec<ChannelId> = exempt_channels_str
                     .split(',')
-                    .filter_map(|id| id.trim().parse::<u64>().ok().map(ChannelId::new))
+                    .filter_map(|id| {
+                        id.trim()
+                            .parse::<u64>()
+                            .ok()
+                            .map(crate::ids::new::<ChannelId>)
+                    })
                     .collect();
                 builder = builder.exempt_channels(channels);
             }
 
-            GuildId::new(guild_id)
-                .edit_automod_rule(&http, RuleId::new(rule_id), builder)
+            crate::ids::new::<GuildId>(guild_id)
+                .edit_automod_rule(&http, crate::ids::new::<RuleId>(rule_id), builder)
                 .await
                 .map(|r| r.id.to_string())
                 .map_err(|e| format!("{}", e))

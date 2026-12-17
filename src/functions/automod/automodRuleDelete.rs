@@ -42,8 +42,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(guild_id)
-                .delete_automod_rule(&http, RuleId::new(rule_id))
+            crate::ids::new::<GuildId>(guild_id)
+                .delete_automod_rule(&http, crate::ids::new::<RuleId>(rule_id))
                 .await
                 .map_err(|e| format!("{}", e))
         })
