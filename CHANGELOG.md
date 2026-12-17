@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.tech/docs/changelog) website.
+All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.org/docs/changelog) website.
 
 ## v1.10.0 - Components V2, Scheduling & New Triggers
 
@@ -131,8 +131,8 @@ This release is a full redesign of everything around ZBR on the web: the website
 
 ### API
 
-- Endpoints are served at `api.zbrlang.tech/<endpoint>`.
-- `api.zbrlang.tech` and `zbrlang.tech/api` both show the API page.
+- Endpoints are served at `api.zbrlang.org/<endpoint>`.
+- `api.zbrlang.org` and `zbrlang.org/api` both show the API page.
 
 ### Fixes
 
@@ -202,7 +202,7 @@ This release introduces comprehensive multi-channel distribution support for the
 - **Scoop (Windows)**: Added support for installation via Scoop bucket (`scoop bucket add zbrlang ...`).
 - **AUR (Arch Linux)**: Added support for installation via the Arch User Repository (`yay -S zbr`).
 - **Winget (Windows)**: Added support for installation via the Windows Package Manager (`winget install zbrlang.zbr`).
-- **Shell Installer**: Introduced a native shell installer (`curl -sSfL https://install.zbrlang.tech | sh`) for Linux and macOS.
+- **Shell Installer**: Introduced a native shell installer (`curl -sSfL https://install.zbrlang.org | sh`) for Linux and macOS.
 
 ### Infrastructure & Automation
 
