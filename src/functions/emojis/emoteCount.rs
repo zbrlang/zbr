@@ -16,7 +16,7 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(guild_id)
+            crate::ids::new::<GuildId>(guild_id)
                 .emojis(&http)
                 .await
                 .map(|e| e.len().to_string())

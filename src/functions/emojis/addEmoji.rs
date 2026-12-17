@@ -66,7 +66,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let b64 = base64_encode(&bytes);
             let image_data = format!("data:{};base64,{}", mime, b64);
 
-            let emoji = GuildId::new(guild_id)
+            let emoji = crate::ids::new::<GuildId>(guild_id)
                 .create_emoji(&http, &name, &image_data)
                 .await
                 .map_err(|e| format!("failed to create emoji: {}", e))?;

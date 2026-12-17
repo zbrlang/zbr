@@ -25,7 +25,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let emojis = GuildId::new(guild_id)
+            let emojis = crate::ids::new::<GuildId>(guild_id)
                 .emojis(&http)
                 .await
                 .map_err(|e| format!("failed to fetch emojis: {}", e))?;

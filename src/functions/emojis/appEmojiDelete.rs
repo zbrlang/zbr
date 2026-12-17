@@ -31,7 +31,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            http.delete_application_emoji(EmojiId::new(eid))
+            http.delete_application_emoji(crate::ids::new::<EmojiId>(eid))
                 .await
                 .map_err(|e| format!("{}", e))
         })

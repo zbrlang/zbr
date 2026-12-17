@@ -27,8 +27,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(guild_id)
-                .emoji(&http, EmojiId::new(emoji_id))
+            crate::ids::new::<GuildId>(guild_id)
+                .emoji(&http, crate::ids::new::<EmojiId>(emoji_id))
                 .await
                 .map(|e| e.name.to_string())
                 .map_err(|e| format!("emoji not found: {}", e))
