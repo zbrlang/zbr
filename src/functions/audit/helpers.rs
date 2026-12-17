@@ -21,7 +21,7 @@ pub fn parse_guild_id(
     }
 
     match guild_id_str.parse::<u64>() {
-        Ok(id) => Ok(GuildId::new(id)),
+        Ok(id) => Ok(crate::ids::new::<GuildId>(id)),
         Err(_) => Err(FnOutput::error(function, "invalid guild ID")),
     }
 }
