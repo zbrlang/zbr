@@ -32,8 +32,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let builder = EditMember::new().enable_communication();
-            GuildId::new(gid)
-                .edit_member(&http, UserId::new(uid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_member(&http, crate::ids::new::<UserId>(uid), builder)
                 .await
         })
     });

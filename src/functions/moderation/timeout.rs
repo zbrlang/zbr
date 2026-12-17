@@ -73,7 +73,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("timeout", "no HTTP client available"),
     };
 
-    let gid = GuildId::new(gid);
+    let gid = crate::ids::new::<GuildId>(gid);
     let mut timed_out: Vec<String> = Vec::new();
     let mut errors: Vec<String> = Vec::new();
 
@@ -83,7 +83,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let builder = EditMember::new().disable_communication_until_datetime(timestamp);
             for uid in &user_ids {
                 match gid
-                    .edit_member(&http, UserId::new(*uid), builder.clone())
+                    .edit_member(&http, crate::ids::new::<UserId>(*uid), builder.clone())
                     .await
                 {
                     Ok(_) => results.push((uid.to_string(), true)),

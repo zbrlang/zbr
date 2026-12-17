@@ -72,7 +72,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result: Result<(), String> = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = ChannelId::new(cid);
+            let channel = crate::ids::new::<ChannelId>(cid);
 
             // When filtering by user we need to fetch more to have enough after filtering
             let fetch_limit = if filter_uid.is_some() { 100u8 } else { amount };

@@ -42,7 +42,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("kick", "no HTTP client available"),
     };
 
-    let gid = GuildId::new(gid);
+    let gid = crate::ids::new::<GuildId>(gid);
     let mut kicked: Vec<String> = Vec::new();
     let mut errors: Vec<String> = Vec::new();
 
@@ -51,7 +51,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let mut results = Vec::new();
             for uid in &user_ids {
                 match gid
-                    .kick_with_reason(&http, UserId::new(*uid), reason.unwrap_or(""))
+                    .kick_with_reason(&http, crate::ids::new::<UserId>(*uid), reason.unwrap_or(""))
                     .await
                 {
                     Ok(_) => results.push((uid.to_string(), true)),

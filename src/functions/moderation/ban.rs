@@ -62,7 +62,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("ban", "no HTTP client available"),
     };
 
-    let gid = GuildId::new(gid);
+    let gid = crate::ids::new::<GuildId>(gid);
     let mut errors: Vec<String> = Vec::new();
     let mut banned: Vec<String> = Vec::new();
 
@@ -71,10 +71,16 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let mut results = Vec::new();
             for uid in &user_ids {
                 let r = if reason.is_empty() {
-                    gid.ban(&http, UserId::new(*uid), delete_days).await
-                } else {
-                    gid.ban_with_reason(&http, UserId::new(*uid), delete_days, &reason)
+                    gid.ban(&http, crate::ids::new::<UserId>(*uid), delete_days)
                         .await
+                } else {
+                    gid.ban_with_reason(
+                        &http,
+                        crate::ids::new::<UserId>(*uid),
+                        delete_days,
+                        &reason,
+                    )
+                    .await
                 };
                 match r {
                     Ok(_) => results.push((uid.to_string(), true)),
