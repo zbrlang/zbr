@@ -12,19 +12,27 @@ use serenity::builder::{
 use serenity::gateway::ActivityData;
 use serenity::model::application::{CommandOptionType, Interaction};
 use serenity::model::channel::{PartialGuildChannel, StageInstance};
-use serenity::model::event::{MessagePollVoteAddEvent, MessagePollVoteRemoveEvent};
+use serenity::model::event::{
+    GuildScheduledEventUserAddEvent, GuildScheduledEventUserRemoveEvent, InviteCreateEvent,
+    InviteDeleteEvent, MessagePollVoteAddEvent, MessagePollVoteRemoveEvent, TypingStartEvent,
+};
 use serenity::model::gateway::Ready;
 use serenity::model::guild::audit_log::AuditLogEntry;
 use serenity::model::guild::automod::{ActionExecution, Rule};
 use serenity::model::guild::Member;
-use serenity::model::id::{EmojiId, GuildId};
+use serenity::model::guild::ScheduledEvent;
+use serenity::model::id::{ChannelId, EmojiId, GuildId, MessageId, StickerId};
 use serenity::model::prelude::{
-    Guild, GuildChannel, GuildMemberUpdateEvent, Message, MessageUpdateEvent, PartialGuild,
-    Reaction, ReactionType, Role, UnavailableGuild, User, VoiceState,
+    Emoji, Entitlement, Guild, GuildChannel, GuildMemberUpdateEvent, Message, MessageUpdateEvent,
+    PartialGuild, Presence, Reaction, ReactionType, Role, Sticker, UnavailableGuild, User,
+    VoiceState,
 };
 use serenity::model::user::OnlineStatus;
 use serenity::prelude::*;
 use std::collections::HashMap;
+
+static EMOJI_SNAPSHOTS: Lazy<tokio::sync::Mutex<HashMap<GuildId, HashMap<EmojiId, Emoji>>>> =
+    Lazy::new(|| tokio::sync::Mutex::new(HashMap::new()));
 
 static VAR_REGEX: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r"Z(getVar|getServerVar|getUserVar|getChannelVar)\{([^}]+)\}").unwrap()
@@ -175,7 +183,195 @@ impl Bot {
         self.run_event_command(ctx, trigger, context).await;
     }
 
-    async fn run_event_command(&self, ctx: &Context, trigger: &str, context: RunContext) {
+    async fn run_scheduled_event_event(&self, ctx: &Context, trigger: &str, event: ScheduledEvent) {
+        let mut options = HashMap::new();
+        options.insert("name".to_string(), event.name.clone());
+        options.insert(
+            "description".to_string(),
+            event.description.clone().unwrap_or_default(),
+        );
+        options.insert(
+            "startTime".to_string(),
+            event.start_time.unix_timestamp().to_string(),
+        );
+        options.insert(
+            "endTime".to_string(),
+            event
+                .end_time
+                .map(|t| t.unix_timestamp().to_string())
+                .unwrap_or_default(),
+        );
+        options.insert("status".to_string(), format!("{:?}", event.status));
+        options.insert("type".to_string(), format!("{:?}", event.kind));
+        options.insert(
+            "userCount".to_string(),
+            event.user_count.unwrap_or(0).to_string(),
+        );
+
+        let context = RunContext {
+            author_id: event.creator_id.map(|u| u.to_string()).unwrap_or_default(),
+            username: event
+                .creator
+                .as_ref()
+                .map(|u| u.name.clone())
+                .unwrap_or_default(),
+            channel_id: event.channel_id.map(|c| c.to_string()).unwrap_or_default(),
+            guild_id: event.guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: trigger.to_string(),
+            trigger_message_id: Some(event.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(ctx, trigger, context).await;
+    }
+
+    async fn run_scheduled_event_user_event(
+        &self,
+        ctx: &Context,
+        trigger: &str,
+        event_id: String,
+        user_id: String,
+        guild_id: String,
+    ) {
+        let context = RunContext {
+            author_id: user_id,
+            username: String::new(),
+            channel_id: String::new(),
+            guild_id,
+            message: String::new(),
+            options: HashMap::new(),
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: trigger.to_string(),
+            trigger_message_id: Some(event_id),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(ctx, trigger, context).await;
+    }
+
+    async fn run_emoji_event(
+        &self,
+        ctx: &Context,
+        trigger: &str,
+        guild_id: GuildId,
+        emoji: &Emoji,
+    ) {
+        let mut options = HashMap::new();
+        options.insert("name".to_string(), emoji.name.clone());
+        options.insert("animated".to_string(), emoji.animated.to_string());
+        options.insert("available".to_string(), emoji.available.to_string());
+
+        let context = RunContext {
+            author_id: emoji
+                .user
+                .as_ref()
+                .map(|u| u.id.to_string())
+                .unwrap_or_default(),
+            username: emoji
+                .user
+                .as_ref()
+                .map(|u| u.name.clone())
+                .unwrap_or_default(),
+            channel_id: String::new(),
+            guild_id: guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: trigger.to_string(),
+            trigger_message_id: Some(emoji.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(ctx, trigger, context).await;
+    }
+
+    async fn run_entitlement_event(&self, ctx: &Context, trigger: &str, entitlement: Entitlement) {
+        let mut options = HashMap::new();
+        options.insert("skuID".to_string(), entitlement.sku_id.to_string());
+        options.insert("kind".to_string(), format!("{:?}", entitlement.kind));
+        options.insert("deleted".to_string(), entitlement.deleted.to_string());
+        options.insert(
+            "startsAt".to_string(),
+            entitlement
+                .starts_at
+                .map(|t| t.unix_timestamp().to_string())
+                .unwrap_or_default(),
+        );
+        options.insert(
+            "endsAt".to_string(),
+            entitlement
+                .ends_at
+                .map(|t| t.unix_timestamp().to_string())
+                .unwrap_or_default(),
+        );
+
+        let context = RunContext {
+            author_id: entitlement
+                .user_id
+                .map(|u| u.to_string())
+                .unwrap_or_default(),
+            username: String::new(),
+            channel_id: String::new(),
+            guild_id: entitlement
+                .guild_id
+                .map(|g| g.to_string())
+                .unwrap_or_default(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: trigger.to_string(),
+            trigger_message_id: Some(entitlement.id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(ctx, trigger, context).await;
+    }
+
+    async fn run_member_timeout_event(
+        &self,
+        ctx: &Context,
+        trigger: &str,
+        member: &Member,
+        until: String,
+    ) {
+        let mut options = HashMap::new();
+        options.insert("until".to_string(), until);
+
+        let context = RunContext {
+            author_id: member.user.id.to_string(),
+            username: member.user.name.clone(),
+            channel_id: String::new(),
+            guild_id: member.guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: trigger.to_string(),
+            trigger_message_id: None,
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(ctx, trigger, context).await;
+    }
+
+    pub async fn run_event_command(&self, ctx: &Context, trigger: &str, context: RunContext) {
         let commands = self.commands.read().await;
         if let Some(cmd) = commands
             .get(trigger)
@@ -199,6 +395,7 @@ impl Bot {
     }
 }
 
+#[derive(Clone)]
 pub struct Bot {
     pub commands: CommandMap,
     pub guild_id: Option<u64>,
@@ -210,6 +407,8 @@ pub struct Bot {
 impl EventHandler for Bot {
     async fn ready(&self, ctx: Context, ready: Ready) {
         println!("Bot connected as {}", ready.user.name);
+
+        crate::scheduler::start(self.clone(), ctx.clone());
 
         // Load presence from zbr.json
         let config_str = std::fs::read_to_string("zbr.json").unwrap_or_default();
@@ -264,7 +463,7 @@ impl EventHandler for Bot {
                     match cmd.scope {
                         CommandScope::Guild => {
                             if let Some(guild_id) = self.guild_id {
-                                let gid = GuildId::new(guild_id);
+                                let gid = crate::ids::new::<GuildId>(guild_id);
                                 if let Err(e) = gid.create_command(&ctx.http, builder).await {
                                     eprintln!(
                                         "Failed to register guild slash command {}: {}",
@@ -294,7 +493,7 @@ impl EventHandler for Bot {
                         }
                         CommandScope::Both => {
                             if let Some(guild_id) = self.guild_id {
-                                let gid = GuildId::new(guild_id);
+                                let gid = crate::ids::new::<GuildId>(guild_id);
                                 if let Err(e) = gid.create_command(&ctx.http, builder.clone()).await
                                 {
                                     eprintln!(
@@ -390,7 +589,7 @@ impl EventHandler for Bot {
 
             // Register the command (guild only for now)
             if let Some(guild_id) = self.guild_id {
-                let gid = GuildId::new(guild_id);
+                let gid = crate::ids::new::<GuildId>(guild_id);
                 if let Err(e) = gid.create_command(&ctx.http, builder).await {
                     eprintln!(
                         "Failed to register subcommand parent /{}: {}",
@@ -689,10 +888,25 @@ impl EventHandler for Bot {
     async fn guild_member_update(
         &self,
         ctx: Context,
-        _old_if_available: Option<Member>,
+        old_if_available: Option<Member>,
         new: Option<Member>,
         _event: GuildMemberUpdateEvent,
     ) {
+        if let (Some(old), Some(new)) = (&old_if_available, &new) {
+            let was_timed_out = old.communication_disabled_until.is_some();
+            let timed_out_until = new.communication_disabled_until;
+            if timed_out_until.is_some() && !was_timed_out {
+                let until = timed_out_until
+                    .map(|t| t.unix_timestamp().to_string())
+                    .unwrap_or_default();
+                self.run_member_timeout_event(&ctx, "onMemberTimeout", new, until)
+                    .await;
+            } else if timed_out_until.is_none() && was_timed_out {
+                self.run_member_timeout_event(&ctx, "onMemberTimeoutRemove", new, String::new())
+                    .await;
+            }
+        }
+
         let (author_id, username, guild_id) = if let Some(member) = new {
             (
                 member.user.id.to_string(),
@@ -903,6 +1117,11 @@ impl EventHandler for Bot {
     }
 
     async fn guild_create(&self, ctx: Context, guild: Guild, is_new: Option<bool>) {
+        EMOJI_SNAPSHOTS
+            .lock()
+            .await
+            .insert(guild.id, guild.emojis.clone());
+
         if is_new.unwrap_or(false) {
             let context = RunContext {
                 author_id: String::new(),
@@ -1281,6 +1500,343 @@ impl EventHandler for Bot {
             .await;
     }
 
+    async fn invite_create(&self, ctx: Context, data: InviteCreateEvent) {
+        let mut options = HashMap::new();
+        options.insert("code".to_string(), data.code.clone());
+        options.insert("maxUses".to_string(), data.max_uses.to_string());
+        options.insert("maxAge".to_string(), data.max_age.to_string());
+        options.insert("temporary".to_string(), data.temporary.to_string());
+
+        let context = RunContext {
+            author_id: data
+                .inviter
+                .as_ref()
+                .map(|u| u.id.to_string())
+                .unwrap_or_default(),
+            username: data
+                .inviter
+                .as_ref()
+                .map(|u| u.name.clone())
+                .unwrap_or_default(),
+            channel_id: data.channel_id.to_string(),
+            guild_id: data.guild_id.map(|g| g.to_string()).unwrap_or_default(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onInviteCreate".to_string(),
+            trigger_message_id: Some(data.code.clone()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onInviteCreate", context)
+            .await;
+    }
+
+    async fn invite_delete(&self, ctx: Context, data: InviteDeleteEvent) {
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: data.channel_id.to_string(),
+            guild_id: data.guild_id.map(|g| g.to_string()).unwrap_or_default(),
+            message: String::new(),
+            options: HashMap::new(),
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onInviteDelete".to_string(),
+            trigger_message_id: Some(data.code.clone()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onInviteDelete", context)
+            .await;
+    }
+
+    async fn guild_emojis_update(
+        &self,
+        ctx: Context,
+        guild_id: GuildId,
+        current_state: HashMap<EmojiId, Emoji>,
+    ) {
+        let previous = EMOJI_SNAPSHOTS
+            .lock()
+            .await
+            .insert(guild_id, current_state.clone());
+        let Some(previous) = previous else {
+            return;
+        };
+
+        for (id, emoji) in &current_state {
+            match previous.get(id) {
+                None => {
+                    self.run_emoji_event(&ctx, "onEmojiCreate", guild_id, emoji)
+                        .await
+                }
+                Some(old) if old.name != emoji.name => {
+                    self.run_emoji_event(&ctx, "onEmojiUpdate", guild_id, emoji)
+                        .await
+                }
+                _ => {}
+            }
+        }
+        for (id, emoji) in &previous {
+            if !current_state.contains_key(id) {
+                self.run_emoji_event(&ctx, "onEmojiDelete", guild_id, emoji)
+                    .await;
+            }
+        }
+    }
+
+    async fn guild_stickers_update(
+        &self,
+        ctx: Context,
+        guild_id: GuildId,
+        current_state: HashMap<StickerId, Sticker>,
+    ) {
+        let mut options = HashMap::new();
+        options.insert("count".to_string(), current_state.len().to_string());
+        options.insert(
+            "names".to_string(),
+            current_state
+                .values()
+                .map(|s| s.name.clone())
+                .collect::<Vec<_>>()
+                .join(","),
+        );
+
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: String::new(),
+            guild_id: guild_id.to_string(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onStickerUpdate".to_string(),
+            trigger_message_id: None,
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onStickerUpdate", context)
+            .await;
+    }
+
+    async fn guild_scheduled_event_create(&self, ctx: Context, event: ScheduledEvent) {
+        self.run_scheduled_event_event(&ctx, "onScheduledEventCreate", event)
+            .await;
+    }
+
+    async fn guild_scheduled_event_update(&self, ctx: Context, event: ScheduledEvent) {
+        self.run_scheduled_event_event(&ctx, "onScheduledEventUpdate", event)
+            .await;
+    }
+
+    async fn guild_scheduled_event_delete(&self, ctx: Context, event: ScheduledEvent) {
+        self.run_scheduled_event_event(&ctx, "onScheduledEventDelete", event)
+            .await;
+    }
+
+    async fn guild_scheduled_event_user_add(
+        &self,
+        ctx: Context,
+        subscribed: GuildScheduledEventUserAddEvent,
+    ) {
+        self.run_scheduled_event_user_event(
+            &ctx,
+            "onScheduledEventUserAdd",
+            subscribed.scheduled_event_id.to_string(),
+            subscribed.user_id.to_string(),
+            subscribed.guild_id.to_string(),
+        )
+        .await;
+    }
+
+    async fn guild_scheduled_event_user_remove(
+        &self,
+        ctx: Context,
+        unsubscribed: GuildScheduledEventUserRemoveEvent,
+    ) {
+        self.run_scheduled_event_user_event(
+            &ctx,
+            "onScheduledEventUserRemove",
+            unsubscribed.scheduled_event_id.to_string(),
+            unsubscribed.user_id.to_string(),
+            unsubscribed.guild_id.to_string(),
+        )
+        .await;
+    }
+
+    async fn webhook_update(
+        &self,
+        ctx: Context,
+        guild_id: GuildId,
+        belongs_to_channel_id: ChannelId,
+    ) {
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: belongs_to_channel_id.to_string(),
+            guild_id: guild_id.to_string(),
+            message: String::new(),
+            options: HashMap::new(),
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onWebhookUpdate".to_string(),
+            trigger_message_id: None,
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onWebhookUpdate", context)
+            .await;
+    }
+
+    async fn message_delete_bulk(
+        &self,
+        ctx: Context,
+        channel_id: ChannelId,
+        multiple_deleted_messages_ids: Vec<MessageId>,
+        guild_id: Option<GuildId>,
+    ) {
+        let mut options = HashMap::new();
+        options.insert(
+            "count".to_string(),
+            multiple_deleted_messages_ids.len().to_string(),
+        );
+        options.insert(
+            "messageIDs".to_string(),
+            multiple_deleted_messages_ids
+                .iter()
+                .map(|m| m.to_string())
+                .collect::<Vec<_>>()
+                .join(","),
+        );
+
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: channel_id.to_string(),
+            guild_id: guild_id.map(|g| g.to_string()).unwrap_or_default(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onMessageBulkDelete".to_string(),
+            trigger_message_id: None,
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onMessageBulkDelete", context)
+            .await;
+    }
+
+    async fn reaction_remove_all(
+        &self,
+        ctx: Context,
+        channel_id: ChannelId,
+        removed_from_message_id: MessageId,
+    ) {
+        let context = RunContext {
+            author_id: String::new(),
+            username: String::new(),
+            channel_id: channel_id.to_string(),
+            guild_id: String::new(),
+            message: String::new(),
+            options: HashMap::new(),
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onReactionClear".to_string(),
+            trigger_message_id: Some(removed_from_message_id.to_string()),
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onReactionClear", context)
+            .await;
+    }
+
+    async fn typing_start(&self, ctx: Context, event: TypingStartEvent) {
+        let context = RunContext {
+            author_id: event.user_id.to_string(),
+            username: event
+                .member
+                .as_ref()
+                .map(|m| m.user.name.clone())
+                .unwrap_or_default(),
+            channel_id: event.channel_id.to_string(),
+            guild_id: event.guild_id.map(|g| g.to_string()).unwrap_or_default(),
+            message: String::new(),
+            options: HashMap::new(),
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onTypingStart".to_string(),
+            trigger_message_id: None,
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onTypingStart", context).await;
+    }
+
+    async fn entitlement_create(&self, ctx: Context, entitlement: Entitlement) {
+        self.run_entitlement_event(&ctx, "onEntitlementCreate", entitlement)
+            .await;
+    }
+
+    async fn entitlement_update(&self, ctx: Context, entitlement: Entitlement) {
+        self.run_entitlement_event(&ctx, "onEntitlementUpdate", entitlement)
+            .await;
+    }
+
+    async fn entitlement_delete(&self, ctx: Context, entitlement: Entitlement) {
+        self.run_entitlement_event(&ctx, "onEntitlementDelete", entitlement)
+            .await;
+    }
+
+    async fn presence_update(&self, ctx: Context, new_data: Presence) {
+        let mut options = HashMap::new();
+        options.insert("status".to_string(), format!("{:?}", new_data.status));
+        options.insert(
+            "activity".to_string(),
+            new_data
+                .activities
+                .first()
+                .map(|a| a.name.clone())
+                .unwrap_or_default(),
+        );
+
+        let context = RunContext {
+            author_id: new_data.user.id.to_string(),
+            username: new_data.user.name.clone().unwrap_or_default(),
+            channel_id: String::new(),
+            guild_id: new_data.guild_id.map(|g| g.to_string()).unwrap_or_default(),
+            message: String::new(),
+            options,
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "onPresenceUpdate".to_string(),
+            trigger_message_id: None,
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: vec![],
+        };
+
+        self.run_event_command(&ctx, "onPresenceUpdate", context)
+            .await;
+    }
+
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
         match interaction {
             Interaction::Command(command) => {
@@ -1319,6 +1875,27 @@ impl EventHandler for Bot {
                     };
 
                     let data = executor::execute_code(ast, context, &state).await;
+
+                    if let Some(components) = &data.components_v2 {
+                        let payload = crate::v2::payload(
+                            components,
+                            data.ephemeral,
+                            &data.allowed_user_mentions,
+                            &data.allowed_role_mentions,
+                        );
+                        if let Err(e) = crate::v2::respond(
+                            &ctx.http,
+                            command.id,
+                            &command.token,
+                            false,
+                            &payload,
+                        )
+                        .await
+                        {
+                            eprintln!("Failed to respond to slash command: {}", e);
+                        }
+                        return;
+                    }
 
                     let built_embeds = build_embeds(&data.embeds);
                     let text_content = resolve_text_content(&data);
@@ -1371,9 +1948,7 @@ impl EventHandler for Bot {
                         if let Ok(sent_msg) = command.get_response(&ctx.http).await {
                             for emoji_str in &data.pending_reactions {
                                 let reaction = parse_reaction_type(emoji_str);
-                                if let Err(e) = sent_msg.react(&ctx.http, reaction).await {
-                                    // Error ignored intentionally
-                                }
+                                let _ = sent_msg.react(&ctx.http, reaction).await;
                             }
                         }
                     }
@@ -1493,6 +2068,27 @@ impl EventHandler for Bot {
                         return;
                     }
 
+                    if let Some(components) = &data.components_v2 {
+                        let payload = crate::v2::payload(
+                            components,
+                            data.ephemeral && !data.components.update_message,
+                            &data.allowed_user_mentions,
+                            &data.allowed_role_mentions,
+                        );
+                        if let Err(e) = crate::v2::respond(
+                            &ctx.http,
+                            component.id,
+                            &component.token,
+                            data.components.update_message,
+                            &payload,
+                        )
+                        .await
+                        {
+                            eprintln!("Failed to respond to component interaction: {}", e);
+                        }
+                        return;
+                    }
+
                     let built_embeds = build_embeds(&data.embeds);
                     let text_content = resolve_text_content(&data);
 
@@ -1602,6 +2198,22 @@ impl EventHandler for Bot {
                     };
 
                     let data = executor::execute_code(ast, context, &state).await;
+
+                    if let Some(components) = &data.components_v2 {
+                        let payload = crate::v2::payload(
+                            components,
+                            data.ephemeral,
+                            &data.allowed_user_mentions,
+                            &data.allowed_role_mentions,
+                        );
+                        if let Err(e) =
+                            crate::v2::respond(&ctx.http, modal.id, &modal.token, false, &payload)
+                                .await
+                        {
+                            eprintln!("Failed to respond to modal: {}", e);
+                        }
+                        return;
+                    }
 
                     let built_embeds = build_embeds(&data.embeds);
                     let text_content = resolve_text_content(&data);
@@ -1725,20 +2337,34 @@ async fn send_response(ctx: &Context, msg: &Message, data: &RunResponse) {
     let built_embeds = build_embeds(&data.embeds);
     let text_content = resolve_text_content(data);
 
-    if built_embeds.is_empty() && text_content.is_none() {
+    if built_embeds.is_empty() && text_content.is_none() && data.components_v2.is_none() {
         return;
     }
 
     // ZuseChannel overrides the destination channel
     let target_channel = if let Some(cid_str) = &data.use_channel {
         if let Ok(cid) = cid_str.parse::<u64>() {
-            serenity::model::id::ChannelId::new(cid)
+            crate::ids::new::<serenity::model::id::ChannelId>(cid)
         } else {
             msg.channel_id
         }
     } else {
         msg.channel_id
     };
+
+    if let Some(components) = &data.components_v2 {
+        let mut payload = crate::v2::payload(
+            components,
+            false,
+            &data.allowed_user_mentions,
+            &data.allowed_role_mentions,
+        );
+        if data.should_reply && data.use_channel.is_none() {
+            payload["message_reference"] = serde_json::json!({ "message_id": msg.id.to_string() });
+        }
+        send_v2_message(ctx, target_channel, &payload, &data.pending_reactions).await;
+        return;
+    }
 
     let mut message = CreateMessage::new();
     if let Some(text) = text_content {
@@ -1787,23 +2413,34 @@ async fn send_event_response(ctx: &Context, default_channel_id: &str, data: &Run
     let built_embeds = build_embeds(&data.embeds);
     let text_content = resolve_text_content(data);
 
-    if built_embeds.is_empty() && text_content.is_none() {
+    if built_embeds.is_empty() && text_content.is_none() && data.components_v2.is_none() {
         return;
     }
 
     let target_channel = if let Some(cid_str) = &data.use_channel {
         if let Ok(cid) = cid_str.parse::<u64>() {
-            serenity::model::id::ChannelId::new(cid)
+            crate::ids::new::<serenity::model::id::ChannelId>(cid)
         } else if let Ok(cid) = default_channel_id.parse::<u64>() {
-            serenity::model::id::ChannelId::new(cid)
+            crate::ids::new::<serenity::model::id::ChannelId>(cid)
         } else {
             return;
         }
     } else if let Ok(cid) = default_channel_id.parse::<u64>() {
-        serenity::model::id::ChannelId::new(cid)
+        crate::ids::new::<serenity::model::id::ChannelId>(cid)
     } else {
         return;
     };
+
+    if let Some(components) = &data.components_v2 {
+        let payload = crate::v2::payload(
+            components,
+            false,
+            &data.allowed_user_mentions,
+            &data.allowed_role_mentions,
+        );
+        send_v2_message(ctx, target_channel, &payload, &data.pending_reactions).await;
+        return;
+    }
 
     let mut message = CreateMessage::new();
     if let Some(text) = text_content {
@@ -1836,6 +2473,32 @@ async fn send_event_response(ctx: &Context, default_channel_id: &str, data: &Run
             let reaction = parse_reaction_type(emoji_str);
             sent_msg.react(&ctx.http, reaction).await.ok();
         }
+    }
+}
+
+async fn send_v2_message(
+    ctx: &Context,
+    channel_id: serenity::model::id::ChannelId,
+    payload: &serde_json::Value,
+    reactions: &[String],
+) {
+    match crate::v2::send_message(&ctx.http, channel_id, payload).await {
+        Ok(message_id) => {
+            if let Ok(message_id) = message_id.parse::<u64>() {
+                for emoji_str in reactions {
+                    let reaction = parse_reaction_type(emoji_str);
+                    channel_id
+                        .create_reaction(
+                            &ctx.http,
+                            crate::ids::new::<MessageId>(message_id),
+                            reaction,
+                        )
+                        .await
+                        .ok();
+                }
+            }
+        }
+        Err(e) => eprintln!("Failed to send components v2 message: {}", e),
     }
 }
 
@@ -1876,7 +2539,7 @@ fn build_components(data: &ComponentData) -> Vec<CreateActionRow> {
 
             if let Some(emoji_str) = &btn.emoji {
                 if let Ok(id) = emoji_str.parse::<u64>() {
-                    b = b.emoji(serenity::model::id::EmojiId::new(id));
+                    b = b.emoji(crate::ids::new::<serenity::model::id::EmojiId>(id));
                 } else if let Some(c) = emoji_str.chars().next() {
                     // Unicode emoji — use the first char
                     b = b.emoji(c);
@@ -1914,6 +2577,9 @@ fn build_components(data: &ComponentData) -> Vec<CreateActionRow> {
                         }
                         if o.default {
                             opt = opt.default_selection(true);
+                        }
+                        if let Some(emoji) = &o.emoji {
+                            opt = opt.emoji(parse_reaction_type(emoji));
                         }
                         opt
                     })
@@ -2006,7 +2672,7 @@ pub fn parse_reaction_type(s: &str) -> ReactionType {
             if let Ok(id) = id_str.parse::<u64>() {
                 return ReactionType::Custom {
                     animated,
-                    id: EmojiId::new(id),
+                    id: crate::ids::new::<EmojiId>(id),
                     name: Some(name.to_string().into()),
                 };
             }
@@ -2016,7 +2682,7 @@ pub fn parse_reaction_type(s: &str) -> ReactionType {
     if let Ok(id) = s.parse::<u64>() {
         return ReactionType::Custom {
             animated: false,
-            id: EmojiId::new(id),
+            id: crate::ids::new::<EmojiId>(id),
             name: None,
         };
     }
