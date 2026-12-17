@@ -42,8 +42,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid)
-                .delete_soundboard(&http, SoundId::new(sid), None)
+            crate::ids::new::<GuildId>(gid)
+                .delete_soundboard(&http, crate::ids::new::<SoundId>(sid), None)
                 .await
                 .map_err(|e| {
                     crate::error_messages::action_failed_reason(

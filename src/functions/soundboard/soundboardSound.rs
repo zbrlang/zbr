@@ -40,12 +40,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current()
-            .block_on(async move { GuildId::new(gid).get_soundboards(&http).await })
+            .block_on(async move { crate::ids::new::<GuildId>(gid).get_soundboards(&http).await })
     });
 
     match result {
         Ok(sounds) => {
-            let sound = sounds.iter().find(|s| s.id == SoundId::new(sid));
+            let sound = sounds
+                .iter()
+                .find(|s| s.id == crate::ids::new::<SoundId>(sid));
             match sound {
                 Some(s) => FnOutput::Text(serde_json::to_string(s).unwrap_or_default()),
                 None => FnOutput::error(

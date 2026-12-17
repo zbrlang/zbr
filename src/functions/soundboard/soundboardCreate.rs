@@ -52,7 +52,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 }
             };
             let builder = CreateSoundboard::new(&name, &attachment);
-            GuildId::new(gid)
+            crate::ids::new::<GuildId>(gid)
                 .create_soundboard(&http, builder)
                 .await
                 .map(|s| s.id.to_string())

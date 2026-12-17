@@ -61,8 +61,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             if let Some(e) = emoji {
                 builder = builder.emoji_name(e);
             }
-            GuildId::new(gid)
-                .edit_soundboard(&http, SoundId::new(sid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_soundboard(&http, crate::ids::new::<SoundId>(sid), builder)
                 .await
                 .map(|s| s.id.to_string())
                 .map_err(|e| {
