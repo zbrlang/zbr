@@ -9,24 +9,6 @@ pub fn too_few_args(expected: usize, got: usize) -> String {
         got
     )
 }
-pub fn too_many_args(expected: usize, got: usize) -> String {
-    format!(
-        "expected at most {} argument{}, got {}",
-        expected,
-        if expected == 1 { "" } else { "s" },
-        got
-    )
-}
-pub fn exact_args(expected: usize, got: usize) -> String {
-    format!(
-        "expected exactly {} argument{}, got {}",
-        expected,
-        if expected == 1 { "" } else { "s" },
-        got
-    )
-}
-
-// Required but empty
 pub fn required(arg_num: usize, arg_name: &str) -> String {
     format!("argument {} ({}) is required", arg_num, arg_name)
 }
