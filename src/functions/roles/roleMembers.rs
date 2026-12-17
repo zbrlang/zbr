@@ -27,12 +27,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     .author_id
                     .parse()
                     .map_err(|_| "invalid author ID".to_string())?;
-                let roles = GuildId::new(gid)
+                let roles = crate::ids::new::<GuildId>(gid)
                     .roles(&http)
                     .await
                     .map_err(|e| e.to_string())?;
-                let member = GuildId::new(gid)
-                    .member(&http, UserId::new(author_uid))
+                let member = crate::ids::new::<GuildId>(gid)
+                    .member(&http, crate::ids::new::<UserId>(author_uid))
                     .await
                     .map_err(|_| "author not found".to_string())?;
                 member
@@ -51,8 +51,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let mut members = Vec::new();
             let mut last_id = None::<u64>;
             loop {
-                let batch = GuildId::new(gid)
-                    .members(&http, Some(1000), last_id.map(UserId::new))
+                let batch = crate::ids::new::<GuildId>(gid)
+                    .members(&http, Some(1000), last_id.map(crate::ids::new::<UserId>))
                     .await
                     .map_err(|e| format!("failed to fetch members: {}", e))?;
                 if batch.is_empty() {
@@ -60,7 +60,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 }
                 last_id = Some(batch.last().unwrap().user.id.get());
                 for m in &batch {
-                    if m.roles.contains(&RoleId::new(rid)) {
+                    if m.roles.contains(&crate::ids::new::<RoleId>(rid)) {
                         members.push(m.user.id.to_string());
                     }
                 }

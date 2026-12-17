@@ -77,8 +77,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current()
-            .block_on(async move { GuildId::new(gid).create_role(&http, builder).await })
+        tokio::runtime::Handle::current().block_on(async move {
+            crate::ids::new::<GuildId>(gid)
+                .create_role(&http, builder)
+                .await
+        })
     });
 
     match result {

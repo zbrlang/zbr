@@ -32,9 +32,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid).roles(&http).await.map_err(|e| {
-                crate::error_messages::action_failed_reason("fetch roles", &e.to_string())
-            })
+            crate::ids::new::<GuildId>(gid)
+                .roles(&http)
+                .await
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch roles", &e.to_string())
+                })
         })
     });
 

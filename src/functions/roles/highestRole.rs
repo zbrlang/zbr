@@ -20,7 +20,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let roles = GuildId::new(gid)
+            let roles = crate::ids::new::<GuildId>(gid)
                 .roles(&http)
                 .await
                 .map_err(|e| e.to_string())?;
@@ -30,8 +30,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let uid: u64 = uid_str
                 .parse()
                 .map_err(|_| crate::error_messages::expected_snowflake(1, "user ID", &uid_str))?;
-            let member = GuildId::new(gid)
-                .member(&http, UserId::new(uid))
+            let member = crate::ids::new::<GuildId>(gid)
+                .member(&http, crate::ids::new::<UserId>(uid))
                 .await
                 .map_err(|_| crate::error_messages::not_found("user", &uid_str))?;
 

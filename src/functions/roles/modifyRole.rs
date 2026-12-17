@@ -101,8 +101,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid)
-                .edit_role(&http, RoleId::new(rid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_role(&http, crate::ids::new::<RoleId>(rid), builder)
                 .await
         })
     });

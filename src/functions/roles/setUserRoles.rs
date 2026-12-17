@@ -41,7 +41,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 return FnOutput::error("setUserRoles", format!("invalid role ID: '{}'", arg))
             }
         };
-        role_ids.push(RoleId::new(rid));
+        role_ids.push(crate::ids::new::<RoleId>(rid));
     }
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -57,8 +57,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let builder = EditMember::new().roles(role_ids);
-            GuildId::new(gid)
-                .edit_member(&http, UserId::new(uid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_member(&http, crate::ids::new::<UserId>(uid), builder)
                 .await
         })
     });

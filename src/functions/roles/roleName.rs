@@ -4,9 +4,23 @@ use serenity::model::id::{GuildId, RoleId, UserId};
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let role_id_str = if args.get(0).map(|s| s.is_empty()).unwrap_or(true) {
         // fetch author's top role
-        let http = ctx.http.as_ref().unwrap().clone();
-        let guild_id = ctx.guild_id.parse::<u64>().map(GuildId::new).unwrap();
-        let user_id = ctx.author_id.parse::<u64>().map(UserId::new).unwrap();
+        let http = match ctx.http.as_ref() {
+            Some(h) => h.clone(),
+            None => return FnOutput::error("roleName", "no HTTP client available"),
+        };
+        let guild_id = match ctx.guild_id.parse::<u64>() {
+            Ok(id) => crate::ids::new::<GuildId>(id),
+            Err(_) => return FnOutput::error("roleName", crate::error_messages::not_in_guild()),
+        };
+        let user_id = match ctx.author_id.parse::<u64>() {
+            Ok(id) => crate::ids::new::<UserId>(id),
+            Err(_) => {
+                return FnOutput::error(
+                    "roleName",
+                    crate::error_messages::expected_snowflake(1, "user ID", &ctx.author_id),
+                )
+            }
+        };
         let member = tokio::task::block_in_place(|| {
             tokio::runtime::Handle::current()
                 .block_on(async move { http.get_member(guild_id, user_id).await })
@@ -41,11 +55,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let roles = GuildId::new(gid)
+            let roles = crate::ids::new::<GuildId>(gid)
                 .roles(&http)
                 .await
                 .map_err(|e| e.to_string())?;
-            if let Some(role) = roles.get(&RoleId::new(rid)) {
+            if let Some(role) = roles.get(&crate::ids::new::<RoleId>(rid)) {
                 Ok(role.name.clone())
             } else {
                 Err("role not found".to_string())

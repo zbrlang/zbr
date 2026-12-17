@@ -34,12 +34,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let roles = GuildId::new(gid)
+            let roles = crate::ids::new::<GuildId>(gid)
                 .roles(&http)
                 .await
                 .map_err(|_| crate::error_messages::action_failed("fetch roles"))?;
             let role = roles
-                .get(&RoleId::new(rid))
+                .get(&crate::ids::new::<RoleId>(rid))
                 .ok_or_else(|| crate::error_messages::not_found("role", &rid_str))?;
 
             let mut permissions = role.permissions;
@@ -80,8 +80,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             }
 
             let builder = EditRole::new().permissions(permissions);
-            GuildId::new(gid)
-                .edit_role(&http, RoleId::new(rid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_role(&http, crate::ids::new::<RoleId>(rid), builder)
                 .await
                 .map_err(|_| crate::error_messages::not_found("role", &rid_str))
         })

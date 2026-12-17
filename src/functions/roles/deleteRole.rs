@@ -32,8 +32,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current()
-            .block_on(async move { GuildId::new(gid).delete_role(&http, RoleId::new(rid)).await })
+        tokio::runtime::Handle::current().block_on(async move {
+            crate::ids::new::<GuildId>(gid)
+                .delete_role(&http, crate::ids::new::<RoleId>(rid))
+                .await
+        })
     });
 
     match result {

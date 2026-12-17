@@ -48,11 +48,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(gid)
-                .member(&http, UserId::new(uid))
+            let member = crate::ids::new::<GuildId>(gid)
+                .member(&http, crate::ids::new::<UserId>(uid))
                 .await
                 .map_err(|e| e.to_string())?;
-            Ok::<bool, String>(member.roles.contains(&RoleId::new(rid)))
+            Ok::<bool, String>(member.roles.contains(&crate::ids::new::<RoleId>(rid)))
         })
     });
 
