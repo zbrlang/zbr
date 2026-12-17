@@ -18,7 +18,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             )
         }
     };
-    let duration_s = duration_h * 3600;
+    let duration_s = match duration_h.checked_mul(3600) {
+        Some(s) => s,
+        None => return FnOutput::error("pollCreate", "duration is too large"),
+    };
 
     let temp = ctx.temp_vars.clone();
     tokio::task::block_in_place(|| {

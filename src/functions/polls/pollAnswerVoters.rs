@@ -60,8 +60,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid)
-                .get_poll_answer_voters(&http, MessageId::new(mid), answer_id, None, None)
+            crate::ids::new::<ChannelId>(cid)
+                .get_poll_answer_voters(
+                    &http,
+                    crate::ids::new::<MessageId>(mid),
+                    answer_id,
+                    None,
+                    None,
+                )
                 .await
         })
     });
