@@ -1,5 +1,4 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::builder::EditWebhookMessage;
 use serenity::model::id::{MessageId, WebhookId};
 
 /// ZeditWebhookMessage{webhookID;webhookToken;messageID;content}
@@ -73,10 +72,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             http.edit_webhook_message(
-                WebhookId::new(webhook_id),
+                crate::ids::new::<WebhookId>(webhook_id),
                 None,
                 token,
-                MessageId::new(mid),
+                crate::ids::new::<MessageId>(mid),
                 &serde_json::json!({"content": content}),
                 vec![],
             )

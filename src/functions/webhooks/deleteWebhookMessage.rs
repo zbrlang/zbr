@@ -63,10 +63,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             http.delete_webhook_message(
-                WebhookId::new(webhook_id),
+                crate::ids::new::<WebhookId>(webhook_id),
                 None,
                 token,
-                MessageId::new(mid),
+                crate::ids::new::<MessageId>(mid),
             )
             .await
         })

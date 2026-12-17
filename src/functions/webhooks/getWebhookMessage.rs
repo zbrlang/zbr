@@ -62,8 +62,13 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            http.get_webhook_message(WebhookId::new(webhook_id), None, token, MessageId::new(mid))
-                .await
+            http.get_webhook_message(
+                crate::ids::new::<WebhookId>(webhook_id),
+                None,
+                token,
+                crate::ids::new::<MessageId>(mid),
+            )
+            .await
         })
     });
 

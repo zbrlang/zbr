@@ -33,7 +33,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let builder = CreateWebhook::new(name);
-            let webhook = ChannelId::new(channel_id)
+            let webhook = crate::ids::new::<ChannelId>(channel_id)
                 .create_webhook(&http, builder)
                 .await
                 .map_err(|e| format!("failed to create webhook: {}", e))?;
