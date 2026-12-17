@@ -52,9 +52,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let message = CreateMessage::new().content(content);
             let mut builder = CreateForumPost::new(&title, message);
             for tag_id in tag_ids {
-                builder = builder.add_applied_tag(ForumTagId::new(tag_id));
+                builder = builder.add_applied_tag(crate::ids::new::<ForumTagId>(tag_id));
             }
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .create_forum_post(&http, builder)
                 .await
                 .map(|thread| thread.id.to_string())

@@ -28,7 +28,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(pid)
+            crate::ids::new::<ChannelId>(pid)
                 .edit_thread(&http, EditThread::new().locked(true))
                 .await
                 .map_err(|e| format!("{}", e))

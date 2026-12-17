@@ -31,7 +31,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            http.get_guild_active_threads(GuildId::new(gid))
+            http.get_guild_active_threads(crate::ids::new::<GuildId>(gid))
                 .await
                 .map_err(|e| {
                     crate::error_messages::action_failed_reason("fetch threads", &e.to_string())
@@ -40,7 +40,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     });
     match result {
         Ok(threads_data) => {
-            let forum_channel_id = ChannelId::new(cid);
+            let forum_channel_id = crate::ids::new::<ChannelId>(cid);
             let count = threads_data
                 .threads
                 .iter()

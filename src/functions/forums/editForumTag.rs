@@ -55,14 +55,17 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = http.get_channel(ChannelId::new(cid)).await.map_err(|e| {
-                crate::error_messages::action_failed_reason("fetch channel", &e.to_string())
-            })?;
+            let channel = http
+                .get_channel(crate::ids::new::<ChannelId>(cid))
+                .await
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch channel", &e.to_string())
+                })?;
             let gc = match channel {
                 serenity::model::channel::Channel::Guild(gc) => gc,
                 _ => return Err("not a forum channel".to_string()),
             };
-            let target_id = ForumTagId::new(tid);
+            let target_id = crate::ids::new::<ForumTagId>(tid);
             if !gc.available_tags.iter().any(|t| t.id == target_id) {
                 return Err(crate::error_messages::not_found("tag", &tid_str));
             }
@@ -98,7 +101,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 })
                 .collect();
             let builder = EditChannel::new().available_tags(tags);
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .edit(&http, builder)
                 .await
                 .map(|_| ())

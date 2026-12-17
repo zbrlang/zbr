@@ -50,7 +50,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            http.get_channel(ChannelId::new(cid))
+            http.get_channel(crate::ids::new::<ChannelId>(cid))
                 .await
                 .map_err(|e| format!("{}", e))
         })
@@ -60,7 +60,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             match gc
                 .available_tags
                 .iter()
-                .find(|t| t.id == ForumTagId::new(tid))
+                .find(|t| t.id == crate::ids::new::<ForumTagId>(tid))
             {
                 Some(tag) => FnOutput::Text(tag.moderated.to_string()),
                 None => FnOutput::error(

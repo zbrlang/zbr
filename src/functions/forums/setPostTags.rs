@@ -42,9 +42,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let tags: Vec<ForumTagId> = tag_ids.iter().map(|&id| ForumTagId::new(id)).collect();
+            let tags: Vec<ForumTagId> = tag_ids
+                .iter()
+                .map(|&id| crate::ids::new::<ForumTagId>(id))
+                .collect();
             let builder = EditThread::new().applied_tags(tags);
-            ChannelId::new(tid)
+            crate::ids::new::<ChannelId>(tid)
                 .edit_thread(&http, builder)
                 .await
                 .map_err(|e| format!("failed to set tags: {}", e))
