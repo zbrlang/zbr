@@ -36,8 +36,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid)
-                .delete_sticker(&http, StickerId::new(sid))
+            crate::ids::new::<GuildId>(gid)
+                .delete_sticker(&http, crate::ids::new::<StickerId>(sid))
                 .await
                 .map_err(|e| format!("{}", e))
         })

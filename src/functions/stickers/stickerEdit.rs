@@ -50,8 +50,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 builder = builder.description(description);
             }
 
-            GuildId::new(gid)
-                .edit_sticker(&http, StickerId::new(sid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_sticker(&http, crate::ids::new::<StickerId>(sid), builder)
                 .await
                 .map(|_| String::new())
                 .map_err(|e| format!("{}", e))

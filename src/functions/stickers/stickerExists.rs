@@ -30,8 +30,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("stickerExists", "no HTTP client available"),
     };
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current()
-            .block_on(async move { GuildId::new(gid).sticker(&http, StickerId::new(sid)).await })
+        tokio::runtime::Handle::current().block_on(async move {
+            crate::ids::new::<GuildId>(gid)
+                .sticker(&http, crate::ids::new::<StickerId>(sid))
+                .await
+        })
     });
     FnOutput::Text(result.is_ok().to_string())
 }

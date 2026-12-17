@@ -60,7 +60,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 .tags(&tags)
                 .description(&description);
 
-            GuildId::new(gid)
+            crate::ids::new::<GuildId>(gid)
                 .create_sticker(&http, builder)
                 .await
                 .map(|s| s.id.to_string())
