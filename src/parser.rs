@@ -350,7 +350,7 @@ mod tests {
 
     #[test]
     fn links_are_not_comments() {
-        let line = "Go to https://zbrlang.tech now";
+        let line = "Go to https://zbrlang.org now";
         assert_eq!(parsed(line), format!("\"{line}\""));
         assert_eq!(parsed("hello // note"), "\"hello\"");
     }
