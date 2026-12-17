@@ -88,8 +88,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     builder = builder.afk_channel(None);
                 } else {
                     if let Ok(cid) = afk_cid.parse::<u64>() {
-                        builder =
-                            builder.afk_channel(Some(serenity::model::id::ChannelId::new(cid)));
+                        builder = builder.afk_channel(Some(crate::ids::new::<
+                            serenity::model::id::ChannelId,
+                        >(cid)));
                     }
                 }
             }
@@ -108,8 +109,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     builder = builder.system_channel_id(None);
                 } else {
                     if let Ok(cid) = sys_cid.parse::<u64>() {
-                        builder = builder
-                            .system_channel_id(Some(serenity::model::id::ChannelId::new(cid)));
+                        builder = builder.system_channel_id(Some(crate::ids::new::<
+                            serenity::model::id::ChannelId,
+                        >(cid)));
                     }
                 }
             }
@@ -135,7 +137,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 builder = builder.verification_level(lvl);
             }
 
-            GuildId::new(guild_id)
+            crate::ids::new::<GuildId>(guild_id)
                 .edit(&http, builder)
                 .await
                 .map(|_| String::new())

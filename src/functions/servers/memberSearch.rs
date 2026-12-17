@@ -37,7 +37,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid)
+            crate::ids::new::<GuildId>(gid)
                 .search_members(&http, &query, Some(limit))
                 .await
         })

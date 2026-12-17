@@ -72,7 +72,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             }
 
             http.as_ref()
-                .edit_guild_incident_actions(GuildId::new(gid), &map)
+                .edit_guild_incident_actions(crate::ids::new::<GuildId>(gid), &map)
                 .await
                 .map_err(|e| format!("{}", e))
         })

@@ -62,13 +62,15 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     let cid_str = ch["channel_id"].as_str().ok_or("channel_id is required")?;
                     let cid: u64 = cid_str.parse().map_err(|_| "invalid channel_id")?;
                     let desc = ch["description"].as_str().unwrap_or("");
-                    let mut wc =
-                        CreateGuildWelcomeChannel::new(ChannelId::new(cid), desc.to_string());
+                    let mut wc = CreateGuildWelcomeChannel::new(
+                        crate::ids::new::<ChannelId>(cid),
+                        desc.to_string(),
+                    );
                     if let Some(name) = ch["emoji_name"].as_str() {
                         if let Some(eid_str) = ch["emoji_id"].as_str() {
                             if let Ok(eid) = eid_str.parse::<u64>() {
                                 wc = wc.emoji(GuildWelcomeChannelEmoji::Custom {
-                                    id: EmojiId::new(eid),
+                                    id: crate::ids::new::<EmojiId>(eid),
                                     name: name.to_string(),
                                 });
                             }
@@ -81,7 +83,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             }
 
             builder
-                .execute(&http, GuildId::new(guild_id))
+                .execute(&http, crate::ids::new::<GuildId>(guild_id))
                 .await
                 .map(|_| String::new())
                 .map_err(|e| format!("{}", e))

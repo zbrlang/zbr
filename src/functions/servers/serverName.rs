@@ -9,7 +9,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         .unwrap_or_else(|| ctx.guild_id.clone());
 
     let guild_id = match guild_id_str.parse::<u64>() {
-        Ok(id) => GuildId::new(id),
+        Ok(id) => crate::ids::new::<GuildId>(id),
         Err(_) => {
             return FnOutput::error(
                 "serverName",

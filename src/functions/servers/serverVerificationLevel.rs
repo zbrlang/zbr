@@ -11,7 +11,7 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     }
 
     let guild_id = match ctx.guild_id.parse::<u64>() {
-        Ok(id) => GuildId::new(id),
+        Ok(id) => crate::ids::new::<GuildId>(id),
         Err(_) => {
             return FnOutput::error(
                 "serverVerificationLevel",
