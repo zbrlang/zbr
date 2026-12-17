@@ -139,8 +139,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             }
 
             let msg = EditMessage::new().embed(embed);
-            match ChannelId::new(channel_id)
-                .edit_message(&http, MessageId::new(message_id), msg)
+            match crate::ids::new::<ChannelId>(channel_id)
+                .edit_message(&http, crate::ids::new::<MessageId>(message_id), msg)
                 .await
             {
                 Ok(_) => Ok(String::new()),

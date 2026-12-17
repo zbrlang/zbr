@@ -60,7 +60,10 @@ pub fn validate_channel_same_guild(
 
     let guild_id = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            match ChannelId::new(channel_id).to_channel(&http).await {
+            match crate::ids::new::<ChannelId>(channel_id)
+                .to_channel(&http)
+                .await
+            {
                 Ok(serenity::model::channel::Channel::Guild(channel)) => {
                     Ok(channel.guild_id.to_string())
                 }
