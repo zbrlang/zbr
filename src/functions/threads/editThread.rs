@@ -111,7 +111,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 builder = builder.rate_limit_per_user(s);
             }
 
-            ChannelId::new(thread_id)
+            crate::ids::new::<ChannelId>(thread_id)
                 .edit_thread(&http, builder)
                 .await
                 .map_err(|e| {

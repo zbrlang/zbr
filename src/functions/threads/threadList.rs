@@ -38,7 +38,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         tokio::runtime::Handle::current().block_on(async move {
             match active_str.as_str() {
                 "true" => http
-                    .get_guild_active_threads(GuildId::new(gid))
+                    .get_guild_active_threads(crate::ids::new::<GuildId>(gid))
                     .await
                     .map(|data| {
                         data.threads
@@ -49,7 +49,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     })
                     .map_err(|e| format!("{}", e)),
                 _ => {
-                    let channel = ChannelId::new(cid);
+                    let channel = crate::ids::new::<ChannelId>(cid);
                     let private = private_str == "true";
                     if private {
                         channel

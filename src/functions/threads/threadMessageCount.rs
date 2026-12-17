@@ -23,7 +23,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             // Fetch the channel to get message_count from thread metadata
-            let channel = ChannelId::new(thread_id)
+            let channel = crate::ids::new::<ChannelId>(thread_id)
                 .to_channel(&http)
                 .await
                 .map_err(|e| {
@@ -33,7 +33,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             if let Some(_guild_channel) = channel.guild() {
                 // thread_metadata message_count is approximate (capped at 50 by Discord)
                 // For a more accurate count, fetch messages
-                let messages = ChannelId::new(thread_id)
+                let messages = crate::ids::new::<ChannelId>(thread_id)
                     .messages(&http, GetMessages::new().limit(100))
                     .await
                     .map_err(|e| {
