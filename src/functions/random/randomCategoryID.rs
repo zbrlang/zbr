@@ -16,7 +16,7 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channels = GuildId::new(guild_id)
+            let channels = crate::ids::new::<GuildId>(guild_id)
                 .channels(&http)
                 .await
                 .map_err(|e| format!("failed to fetch channels: {}", e))?;
