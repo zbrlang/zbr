@@ -1,10 +1,12 @@
 use super::helpers::parse_f64;
-use crate::context::{DiscordContext, FnOutput};
+use crate::context::{ DiscordContext, FnOutput };
 
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let n = match parse_f64(&args[0], "abbreviate", 1, "number") {
         Ok(v) => v,
-        Err(e) => return e,
+        Err(e) => {
+            return e;
+        }
     };
 
     let abs_n = n.abs();
