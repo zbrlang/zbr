@@ -47,8 +47,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let mut member = GuildId::new(gid)
-                .member(&http, UserId::new(uid))
+            let mut member = crate::ids::new::<GuildId>(gid)
+                .member(&http, crate::ids::new::<UserId>(uid))
                 .await
                 .map_err(|e| {
                     crate::error_messages::action_failed_reason("fetch member", &e.to_string())

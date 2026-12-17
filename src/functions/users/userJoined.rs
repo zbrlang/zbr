@@ -40,8 +40,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid)
-                .member(&http, UserId::new(uid))
+            crate::ids::new::<GuildId>(gid)
+                .member(&http, crate::ids::new::<UserId>(uid))
                 .await
                 .map_err(|_| "user not found".to_string())
         })
@@ -51,7 +51,13 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Ok(member) => match member.joined_at {
             Some(ts) => {
                 let dt = ts.with_timezone(&tz);
-                FnOutput::Text(dt.format(&format_str).to_string())
+                match crate::functions::time::helpers::format_datetime(&dt, &format_str) {
+                    Some(text) => FnOutput::Text(text),
+                    None => FnOutput::error(
+                        "userJoined",
+                        format!("invalid time format: '{}'", format_str),
+                    ),
+                }
             }
             None => FnOutput::Text(String::new()),
         },

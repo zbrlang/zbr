@@ -29,7 +29,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let user = UserId::new(uid)
+            let user = crate::ids::new::<UserId>(uid)
                 .to_user(&http)
                 .await
                 .map_err(|e| format!("failed to fetch user: {}", e))?;

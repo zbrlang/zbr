@@ -15,7 +15,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let user_id = match user_id_str.parse::<u64>() {
-        Ok(id) => UserId::new(id),
+        Ok(id) => crate::ids::new::<UserId>(id),
         Err(_) => {
             return FnOutput::error(
                 "userStatus",
@@ -25,7 +25,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let guild_id = match ctx.guild_id.parse::<u64>() {
-        Ok(id) => GuildId::new(id),
+        Ok(id) => crate::ids::new::<GuildId>(id),
         Err(_) => return FnOutput::Text("offline".to_string()), // not in guild, offline
     };
 

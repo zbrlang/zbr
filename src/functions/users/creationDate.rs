@@ -38,7 +38,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         (timestamp_ms / 1000) as i64,
         ((timestamp_ms % 1000) * 1000000) as u32,
     ) {
-        FnOutput::Text(dt.with_timezone(&tz).format(&format_str).to_string())
+        match crate::functions::time::helpers::format_datetime(&dt.with_timezone(&tz), &format_str)
+        {
+            Some(text) => FnOutput::Text(text),
+            None => FnOutput::error(
+                "creationDate",
+                format!("invalid time format: '{}'", format_str),
+            ),
+        }
     } else {
         FnOutput::error("creationDate", "invalid timestamp generated")
     }
