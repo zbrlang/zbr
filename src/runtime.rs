@@ -61,12 +61,15 @@ fn group_statements(code: &str) -> Vec<String> {
     statements
 }
 
+pub const MAX_RUN_SECS: u64 = 30;
+
 pub struct Runtime {
     registry: HashMap<String, FnMeta>,
     aliases: HashMap<String, Node>,
     pub context: DiscordContext,
     pub should_reply: bool,
     pub call_depth: usize,
+    pub started: std::time::Instant,
 }
 
 impl Runtime {
@@ -79,6 +82,7 @@ impl Runtime {
             context,
             should_reply: false,
             call_depth: 0,
+            started: std::time::Instant::now(),
         }
     }
 
@@ -175,7 +179,12 @@ impl Runtime {
 
     pub fn evaluate(&mut self, node: Node) -> Result<FnOutput, String> {
         self.call_depth += 1;
-        let result = if self.call_depth > 100 {
+        let result = if self.started.elapsed().as_secs() >= MAX_RUN_SECS {
+            Ok(FnOutput::Error(format!(
+                "This command ran for more than {} seconds and was stopped.",
+                MAX_RUN_SECS
+            )))
+        } else if self.call_depth > 100 {
             Ok(FnOutput::Error(
                 "Maximum call depth of 100 exceeded. Check for circular function calls."
                     .to_string(),
@@ -358,10 +367,18 @@ impl Runtime {
                             func(resolved, context)
                         }));
                         Ok(called.unwrap_or_else(|_| {
-                            FnOutput::error(name.trim_start_matches('Z'), "invalid input")
+                            FnOutput::error(
+                                name.trim_start_matches('Z'),
+                                "failed unexpectedly, check its arguments",
+                            )
                         }))
                     }
-                    None => Err(format!("Z{} - Unknown function", name)),
+                    None => {
+                        let hint = crate::functions::suggest(&name, &self.registry)
+                            .map(|s| format!(". Did you mean Z{}?", s))
+                            .unwrap_or_default();
+                        Err(format!("Z{} - Unknown function{}", name, hint))
+                    }
                 }
             }
         }
@@ -979,11 +996,16 @@ mod tests {
             suppress_error_embed: Default::default(),
             components: Default::default(),
             custom_id: None,
+            components_v2: Default::default(),
         }
     }
 
     fn run(line: &str) -> String {
-        let mut runtime = Runtime::new(ctx());
+        run_in(ctx(), line)
+    }
+
+    fn run_in(context: DiscordContext, line: &str) -> String {
+        let mut runtime = Runtime::new(context);
         let node =
             crate::parser::parse_line(line, Some(&runtime.registry)).expect("line should parse");
         match runtime.evaluate(node) {
@@ -1019,6 +1041,211 @@ mod tests {
         }
         assert_eq!(run("ZrepeatText{ab;3}"), "ababab");
         assert_eq!(run("ZreplaceText{a a a;a;aa;999999999999}"), "aa aa aa");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn schedules_can_be_created_listed_and_cancelled() {
+        let path =
+            std::env::temp_dir().join(format!("zbr-schedule-test-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        std::env::set_var("DATABASE_URL", format!("sqlite:{}", path.display()));
+        let mut context = ctx();
+        context.db = Some(Arc::new(crate::db::connect().await));
+
+        let go = |line: &str| run_in(context.clone(), line);
+        assert_eq!(go("ZscheduleEvery{daily;1d;;note}"), "");
+        assert_eq!(go("ZscheduleCron{morning;0 9 * * *;123}"), "");
+        assert_eq!(go("ZscheduleOnce{reminder;2h}"), "");
+        assert_eq!(go("ZscheduleList{|}"), "daily|morning|reminder");
+        assert_eq!(go("ZscheduleExists{morning}"), "true");
+        assert_eq!(go("ZscheduleExists{nope}"), "false");
+        assert!(go("ZscheduleNext{morning;%H:%M}").ends_with("09:00"));
+        assert!(
+            go("ZscheduleNext{daily}").parse::<i64>().unwrap() > chrono::Utc::now().timestamp()
+        );
+        assert_eq!(go("ZscheduleCancel{morning}"), "");
+        assert!(go("ZscheduleCancel{morning}").starts_with("error:"));
+        assert_eq!(go("ZscheduleList"), "daily, reminder");
+
+        assert!(go("ZscheduleEvery{fast;10s}").starts_with("error:"));
+        assert!(go("ZscheduleCron{bad;* * *}").starts_with("error:"));
+        assert!(go("ZscheduleOnce{past;1}").starts_with("error:"));
+        assert!(go("ZscheduleEvery{bad name;1h}").starts_with("error:"));
+
+        assert_eq!(go("ZscheduleData{daily}"), "note");
+        assert_eq!(go("ZscheduleData"), "");
+        assert!(go("ZscheduleData{missing}").starts_with("error:"));
+
+        let pool = context.db.as_ref().unwrap();
+        assert_eq!(
+            crate::db::due_schedules(pool, "4", i64::MAX)
+                .await
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(go("ZschedulePause{daily}"), "");
+        assert!(go("ZscheduleNext{daily}").starts_with("error:"));
+        assert_eq!(
+            crate::db::due_schedules(pool, "4", i64::MAX)
+                .await
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(go("ZscheduleResume{daily}"), "");
+        assert_eq!(
+            crate::db::due_schedules(pool, "4", i64::MAX)
+                .await
+                .unwrap()
+                .len(),
+            2
+        );
+        assert!(go("ZschedulePause{missing}").starts_with("error:"));
+        assert!(go("ZscheduleResume{missing}").starts_with("error:"));
+        let long = format!("ZscheduleEvery{{long;1d;;{}}}", "x".repeat(1001));
+        assert!(go(&long).starts_with("error:"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    async fn components_v2(line: &str) -> (String, Option<Vec<serde_json::Value>>) {
+        let mut runtime = Runtime::new(ctx());
+        let node =
+            crate::parser::parse_line(line, Some(&runtime.registry)).expect("line should parse");
+        let text = match runtime.evaluate(node) {
+            Ok(FnOutput::Text(text)) => text,
+            Ok(FnOutput::Error(error)) | Ok(FnOutput::UserError(error)) | Err(error) => {
+                format!("error: {error}")
+            }
+            _ => String::new(),
+        };
+        let stored = runtime.context.components_v2.lock().await.clone();
+        (text, stored)
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn components_v2_build_a_message() {
+        let line = "ZmessageV2{Zcontainer{#5865F2;Zsection{ZtextDisplay{## Hi};ZtextDisplay{second};ZthumbnailV2{https://example.com/a.png;alt}};Zseparator{false;large};ZmediaGallery{ZmediaItem{https://example.com/b.png;;true}};ZactionRow{ZbuttonV2{https://zbrlang.tech/rules;Rules;link;;1};ZbuttonV2{https://zbrlang.tech;Site;link}}};ZtextDisplay{bye}}";
+        let (text, stored) = components_v2(line).await;
+        assert_eq!(text, "");
+        let message = stored.expect("message stored");
+        assert_eq!(message.len(), 2);
+        let container = &message[0];
+        assert_eq!(container["type"], 17);
+        assert_eq!(container["accent_color"], 0x5865F2);
+        let kinds: Vec<u64> = container["components"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["type"].as_u64().unwrap())
+            .collect();
+        assert_eq!(kinds, vec![9, 14, 12, 1]);
+        assert_eq!(
+            container["components"][0]["components"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(container["components"][0]["accessory"]["type"], 11);
+        assert_eq!(container["components"][1]["spacing"], 2);
+        assert_eq!(container["components"][1]["divider"], false);
+        assert_eq!(container["components"][2]["items"][0]["spoiler"], true);
+        let buttons = container["components"][3]["components"].as_array().unwrap();
+        assert_eq!(buttons[0]["url"], "https://zbrlang.tech/rules");
+        assert_eq!(buttons[0]["style"], 5);
+        assert_eq!(buttons[0]["emoji"]["id"], "1");
+        assert_eq!(buttons[1]["url"], "https://zbrlang.tech");
+        assert_eq!(message[1]["content"], "bye");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn components_v2_buttons_work_inside_containers() {
+        let (text, stored) = components_v2("ZmessageV2{Zcontainer{none;ZtextDisplay{pick};ZactionRow{ZbuttonV2{yes;Yes;success};ZbuttonV2{no;No;danger}}};Zsection{ZtextDisplay{x};ZbuttonV2{more;More}}}").await;
+        assert_eq!(text, "");
+        assert_eq!(stored.map(|m| m.len()), Some(2));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn components_v2_selects() {
+        let line = "ZmessageV2{ZactionRow{ZselectV2{pick;Choose one;;2;;ZselectOptionV2{Red;red;The color red;true;1};ZselectOptionV2{Blue;blue};ZselectOptionV2{Green;green}}};ZactionRow{ZuserSelectV2{people;;0;3}};ZactionRow{ZroleSelectV2{roles}};ZactionRow{ZmentionableSelectV2{both}}}";
+        let (text, stored) = components_v2(line).await;
+        assert_eq!(text, "");
+        let message = stored.expect("message stored");
+        let menu = &message[0]["components"][0];
+        assert_eq!(menu["type"], 3);
+        assert_eq!(menu["custom_id"], "pick");
+        assert_eq!(menu["placeholder"], "Choose one");
+        assert_eq!(menu["max_values"], 2);
+        assert_eq!(menu["options"].as_array().unwrap().len(), 3);
+        assert_eq!(menu["options"][0]["default"], true);
+        assert_eq!(menu["options"][0]["emoji"]["id"], "1");
+        assert_eq!(message[1]["components"][0]["type"], 5);
+        assert_eq!(message[1]["components"][0]["min_values"], 0);
+        assert_eq!(message[1]["components"][0]["max_values"], 3);
+        assert_eq!(message[2]["components"][0]["type"], 6);
+        assert_eq!(message[3]["components"][0]["type"], 7);
+
+        for line in [
+            "ZactionRow{ZuserSelectV2{u};ZbuttonV2{a;b}}",
+            "ZactionRow{ZuserSelectV2{u};ZroleSelectV2{r}}",
+            "ZselectV2{pick;;;;}",
+            "ZselectV2{pick;;3;1;;ZselectOptionV2{A;a}}",
+            "ZselectV2{pick;;;;;just text}",
+            "ZselectV2{pick;;;;;ZbuttonV2{a;b}}",
+            "ZuserSelectV2{u;;;26}",
+            "ZselectOptionV2{only a label}",
+            "Zsection{ZtextDisplay{x};ZuserSelectV2{u}}",
+        ] {
+            let (text, _) = components_v2(line).await;
+            assert!(text.starts_with("error:"), "{line} gave {text}");
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn components_v2_reject_bad_layouts() {
+        let too_many = format!("ZmessageV2{{{}}}", vec!["Zseparator"; 41].join(";"));
+        let long_text = format!("ZmessageV2{{ZtextDisplay{{{}}}}}", "a".repeat(4001));
+        let seven = vec!["ZbuttonV2{a;b}"; 6].join(";");
+        for line in [
+            "ZmessageV2{hello}".to_string(),
+            "ZmessageV2{ZbuttonV2{a;b}}".to_string(),
+            "Zcontainer{none;ZbuttonV2{a;b}}".to_string(),
+            "Zcontainer{red;ZtextDisplay{x}}".to_string(),
+            "Zsection{ZtextDisplay{x};ZtextDisplay{y}}".to_string(),
+            "Zsection{ZthumbnailV2{https://example.com/a.png}}".to_string(),
+            "ZbuttonV2{a}".to_string(),
+            "ZbuttonV2{not a url;Go;link}".to_string(),
+            "ZthumbnailV2{nope}".to_string(),
+            "ZmediaGallery{just text}".to_string(),
+            format!("ZactionRow{{{seven}}}"),
+            "Zseparator{maybe}".to_string(),
+            too_many,
+            long_text,
+        ] {
+            let (text, stored) = components_v2(&line).await;
+            assert!(
+                text.starts_with("error:") && stored.is_none(),
+                "{line} gave {text}"
+            );
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn commands_that_run_too_long_are_stopped() {
+        let mut runtime = Runtime::new(ctx());
+        let node = crate::parser::parse_line("Zrepeat{1000;Zrandom{1;6}}", Some(&runtime.registry))
+            .unwrap();
+        runtime.started =
+            std::time::Instant::now() - std::time::Duration::from_secs(MAX_RUN_SECS + 1);
+        match runtime.evaluate(node) {
+            Ok(FnOutput::Error(e)) => assert!(e.contains("was stopped"), "{e}"),
+            other => panic!("expected a stop, got {:?}", other.map(|_| ())),
+        }
+
+        let mut fresh = Runtime::new(ctx());
+        let node = crate::parser::parse_line("Zrepeat{3;x}", Some(&fresh.registry)).unwrap();
+        assert!(matches!(fresh.evaluate(node), Ok(FnOutput::Text(_))));
     }
 
     #[tokio::test(flavor = "multi_thread")]
