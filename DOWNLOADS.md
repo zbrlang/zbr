@@ -2,7 +2,7 @@
 
 You can install the ZBR CLI using your preferred package manager or by downloading the binary directly. 
 
-Further information is also available on the [ZBR documentation website](https://zbrlang.tech/docs/guides/installation).
+Further information is also available on the [ZBR documentation website](https://zbrlang.org/docs/guides/installation).
 
 ## Recommended Installation Methods
 
@@ -41,10 +41,10 @@ If you prefer to download the binary directly, you can fetch it from our package
 
 You can access the binaries using the following pattern:
 
-`https://packages.zbrlang.tech/[packageName]`
+`https://packages.zbrlang.org/[packageName]`
 
 For example, to download the Linux x64 binary, use:
-[https://packages.zbrlang.tech/zbr-linux-x64](https://packages.zbrlang.tech/zbr-linux-x64)
+[https://packages.zbrlang.org/zbr-linux-x64](https://packages.zbrlang.org/zbr-linux-x64)
 
 ## How to check your architecture
 If you are unsure which package to download, run the following command in your terminal:
