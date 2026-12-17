@@ -33,7 +33,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = ChannelId::new(channel_id)
+            let channel = crate::ids::new::<ChannelId>(channel_id)
                 .to_channel(&http)
                 .await
                 .map_err(|e| {

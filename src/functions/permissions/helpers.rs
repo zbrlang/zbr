@@ -73,12 +73,15 @@ pub async fn member_guild_permissions(
     guild_id: u64,
     member: &Member,
 ) -> Result<Permissions, String> {
-    let roles = GuildId::new(guild_id).roles(http).await.map_err(|e| {
-        crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e))
-    })?;
+    let roles = crate::ids::new::<GuildId>(guild_id)
+        .roles(http)
+        .await
+        .map_err(|e| {
+            crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e))
+        })?;
 
     // Check if guild owner
-    let guild = GuildId::new(guild_id)
+    let guild = crate::ids::new::<GuildId>(guild_id)
         .to_partial_guild(http)
         .await
         .map_err(|e| {
@@ -92,7 +95,7 @@ pub async fn member_guild_permissions(
     let mut perms = Permissions::empty();
 
     // @everyone role has the same ID as the guild
-    if let Some(everyone) = roles.get(&serenity::model::id::RoleId::new(guild_id)) {
+    if let Some(everyone) = roles.get(&crate::ids::new::<serenity::model::id::RoleId>(guild_id)) {
         perms |= everyone.permissions;
     }
 
@@ -116,7 +119,7 @@ pub async fn member_channel_permissions(
     member: &Member,
     channel_id: u64,
 ) -> Result<Permissions, String> {
-    let guild_id_obj = GuildId::new(guild_id);
+    let guild_id_obj = crate::ids::new::<GuildId>(guild_id);
 
     // Fetch roles and guild
     let roles = guild_id_obj.roles(http).await.map_err(|e| {
@@ -127,7 +130,7 @@ pub async fn member_channel_permissions(
         crate::error_messages::action_failed_reason("fetch guild", &format!("{}", e))
     })?;
 
-    let channel = serenity::model::id::ChannelId::new(channel_id)
+    let channel = crate::ids::new::<serenity::model::id::ChannelId>(channel_id)
         .to_channel(http)
         .await
         .map_err(|e| {
@@ -146,7 +149,7 @@ pub async fn member_channel_permissions(
     let mut perms = Permissions::empty();
 
     // @everyone role
-    if let Some(everyone) = roles.get(&serenity::model::id::RoleId::new(guild_id)) {
+    if let Some(everyone) = roles.get(&crate::ids::new::<serenity::model::id::RoleId>(guild_id)) {
         perms |= everyone.permissions;
     }
 

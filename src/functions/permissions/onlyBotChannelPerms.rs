@@ -45,7 +45,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let current_user = http.get_current_user().await.map_err(|e| {
                 crate::error_messages::action_failed_reason("get bot user", &format!("{}", e))
             })?;
-            let member = GuildId::new(guild_id)
+            let member = crate::ids::new::<GuildId>(guild_id)
                 .member(&http, current_user.id)
                 .await
                 .map_err(|e| {

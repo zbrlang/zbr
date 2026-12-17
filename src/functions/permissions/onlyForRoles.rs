@@ -34,15 +34,18 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(guild_id)
-                .member(&http, UserId::new(user_id))
+            let member = crate::ids::new::<GuildId>(guild_id)
+                .member(&http, crate::ids::new::<UserId>(user_id))
                 .await
                 .map_err(|e| {
                     crate::error_messages::action_failed_reason("fetch member", &format!("{}", e))
                 })?;
-            let roles = GuildId::new(guild_id).roles(&http).await.map_err(|e| {
-                crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e))
-            })?;
+            let roles = crate::ids::new::<GuildId>(guild_id)
+                .roles(&http)
+                .await
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e))
+                })?;
 
             let has_role = member.roles.iter().any(|role_id| {
                 roles

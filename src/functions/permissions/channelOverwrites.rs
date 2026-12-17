@@ -35,9 +35,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = ChannelId::new(cid).to_channel(&http).await.map_err(|e| {
-                crate::error_messages::action_failed_reason("fetch channel", &format!("{}", e))
-            })?;
+            let channel = crate::ids::new::<ChannelId>(cid)
+                .to_channel(&http)
+                .await
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch channel", &format!("{}", e))
+                })?;
 
             let guild_channel = match channel.guild() {
                 Some(gc) => gc,
