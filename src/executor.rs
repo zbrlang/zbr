@@ -88,6 +88,7 @@ pub struct RunResponse {
     pub ephemeral: bool,
     pub use_channel: Option<String>,
     pub components: ComponentData,
+    pub components_v2: Option<Vec<serde_json::Value>>,
 }
 
 pub struct RunContext {
@@ -159,6 +160,7 @@ fn build_discord_context(ctx: RunContext, state: &ExecState) -> DiscordContext {
         modal_values: ctx.modal_values,
         selected_values: ctx.selected_values,
         async_tasks: Arc::new(Mutex::new(HashMap::new())),
+        components_v2: Arc::new(Mutex::new(None)),
     }
 }
 
@@ -202,6 +204,7 @@ async fn build_response(
                     deferred: false,
                     update_message: false,
                 },
+                components_v2: None,
             };
         }
         embeds.push(EmbedData {
@@ -283,9 +286,24 @@ async fn build_response(
         update_message: result.components.update_message,
     };
 
+    let mut errors = result.errors;
+    let mut components_v2 = rt.context.components_v2.lock().await.clone();
+    if components_v2.is_some() && errors.is_empty() {
+        let has_text = result.output.iter().any(|line| !line.trim().is_empty());
+        let has_old_components = !components.buttons.is_empty() || components.select_menu.is_some();
+        if has_text || !embeds.is_empty() || has_old_components {
+            errors.push(
+                "ZmessageV2 - cannot be combined with text, embeds, ZaddButton or select menus. Put everything inside ZmessageV2".to_string()
+            );
+        }
+    }
+    if !errors.is_empty() {
+        components_v2 = None;
+    }
+
     RunResponse {
         output: result.output,
-        errors: result.errors,
+        errors,
         should_reply: result.should_reply,
         embeds,
         pending_reactions,
@@ -294,6 +312,7 @@ async fn build_response(
         ephemeral: result.ephemeral,
         use_channel: result.use_channel,
         components,
+        components_v2,
     }
 }
 pub async fn execute_code(
@@ -305,4 +324,64 @@ pub async fn execute_code(
     let mut rt = runtime::Runtime::new(discord_ctx);
     let result = rt.run((*ast).clone()).await;
     build_response(result, &mut rt).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    async fn run_code(line: &str) -> RunResponse {
+        let mut registry = HashMap::new();
+        crate::functions::register(&mut registry);
+        let ast = crate::parser::parse_line(line, Some(&registry)).expect("line should parse");
+        let state = ExecState {
+            db: Arc::new(sqlx::SqlitePool::connect_lazy("sqlite::memory:").unwrap()),
+            bot_id: "1".to_string(),
+            http: None,
+            cache: Default::default(),
+            shard_latency: None,
+            shard_id: 0,
+            total_shards: 1,
+        };
+        let context = RunContext {
+            author_id: "1".to_string(),
+            username: "user".to_string(),
+            channel_id: "2".to_string(),
+            guild_id: "3".to_string(),
+            message: String::new(),
+            options: HashMap::new(),
+            options_list: Vec::new(),
+            trigger: None,
+            command_name: "test".to_string(),
+            trigger_message_id: None,
+            custom_id: None,
+            modal_values: HashMap::new(),
+            selected_values: Vec::new(),
+        };
+        execute_code(Arc::new(ast), context, &state).await
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_v2_message_replaces_the_reply() {
+        let data = run_code("ZmessageV2{ZtextDisplay{hello}}").await;
+        assert!(data.errors.is_empty());
+        assert_eq!(data.components_v2.map(|c| c.len()), Some(1));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_v2_message_cannot_mix_with_text_or_embeds() {
+        for line in [
+            "Hello ZmessageV2{ZtextDisplay{x}}",
+            "Ztitle{t}ZmessageV2{ZtextDisplay{x}}",
+            "ZaddButton{false;id;Go}ZmessageV2{ZtextDisplay{x}}",
+        ] {
+            let data = run_code(line).await;
+            assert!(data.components_v2.is_none(), "{line}");
+            assert!(
+                data.errors.iter().any(|e| e.contains("ZmessageV2")),
+                "{line}: {:?}",
+                data.errors
+            );
+        }
+    }
 }
