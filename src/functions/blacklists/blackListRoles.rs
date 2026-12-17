@@ -35,11 +35,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(guild_id)
-                .member(&http, UserId::new(user_id))
+            let member = crate::ids::new::<GuildId>(guild_id)
+                .member(&http, crate::ids::new::<UserId>(user_id))
                 .await
                 .map_err(|e| format!("failed to fetch member: {}", e))?;
-            let roles = GuildId::new(guild_id)
+            let roles = crate::ids::new::<GuildId>(guild_id)
                 .roles(&http)
                 .await
                 .map_err(|e| format!("failed to fetch roles: {}", e))?;
