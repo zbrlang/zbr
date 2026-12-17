@@ -2,14 +2,23 @@ use crate::context::{DiscordContext, FnOutput};
 use serenity::model::id::GuildId;
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let guild_id_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| ctx.guild_id.clone());
+    let guild_id_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| ctx.guild_id.clone());
     if guild_id_str.is_empty() {
         return FnOutput::Text(String::new());
     }
 
     let guild_id = match guild_id_str.parse::<u64>() {
         Ok(id) => GuildId::new(id),
-        Err(_) => return FnOutput::error("serverBanner", crate::error_messages::not_found("guild", &guild_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "serverBanner",
+                crate::error_messages::not_found("guild", &guild_id_str),
+            )
+        }
     };
 
     let http = match ctx.http.as_ref() {
@@ -23,7 +32,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     Some(url) => FnOutput::Text(url),
                     None => FnOutput::Text(String::new()),
                 },
-                Err(_) => FnOutput::error("serverBanner", crate::error_messages::not_found("guild", &guild_id_str)),
+                Err(_) => FnOutput::error(
+                    "serverBanner",
+                    crate::error_messages::not_found("guild", &guild_id_str),
+                ),
             }
         })
     })

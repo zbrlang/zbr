@@ -1,12 +1,11 @@
-use crate::context::{ DiscordContext, FnOutput };
+use crate::context::{DiscordContext, FnOutput};
 use once_cell::sync::Lazy;
-use std::collections::{ HashMap, VecDeque };
-use std::sync::{ Arc, Mutex };
+use std::collections::{HashMap, VecDeque};
+use std::sync::{Arc, Mutex};
 
 /// Global cache: channel_id -> last 50 messages (user_id, content)
-static MESSAGE_CACHE: Lazy<Arc<Mutex<HashMap<String, VecDeque<(String, String)>>>>> = Lazy::new(||
-    Arc::new(Mutex::new(HashMap::new()))
-);
+static MESSAGE_CACHE: Lazy<Arc<Mutex<HashMap<String, VecDeque<(String, String)>>>>> =
+    Lazy::new(|| Arc::new(Mutex::new(HashMap::new())));
 
 const MAX_CACHE_SIZE: usize = 50;
 
@@ -35,10 +34,14 @@ fn levenshtein_distance(s1: &str, s2: &str) -> usize {
 
     for i in 1..=len1 {
         for j in 1..=len2 {
-            let cost = if s1_chars[i - 1] == s2_chars[j - 1] { 0 } else { 1 };
+            let cost = if s1_chars[i - 1] == s2_chars[j - 1] {
+                0
+            } else {
+                1
+            };
             matrix[i][j] = std::cmp::min(
                 std::cmp::min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1),
-                matrix[i - 1][j - 1] + cost
+                matrix[i - 1][j - 1] + cost,
             );
         }
     }
@@ -61,7 +64,9 @@ fn similarity_ratio(s1: &str, s2: &str) -> f64 {
 
 pub fn cache_message(channel_id: &str, user_id: &str, content: &str) {
     let mut cache = MESSAGE_CACHE.lock().unwrap();
-    let messages = cache.entry(channel_id.to_string()).or_insert_with(VecDeque::new);
+    let messages = cache
+        .entry(channel_id.to_string())
+        .or_insert_with(VecDeque::new);
 
     messages.push_back((user_id.to_string(), content.to_string()));
 
@@ -76,16 +81,15 @@ pub fn cache_message(channel_id: &str, user_id: &str, content: &str) {
 /// Returns "true" if duplicate detected, "false" otherwise.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let similarity_threshold: f64 = match args.get(1) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) if n >= 0.0 && n <= 1.0 => n,
-                _ => {
-                    return FnOutput::error(
-                        "duplicateDetect",
-                        "similarityThreshold must be between 0.0 and 1.0"
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) if n >= 0.0 && n <= 1.0 => n,
+            _ => {
+                return FnOutput::error(
+                    "duplicateDetect",
+                    "similarityThreshold must be between 0.0 and 1.0",
+                );
             }
+        },
         _ => 0.85,
     };
 

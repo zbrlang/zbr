@@ -15,7 +15,7 @@ pub mod onlyIfMessageContains;
 pub mod onlyNSFW;
 pub mod onlyPerms;
 
+pub mod channelOverwrites;
 pub mod effectivePerms;
 pub mod hasPerm;
 pub mod permNames;
-pub mod channelOverwrites;

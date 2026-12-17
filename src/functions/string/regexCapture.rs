@@ -7,10 +7,19 @@ use regex::Regex;
 /// Returns an empty string when the pattern does not match, or when the group
 /// exists but did not participate in the match.
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
-    let text = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let text = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     let pattern = match args.get(1) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("regexCapture", crate::error_messages::required(2, "pattern")),
+        _ => {
+            return FnOutput::error(
+                "regexCapture",
+                crate::error_messages::required(2, "pattern"),
+            )
+        }
     };
     let index = match args.get(2) {
         Some(s) if !s.is_empty() => match s.parse::<usize>() {

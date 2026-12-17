@@ -4,8 +4,9 @@ use serenity::model::guild::automod::{Action, EventType, KeywordPresetType, Trig
 use serenity::model::id::{ChannelId, GuildId, RoleId, RuleId};
 
 fn parse_trigger(json_str: &str) -> Result<Trigger, String> {
-    let v: serde_json::Value =
-        serde_json::from_str(json_str).map_err(|e| crate::error_messages::action_failed_reason("parse trigger JSON", &format!("{}", e)))?;
+    let v: serde_json::Value = serde_json::from_str(json_str).map_err(|e| {
+        crate::error_messages::action_failed_reason("parse trigger JSON", &format!("{}", e))
+    })?;
 
     let t = v
         .get("type")
@@ -88,13 +89,19 @@ fn parse_trigger(json_str: &str) -> Result<Trigger, String> {
                 mention_total_limit: limit,
             })
         }
-        _ => Err(crate::error_messages::expected_choice(5, "trigger type", "keyword, spam, keyword_preset, mention_spam", &t)),
+        _ => Err(crate::error_messages::expected_choice(
+            5,
+            "trigger type",
+            "keyword, spam, keyword_preset, mention_spam",
+            &t,
+        )),
     }
 }
 
 fn parse_actions(json_str: &str) -> Result<Vec<Action>, String> {
-    let arr: Vec<serde_json::Value> =
-        serde_json::from_str(json_str).map_err(|e| crate::error_messages::action_failed_reason("parse actions JSON", &format!("{}", e)))?;
+    let arr: Vec<serde_json::Value> = serde_json::from_str(json_str).map_err(|e| {
+        crate::error_messages::action_failed_reason("parse actions JSON", &format!("{}", e))
+    })?;
 
     arr.iter()
         .map(|v| {
@@ -126,7 +133,12 @@ fn parse_actions(json_str: &str) -> Result<Vec<Action>, String> {
                         .ok_or_else(|| "timeout action requires duration_seconds".to_string())?;
                     Ok(Action::Timeout(std::time::Duration::from_secs(secs)))
                 }
-                _ => Err(crate::error_messages::expected_choice(6, "action type", "block_message, alert, timeout", &t)),
+                _ => Err(crate::error_messages::expected_choice(
+                    6,
+                    "action type",
+                    "block_message, alert, timeout",
+                    &t,
+                )),
             }
         })
         .collect()
@@ -135,17 +147,35 @@ fn parse_actions(json_str: &str) -> Result<Vec<Action>, String> {
 /// ZautomodRuleEdit{guildID;ruleID;name?;eventType?;triggerJSON?;actionsJSON?;enabled?;exemptRoles?;exemptChannels?}
 /// Edits an auto-moderation rule. Use !unchanged for optional fields to skip.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let guild_id_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
-    let rule_id_str = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let guild_id_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
+    let rule_id_str = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
 
     let guild_id: u64 = match guild_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("automodRuleEdit", crate::error_messages::expected_snowflake(1, "guild ID", &guild_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "automodRuleEdit",
+                crate::error_messages::expected_snowflake(1, "guild ID", &guild_id_str),
+            )
+        }
     };
 
     let rule_id: u64 = match rule_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("automodRuleEdit", crate::error_messages::expected_snowflake(2, "rule ID", &rule_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "automodRuleEdit",
+                crate::error_messages::expected_snowflake(2, "rule ID", &rule_id_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
@@ -157,7 +187,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         tokio::runtime::Handle::current().block_on(async move {
             let mut builder = EditAutoModRule::new();
 
-            let name = args.get(2).filter(|s| !s.is_empty()).map(|s| s.as_str()).unwrap_or("!unchanged");
+            let name = args
+                .get(2)
+                .filter(|s| !s.is_empty())
+                .map(|s| s.as_str())
+                .unwrap_or("!unchanged");
             if name != "!unchanged" {
                 builder = builder.name(name);
             }
@@ -210,16 +244,22 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 match enabled_str {
                     "true" => builder = builder.enabled(true),
                     "false" => builder = builder.enabled(false),
-                    _ => return Err(crate::error_messages::expected_choice(
-                        7,
-                        "enabled",
-                        "true, false, !unchanged",
-                        enabled_str,
-                    )),
+                    _ => {
+                        return Err(crate::error_messages::expected_choice(
+                            7,
+                            "enabled",
+                            "true, false, !unchanged",
+                            enabled_str,
+                        ))
+                    }
                 }
             }
 
-            let exempt_roles_str = args.get(7).filter(|s| !s.is_empty()).map(|s| s.as_str()).unwrap_or("!unchanged");
+            let exempt_roles_str = args
+                .get(7)
+                .filter(|s| !s.is_empty())
+                .map(|s| s.as_str())
+                .unwrap_or("!unchanged");
             if exempt_roles_str != "!unchanged" {
                 let roles: Vec<RoleId> = exempt_roles_str
                     .split(',')

@@ -1,5 +1,5 @@
-use crate::context::{ DiscordContext, FnOutput };
-use super::helpers::{ detect_provider, gemini_chat, AiProvider };
+use super::helpers::{detect_provider, gemini_chat, AiProvider};
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZaiDecide{apiKey;content;question;model?}
 /// Asks the AI a yes/no question about the provided content. Returns "true" or "false".
@@ -36,13 +36,19 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
 
     let prompt = format!(
         "Content: {}\n\nQuestion: {}\n\nAnswer with only 'true' or 'false':",
-        content,
-        question
+        content, question
     );
 
     match detect_provider(&api_key) {
         Ok(AiProvider::Gemini) => {
-            match gemini_chat(&api_key, Some(system_prompt), &prompt, &model, Some(5), Some(0.0)) {
+            match gemini_chat(
+                &api_key,
+                Some(system_prompt),
+                &prompt,
+                &model,
+                Some(5),
+                Some(0.0),
+            ) {
                 Ok(text) => {
                     let normalized = text.trim().to_lowercase();
                     if normalized.starts_with("true") {

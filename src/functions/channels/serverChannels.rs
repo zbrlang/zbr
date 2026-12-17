@@ -5,8 +5,16 @@ use serenity::model::id::GuildId;
 /// ZserverChannels{separator?;guildID?}
 /// Returns a separator-joined list of channel IDs for the server.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let sep = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| "\n".to_string());
-    let gid_str = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| ctx.guild_id.clone());
+    let sep = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| "\n".to_string());
+    let gid_str = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| ctx.guild_id.clone());
     let gid = match validate_snowflake(&gid_str, "serverChannels", "guild ID") {
         Ok(id) => id,
         Err(e) => return e,
@@ -14,13 +22,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("serverChannels", crate::error_messages::not_available("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "serverChannels",
+                crate::error_messages::not_available("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid).channels(&http).await
-                .map_err(|e| crate::error_messages::action_failed_reason("fetch channels", &e.to_string()))
+            GuildId::new(gid).channels(&http).await.map_err(|e| {
+                crate::error_messages::action_failed_reason("fetch channels", &e.to_string())
+            })
         })
     });
 

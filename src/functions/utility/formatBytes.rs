@@ -3,7 +3,11 @@ use crate::context::{DiscordContext, FnOutput};
 /// ZformatBytes{bytes}
 /// Convert number of bytes to "1.2 MB", "4.5 GB", etc.
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
-    let bytes_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let bytes_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     if bytes_str.is_empty() {
         return FnOutput::error("formatBytes", crate::error_messages::required(1, "bytes"));
     }

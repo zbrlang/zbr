@@ -4,7 +4,11 @@ use serenity::model::id::GuildId;
 /// ZuserID{}       — author's ID
 /// ZuserID{name}   — find user by name in the guild
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let query = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let query = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     if query.is_empty() {
         return FnOutput::Text(ctx.author_id.clone());
     }
@@ -28,7 +32,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
             let q = query.to_lowercase();
             for member in &members {
-                if member.user.name.to_lowercase() == q || member.display_name().to_lowercase() == q {
+                if member.user.name.to_lowercase() == q || member.display_name().to_lowercase() == q
+                {
                     return Ok(member.user.id.to_string());
                 }
             }

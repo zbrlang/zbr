@@ -8,12 +8,12 @@ pub fn run(_args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
 
     let duration = start.elapsed();
     let total_secs = duration.as_secs();
-    
+
     let days = total_secs / 86400;
     let hours = (total_secs % 86400) / 3600;
     let mins = (total_secs % 3600) / 60;
     let secs = total_secs % 60;
-    
+
     let mut parts = Vec::new();
     if days > 0 {
         parts.push(format!("{}d", days));
@@ -30,6 +30,6 @@ pub fn run(_args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     } else {
         parts.push(format!("{}s", secs));
     }
-    
+
     FnOutput::Text(parts.join(" "))
 }

@@ -1,6 +1,5 @@
 use super::helpers::{
-    parse_index, validate_channel_same_guild, validate_embed_sendable,
-    validate_snowflake,
+    parse_index, validate_channel_same_guild, validate_embed_sendable, validate_snowflake,
 };
 use crate::context::{DiscordContext, FnOutput};
 use serenity::builder::{CreateEmbed, CreateEmbedAuthor, CreateEmbedFooter, EditMessage};
@@ -11,15 +10,35 @@ use serenity::model::id::{ChannelId, MessageId};
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("editEmbed", crate::error_messages::action_failed_reason("edit message", "no HTTP client available")),
+        None => {
+            return FnOutput::error(
+                "editEmbed",
+                crate::error_messages::action_failed_reason(
+                    "edit message",
+                    "no HTTP client available",
+                ),
+            )
+        }
     };
 
     let (channel_id_str, message_id_str, index) = if args.len() < 2 {
-        let message_id_str = args.first().filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+        let message_id_str = args
+            .first()
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .unwrap_or_default();
         (ctx.channel_id.clone(), message_id_str, 0usize)
     } else {
-        let channel_id_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| ctx.channel_id.clone());
-        let message_id_str = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+        let channel_id_str = args
+            .get(0)
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .unwrap_or_else(|| ctx.channel_id.clone());
+        let message_id_str = args
+            .get(1)
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .unwrap_or_default();
         let index = match parse_index(args.get(2), "editEmbed") {
             Ok(i) => i,
             Err(e) => return e,
@@ -49,9 +68,20 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let embed_data = match embed_data {
         Some(e) if e.has_content() => e,
         Some(_) => {
-            return FnOutput::error("editEmbed", crate::error_messages::action_failed_reason("edit embed", &format!("embed {} has no content", index + 1)))
+            return FnOutput::error(
+                "editEmbed",
+                crate::error_messages::action_failed_reason(
+                    "edit embed",
+                    &format!("embed {} has no content", index + 1),
+                ),
+            )
         }
-        None => return FnOutput::error("editEmbed", crate::error_messages::not_found("embed", &(index + 1).to_string())),
+        None => {
+            return FnOutput::error(
+                "editEmbed",
+                crate::error_messages::not_found("embed", &(index + 1).to_string()),
+            )
+        }
     };
 
     if let Err(e) = validate_embed_sendable(&embed_data, "editEmbed", index) {
@@ -109,7 +139,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             }
 
             let msg = EditMessage::new().embed(embed);
-            match ChannelId::new(channel_id).edit_message(&http, MessageId::new(message_id), msg).await {
+            match ChannelId::new(channel_id)
+                .edit_message(&http, MessageId::new(message_id), msg)
+                .await
+            {
                 Ok(_) => Ok(String::new()),
                 Err(e) => Err(format!("editEmbed error: {}", e)),
             }

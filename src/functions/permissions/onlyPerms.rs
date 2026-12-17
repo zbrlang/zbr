@@ -1,12 +1,15 @@
-use crate::context::{DiscordContext, FnOutput};
 use super::helpers::{member_guild_permissions, parse_permission, parse_permissions};
+use crate::context::{DiscordContext, FnOutput};
 use serenity::model::id::{GuildId, UserId};
 
 /// ZonlyPerms{perm1;perm2;...;(errorMessage)}
 /// Halts unless the author has all provided permissions.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.is_empty() {
-        return FnOutput::error("onlyPerms", crate::error_messages::too_few_args(1, args.len()));
+        return FnOutput::error(
+            "onlyPerms",
+            crate::error_messages::too_few_args(1, args.len()),
+        );
     }
 
     let (perm_args, error_msg) = split_perms_and_error(&args);
@@ -32,7 +35,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(guild_id).member(&http, UserId::new(user_id)).await
+            let member = GuildId::new(guild_id)
+                .member(&http, UserId::new(user_id))
+                .await
                 .map_err(|e| format!("failed to fetch member: {}", e))?;
             let perms = member_guild_permissions(&http, guild_id, &member).await?;
             Ok::<bool, String>(perms.contains(required))
@@ -52,5 +57,8 @@ fn split_perms_and_error(args: &[String]) -> (&[String], String) {
             return (&args[..args.len() - 1], last.clone());
         }
     }
-    (args, "You don't have permission to use this command.".to_string())
+    (
+        args,
+        "You don't have permission to use this command.".to_string(),
+    )
 }

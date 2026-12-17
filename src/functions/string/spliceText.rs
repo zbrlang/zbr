@@ -7,7 +7,10 @@ use crate::context::{DiscordContext, FnOutput};
 /// replacement → text inserted in its place
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     if args.len() < 4 {
-        return FnOutput::error("spliceText", crate::error_messages::too_few_args(4, args.len()));
+        return FnOutput::error(
+            "spliceText",
+            crate::error_messages::too_few_args(4, args.len()),
+        );
     }
 
     let text = &args[0];
@@ -19,14 +22,20 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         Ok(_) => 0,
         _ => {
             let val = args[1].parse::<i64>().unwrap_or(0);
-            return FnOutput::error("spliceText", crate::error_messages::must_be_positive(2, "start", val));
+            return FnOutput::error(
+                "spliceText",
+                crate::error_messages::must_be_positive(2, "start", val),
+            );
         }
     };
 
     let length: usize = match args[2].parse::<usize>() {
         Ok(n) => n,
         _ => {
-            return FnOutput::error("spliceText", crate::error_messages::expected_number(3, "length", &args[2]));
+            return FnOutput::error(
+                "spliceText",
+                crate::error_messages::expected_number(3, "length", &args[2]),
+            );
         }
     };
 

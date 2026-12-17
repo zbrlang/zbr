@@ -1,5 +1,5 @@
-use crate::context::{ DiscordContext, FnOutput };
-use super::helpers::{ detect_provider, gemini_chat, AiProvider };
+use super::helpers::{detect_provider, gemini_chat, AiProvider};
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZaiClassify{apiKey;content;categories}
 /// Classifies the content into one of the provided categories (comma-separated).
@@ -21,7 +21,10 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let categories = match args.get(2) {
         Some(s) if !s.is_empty() => s.clone(),
         _ => {
-            return FnOutput::error("aiClassify", crate::error_messages::required(3, "categories"));
+            return FnOutput::error(
+                "aiClassify",
+                crate::error_messages::required(3, "categories"),
+            );
         }
     };
 
@@ -32,10 +35,7 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         .unwrap_or_default();
 
     // Parse categories
-    let category_list: Vec<&str> = categories
-        .split(',')
-        .map(|s| s.trim())
-        .collect();
+    let category_list: Vec<&str> = categories.split(',').map(|s| s.trim()).collect();
 
     if category_list.is_empty() {
         return FnOutput::error("aiClassify", "categories cannot be empty");
@@ -54,7 +54,14 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
 
     match detect_provider(&api_key) {
         Ok(AiProvider::Gemini) => {
-            match gemini_chat(&api_key, Some(&system_prompt), &prompt, &model, Some(20), Some(0.0)) {
+            match gemini_chat(
+                &api_key,
+                Some(&system_prompt),
+                &prompt,
+                &model,
+                Some(20),
+                Some(0.0),
+            ) {
                 Ok(text) => {
                     let result = text.trim().to_lowercase();
 

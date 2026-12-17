@@ -1,6 +1,6 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::model::id::{UserId, GuildId};
 use crate::functions::permissions::helpers::member_guild_permissions;
+use serenity::model::id::{GuildId, UserId};
 use serenity::model::permissions::Permissions;
 
 const PERMS: &[(&str, Permissions)] = &[
@@ -43,16 +43,33 @@ const PERMS: &[(&str, Permissions)] = &[
 
 /// ZuserPerms{userID;amount;separator}
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let mut user_id_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| ctx.author_id.clone());
+    let mut user_id_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| ctx.author_id.clone());
     if user_id_str.is_empty() {
         user_id_str = ctx.author_id.clone();
     }
-    let amount_str = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
-    let separator = args.get(2).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| "\n".to_string());
+    let amount_str = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
+    let separator = args
+        .get(2)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| "\n".to_string());
 
     let uid: u64 = match user_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("userPerms", crate::error_messages::expected_snowflake(1, "userID", &user_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "userPerms",
+                crate::error_messages::expected_snowflake(1, "userID", &user_id_str),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -70,13 +87,20 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     } else {
         match amount_str.parse() {
             Ok(v) => v,
-            Err(_) => return FnOutput::error("userPerms", crate::error_messages::expected_integer(2, "amount", &amount_str)),
+            Err(_) => {
+                return FnOutput::error(
+                    "userPerms",
+                    crate::error_messages::expected_integer(2, "amount", &amount_str),
+                )
+            }
         }
     };
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(gid).member(&http, UserId::new(uid)).await
+            let member = GuildId::new(gid)
+                .member(&http, UserId::new(uid))
+                .await
                 .map_err(|e| format!("failed to fetch member: {}", e))?;
             member_guild_permissions(&http, gid, &member).await
         })
@@ -93,6 +117,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             list.truncate(amount);
             FnOutput::Text(list.join(&separator))
         }
-        Err(_) => FnOutput::error("userPerms", crate::error_messages::not_found("user", &user_id_str)),
+        Err(_) => FnOutput::error(
+            "userPerms",
+            crate::error_messages::not_found("user", &user_id_str),
+        ),
     }
 }

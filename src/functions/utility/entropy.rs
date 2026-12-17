@@ -4,7 +4,11 @@ use std::collections::HashMap;
 /// Zentropy{text}
 /// Calculate Shannon entropy.
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
-    let text = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let text = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     if text.is_empty() {
         return FnOutput::Text("0".to_string());
     }

@@ -12,9 +12,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("varExists", "no database available"),
     };
     let exists = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            crate::db::global_var_exists(&db, &bot_id, &name).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { crate::db::global_var_exists(&db, &bot_id, &name).await })
     });
     FnOutput::Text(exists.to_string())
 }

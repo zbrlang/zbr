@@ -1,5 +1,5 @@
-use crate::context::{DiscordContext, FnOutput};
 use crate::bot::parse_reaction_type;
+use crate::context::{DiscordContext, FnOutput};
 use crate::functions::embeds::helpers::validate_snowflake;
 use serenity::model::id::{ChannelId, MessageId};
 
@@ -8,7 +8,10 @@ use serenity::model::id::{ChannelId, MessageId};
 /// Requires MANAGE_MESSAGES permission.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.len() < 3 {
-        return FnOutput::error("clearReactions", crate::error_messages::too_few_args(3, args.len()));
+        return FnOutput::error(
+            "clearReactions",
+            crate::error_messages::too_few_args(3, args.len()),
+        );
     }
 
     let http = match &ctx.http {
@@ -17,10 +20,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let channel_id = match validate_snowflake(&args[0], "clearReactions", "channel ID") {
-        Ok(id) => id, Err(e) => return e,
+        Ok(id) => id,
+        Err(e) => return e,
     };
     let message_id = match validate_snowflake(&args[1], "clearReactions", "message ID") {
-        Ok(id) => id, Err(e) => return e,
+        Ok(id) => id,
+        Err(e) => return e,
     };
     let emoji_str = args[2].clone();
 
@@ -29,11 +34,15 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let channel = ChannelId::new(channel_id);
             let msg_id = MessageId::new(message_id);
             if emoji_str == "!all" {
-                channel.delete_reactions(&http, msg_id).await
+                channel
+                    .delete_reactions(&http, msg_id)
+                    .await
                     .map_err(|e| format!("{}", e))
             } else {
                 let reaction = parse_reaction_type(&emoji_str);
-                channel.delete_reaction_emoji(&http, msg_id, reaction).await
+                channel
+                    .delete_reaction_emoji(&http, msg_id, reaction)
+                    .await
                     .map_err(|e| format!("{}", e))
             }
         })

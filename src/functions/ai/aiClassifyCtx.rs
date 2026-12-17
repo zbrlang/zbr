@@ -1,5 +1,5 @@
-use crate::context::{ DiscordContext, FnOutput };
-use super::helpers::{ detect_provider, gemini_chat, AiProvider };
+use super::helpers::{detect_provider, gemini_chat, AiProvider};
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZaiClassifyCtx{apiKey;categories}
 /// Classifies the current Discord context into one of the provided categories (comma-separated).
@@ -7,7 +7,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let api_key = match args.get(0) {
         Some(s) if !s.is_empty() => s.clone(),
         _ => {
-            return FnOutput::error("aiClassifyCtx", crate::error_messages::required(1, "apiKey"));
+            return FnOutput::error(
+                "aiClassifyCtx",
+                crate::error_messages::required(1, "apiKey"),
+            );
         }
     };
 
@@ -16,7 +19,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         _ => {
             return FnOutput::error(
                 "aiClassifyCtx",
-                crate::error_messages::required(2, "categories")
+                crate::error_messages::required(2, "categories"),
             );
         }
     };
@@ -28,10 +31,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         .unwrap_or_default();
 
     // Parse categories
-    let category_list: Vec<&str> = categories
-        .split(',')
-        .map(|s| s.trim())
-        .collect();
+    let category_list: Vec<&str> = categories.split(',').map(|s| s.trim()).collect();
 
     if category_list.is_empty() {
         return FnOutput::error("aiClassifyCtx", "categories cannot be empty");
@@ -53,7 +53,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     match detect_provider(&api_key) {
         Ok(AiProvider::Gemini) => {
-            match gemini_chat(&api_key, Some(&system_prompt), &prompt, &model, Some(20), Some(0.0)) {
+            match gemini_chat(
+                &api_key,
+                Some(&system_prompt),
+                &prompt,
+                &model,
+                Some(20),
+                Some(0.0),
+            ) {
                 Ok(text) => {
                     let result = text.trim().to_lowercase();
 

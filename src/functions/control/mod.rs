@@ -1,9 +1,6 @@
-pub mod helpers;
-pub mod zif;
-pub mod not;
-pub mod checkCondition;
-pub mod onlyIf;
 pub mod argsCheck;
+pub mod checkCondition;
+pub mod helpers;
 pub mod isBoolean;
 pub mod isEven;
 pub mod isInteger;
@@ -11,3 +8,6 @@ pub mod isNumber;
 pub mod isOdd;
 pub mod isSlash;
 pub mod isValidHex;
+pub mod not;
+pub mod onlyIf;
+pub mod zif;

@@ -3,7 +3,10 @@ use serenity::model::id::{GuildId, RoleId, UserId};
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.is_empty() {
-        return FnOutput::error("roleGrant", "userID and at least one role to grant/remove are required");
+        return FnOutput::error(
+            "roleGrant",
+            "userID and at least one role to grant/remove are required",
+        );
     }
 
     let uid_str = match args.get(0) {
@@ -18,7 +21,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     }
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("roleGrant", crate::error_messages::expected_snowflake(1, "user ID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "roleGrant",
+                crate::error_messages::expected_snowflake(1, "user ID", &uid_str),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -29,19 +37,27 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let mut ops = Vec::new(); // (RoleId, is_add)
     for arg in &args[1..] {
         if arg.len() < 2 {
-            return FnOutput::error("roleGrant", format!("role '{}' must be prefixed with + or -", arg));
+            return FnOutput::error(
+                "roleGrant",
+                format!("role '{}' must be prefixed with + or -", arg),
+            );
         }
 
         let prefix = arg.get(..1).unwrap_or("");
         let rid_str = arg.get(1..).unwrap_or("");
 
         if prefix != "+" && prefix != "-" {
-            return FnOutput::error("roleGrant", format!("role '{}' must be prefixed with + or -", arg));
+            return FnOutput::error(
+                "roleGrant",
+                format!("role '{}' must be prefixed with + or -", arg),
+            );
         }
 
         let rid: u64 = match rid_str.parse() {
             Ok(id) => id,
-            Err(_) => return FnOutput::error("roleGrant", format!("invalid role ID: '{}'", rid_str)),
+            Err(_) => {
+                return FnOutput::error("roleGrant", format!("invalid role ID: '{}'", rid_str))
+            }
         };
 
         ops.push((RoleId::new(rid), prefix == "+"));
@@ -54,14 +70,22 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(gid).member(&http, UserId::new(uid)).await
+            let member = GuildId::new(gid)
+                .member(&http, UserId::new(uid))
+                .await
                 .map_err(|_| "user not found".to_string())?;
 
             for (rid, is_add) in ops {
                 if is_add {
-                    member.add_role(&http, rid).await.map_err(|_| format!("role not found: '{}'", rid.get()))?;
+                    member
+                        .add_role(&http, rid)
+                        .await
+                        .map_err(|_| format!("role not found: '{}'", rid.get()))?;
                 } else {
-                    member.remove_role(&http, rid).await.map_err(|_| format!("role not found: '{}'", rid.get()))?;
+                    member
+                        .remove_role(&http, rid)
+                        .await
+                        .map_err(|_| format!("role not found: '{}'", rid.get()))?;
                 }
             }
 

@@ -22,6 +22,6 @@ pub mod roleName;
 pub mod roleNames;
 pub mod rolePerms;
 pub mod rolePosition;
+pub mod serverRoles;
 pub mod setUserRoles;
 pub mod userRoles;
-pub mod serverRoles;

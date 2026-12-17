@@ -1,5 +1,5 @@
-use crate::context::{DiscordContext, FnOutput};
 use crate::bot::parse_reaction_type;
+use crate::context::{DiscordContext, FnOutput};
 use crate::functions::embeds::helpers::validate_snowflake;
 use serenity::model::id::{ChannelId, MessageId, UserId};
 
@@ -7,7 +7,10 @@ use serenity::model::id::{ChannelId, MessageId, UserId};
 /// Returns "true" if the user reacted with the emoji, "false" otherwise.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.len() < 4 {
-        return FnOutput::error("userReacted", crate::error_messages::too_few_args(4, args.len()));
+        return FnOutput::error(
+            "userReacted",
+            crate::error_messages::too_few_args(4, args.len()),
+        );
     }
 
     let http = match &ctx.http {
@@ -16,13 +19,16 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let channel_id = match validate_snowflake(&args[0], "userReacted", "channel ID") {
-        Ok(id) => id, Err(e) => return e,
+        Ok(id) => id,
+        Err(e) => return e,
     };
     let message_id = match validate_snowflake(&args[1], "userReacted", "message ID") {
-        Ok(id) => id, Err(e) => return e,
+        Ok(id) => id,
+        Err(e) => return e,
     };
     let user_id = match validate_snowflake(&args[2], "userReacted", "user ID") {
-        Ok(id) => id, Err(e) => return e,
+        Ok(id) => id,
+        Err(e) => return e,
     };
     let emoji_str = args[3].clone();
 

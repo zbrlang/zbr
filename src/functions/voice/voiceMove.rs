@@ -16,13 +16,21 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("voiceMove", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "voiceMove",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
 
     let cid: u64 = match cid_str.parse() {
         Ok(id) => id,
         Err(_) => {
-            return FnOutput::error("voiceMove", crate::error_messages::expected_snowflake(2, "channelID", &cid_str))
+            return FnOutput::error(
+                "voiceMove",
+                crate::error_messages::expected_snowflake(2, "channelID", &cid_str),
+            )
         }
     };
 
@@ -33,7 +41,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("voiceMove", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "voiceMove",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
@@ -49,7 +62,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Ok(_) => FnOutput::Empty,
         Err(_) => FnOutput::error(
             "voiceMove",
-            crate::error_messages::action_failed_reason("move user", "are they in a voice channel?"),
+            crate::error_messages::action_failed_reason(
+                "move user",
+                "are they in a voice channel?",
+            ),
         ),
     }
 }

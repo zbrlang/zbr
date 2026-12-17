@@ -13,13 +13,15 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid).roles(&http).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { GuildId::new(gid).roles(&http).await })
     });
 
     match result {
         Ok(roles) => FnOutput::Text(roles.len().to_string()),
-        Err(_) => FnOutput::error("roleCount", crate::error_messages::action_failed("fetch roles")),
+        Err(_) => FnOutput::error(
+            "roleCount",
+            crate::error_messages::action_failed("fetch roles"),
+        ),
     }
 }

@@ -1,4 +1,4 @@
-use std::collections::{ HashMap, HashSet };
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
@@ -88,19 +88,19 @@ pub struct Embed {
 
 impl Embed {
     pub fn has_content(&self) -> bool {
-        self.title.is_some() ||
-            self.title_url.is_some() ||
-            self.description.is_some() ||
-            self.color.is_some() ||
-            self.thumbnail.is_some() ||
-            self.image.is_some() ||
-            self.footer.is_some() ||
-            self.footer_icon.is_some() ||
-            self.author.is_some() ||
-            self.author_icon.is_some() ||
-            self.author_url.is_some() ||
-            self.timestamp ||
-            !self.fields.is_empty()
+        self.title.is_some()
+            || self.title_url.is_some()
+            || self.description.is_some()
+            || self.color.is_some()
+            || self.thumbnail.is_some()
+            || self.image.is_some()
+            || self.footer.is_some()
+            || self.footer_icon.is_some()
+            || self.author.is_some()
+            || self.author_icon.is_some()
+            || self.author_url.is_some()
+            || self.timestamp
+            || !self.fields.is_empty()
     }
 }
 

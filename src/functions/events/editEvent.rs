@@ -13,7 +13,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let eid: u64 = match event_id_str.parse() {
         Ok(id) => id,
         Err(_) => {
-            return FnOutput::error("editEvent", crate::error_messages::expected_snowflake(1, "eventID", &event_id_str))
+            return FnOutput::error(
+                "editEvent",
+                crate::error_messages::expected_snowflake(1, "eventID", &event_id_str),
+            )
         }
     };
 
@@ -63,7 +66,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             GuildId::new(gid)
                 .edit_scheduled_event(&http, ScheduledEventId::new(eid), builder)
                 .await
-                .map_err(|e| crate::error_messages::action_failed_reason("edit event", &e.to_string()))
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("edit event", &e.to_string())
+                })
         })
     });
 

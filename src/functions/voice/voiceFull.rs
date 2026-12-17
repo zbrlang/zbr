@@ -13,12 +13,22 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let channel_id: u64 = match args.get(0) {
         Some(s) if !s.is_empty() => match s.parse() {
             Ok(id) => id,
-            Err(_) => return FnOutput::error("voiceFull", crate::error_messages::expected_snowflake(1, "channelID", s)),
+            Err(_) => {
+                return FnOutput::error(
+                    "voiceFull",
+                    crate::error_messages::expected_snowflake(1, "channelID", s),
+                )
+            }
         },
         _ => {
             let author_uid: u64 = match ctx.author_id.parse() {
                 Ok(id) => id,
-                Err(_) => return FnOutput::error("voiceFull", crate::error_messages::expected_snowflake(1, "authorID", &ctx.author_id)),
+                Err(_) => {
+                    return FnOutput::error(
+                        "voiceFull",
+                        crate::error_messages::expected_snowflake(1, "authorID", &ctx.author_id),
+                    )
+                }
             };
             match ctx.cache.guild(GuildId::new(gid)).and_then(|g| {
                 g.voice_states
@@ -38,27 +48,44 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("voiceFull", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "voiceFull",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(channel_id).to_channel(&http).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { ChannelId::new(channel_id).to_channel(&http).await })
     });
 
     let user_limit = match result {
         Ok(channel) => {
             if let Some(guild_channel) = channel.guild() {
-                if guild_channel.kind != ChannelType::Voice && guild_channel.kind != ChannelType::Stage {
-                    return FnOutput::error("voiceFull", crate::error_messages::action_failed_reason("verify channel type", "not a voice or stage channel"));
+                if guild_channel.kind != ChannelType::Voice
+                    && guild_channel.kind != ChannelType::Stage
+                {
+                    return FnOutput::error(
+                        "voiceFull",
+                        crate::error_messages::action_failed_reason(
+                            "verify channel type",
+                            "not a voice or stage channel",
+                        ),
+                    );
                 }
                 guild_channel.user_limit.unwrap_or(0) as usize
             } else {
                 return FnOutput::error("voiceFull", "channel is not a voice or stage channel");
             }
         }
-        Err(_) => return FnOutput::error("voiceFull", crate::error_messages::not_found("channel", &channel_id.to_string())),
+        Err(_) => {
+            return FnOutput::error(
+                "voiceFull",
+                crate::error_messages::not_found("channel", &channel_id.to_string()),
+            )
+        }
     };
 
     let target = ChannelId::new(channel_id);

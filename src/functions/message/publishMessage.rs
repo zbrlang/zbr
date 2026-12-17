@@ -12,7 +12,13 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 Some(s) if !s.is_empty() => s.clone(),
                 _ => ctx.channel_id.clone(),
             };
-            (cid_str, args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default())
+            (
+                cid_str,
+                args.get(1)
+                    .filter(|s| !s.is_empty())
+                    .cloned()
+                    .unwrap_or_default(),
+            )
         }
     };
     if mid_str.is_empty() {
@@ -21,11 +27,21 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let cid: u64 = match cid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("publishMessage", format!("invalid channel ID: '{}'", cid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "publishMessage",
+                format!("invalid channel ID: '{}'", cid_str),
+            )
+        }
     };
     let mid: u64 = match mid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("publishMessage", format!("invalid message ID: '{}'", mid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "publishMessage",
+                format!("invalid message ID: '{}'", mid_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
@@ -35,12 +51,16 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            http.crosspost_message(ChannelId::new(cid), MessageId::new(mid)).await
+            http.crosspost_message(ChannelId::new(cid), MessageId::new(mid))
+                .await
         })
     });
 
     match result {
         Ok(_) => FnOutput::Empty,
-        Err(_) => FnOutput::error("publishMessage", crate::error_messages::action_failed("publish message")),
+        Err(_) => FnOutput::error(
+            "publishMessage",
+            crate::error_messages::action_failed("publish message"),
+        ),
     }
 }

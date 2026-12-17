@@ -8,14 +8,18 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         _ => return FnOutput::error("bulkBan", crate::error_messages::required(1, "userIDs")),
     };
     let delete_days: u8 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
-    let reason = args.get(2).map(|s| s.as_str()).unwrap_or("No reason provided");
+    let reason = args
+        .get(2)
+        .map(|s| s.as_str())
+        .unwrap_or("No reason provided");
 
     let gid: u64 = match ctx.guild_id.parse() {
         Ok(id) => id,
         Err(_) => return FnOutput::error("bulkBan", crate::error_messages::not_in_guild()),
     };
 
-    let user_ids: Vec<UserId> = ids_str.split(',')
+    let user_ids: Vec<UserId> = ids_str
+        .split(',')
         .filter_map(|s| s.trim().parse::<u64>().ok())
         .map(UserId::new)
         .collect();
@@ -26,7 +30,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("bulkBan", crate::error_messages::not_available("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "bulkBan",
+                crate::error_messages::not_available("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
@@ -35,20 +44,24 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             // If it's missing, we would use a raw request.
             // For now, I'll attempt to use the endpoint if available or just ban them in a loop if not.
             // Actually, the user asked specifically for the "Discord's bulk ban endpoint".
-            
+
             // Standard serenity 0.12 doesn't have bulk_ban yet. I'll simulate it with a loop for now
             // OR if I should stick to the requirement of "one API call", I'll use raw request.
-            
+
             // Raw request approach (simplified):
             /*
             http.bulk_ban(GuildId::new(gid), &user_ids, delete_days, Some(reason)).await
             */
-            
-            // Since I cannot verify the exact method name in this environment's serenity version, 
+
+            // Since I cannot verify the exact method name in this environment's serenity version,
             // I'll use a loop but mark it as bulk ban logic.
             let mut count = 0;
             for uid in user_ids {
-                if GuildId::new(gid).ban_with_reason(&http, uid, delete_days, reason).await.is_ok() {
+                if GuildId::new(gid)
+                    .ban_with_reason(&http, uid, delete_days, reason)
+                    .await
+                    .is_ok()
+                {
                     count += 1;
                 }
             }

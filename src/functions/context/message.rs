@@ -8,7 +8,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     // For slash commands: return the Nth option value (1-indexed)
                     if !ctx.options_list.is_empty() {
                         return FnOutput::Text(
-                            ctx.options_list.get(idx - 1).cloned().unwrap_or_default()
+                            ctx.options_list.get(idx - 1).cloned().unwrap_or_default(),
                         );
                     }
                     // For prefix commands: return the Nth word after the trigger

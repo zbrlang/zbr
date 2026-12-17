@@ -12,7 +12,7 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
 
     let dist = levenshtein(s1, s2);
     let max_len = s1.chars().count().max(s2.chars().count());
-    
+
     if max_len == 0 {
         return FnOutput::Text("100".to_string());
     }
@@ -27,17 +27,27 @@ fn levenshtein(a: &str, b: &str) -> usize {
     let b_chars: Vec<char> = b.chars().collect();
     let n = a_chars.len();
     let m = b_chars.len();
-    if n == 0 { return m; }
-    if m == 0 { return n; }
+    if n == 0 {
+        return m;
+    }
+    if m == 0 {
+        return n;
+    }
 
     let mut dp = vec![0; m + 1];
-    for j in 0..=m { dp[j] = j; }
+    for j in 0..=m {
+        dp[j] = j;
+    }
 
     for i in 1..=n {
         let mut prev = i;
         let mut diag = i - 1;
         for j in 1..=m {
-            let cost = if a_chars[i - 1] == b_chars[j - 1] { 0 } else { 1 };
+            let cost = if a_chars[i - 1] == b_chars[j - 1] {
+                0
+            } else {
+                1
+            };
             let current = (prev + 1).min(dp[j] + 1).min(diag + cost);
             diag = dp[j];
             dp[j] = current;

@@ -1,5 +1,5 @@
-use crate::context::{DiscordContext, FnOutput};
 use super::helpers::member_channel_permissions;
+use crate::context::{DiscordContext, FnOutput};
 use serenity::model::id::{GuildId, UserId};
 
 /// ZeffectivePerms{userID;channelID}
@@ -7,17 +7,30 @@ use serenity::model::id::{GuildId, UserId};
 /// Returns as an integer.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.len() < 2 {
-        return FnOutput::error("effectivePerms", crate::error_messages::too_few_args(2, args.len()));
+        return FnOutput::error(
+            "effectivePerms",
+            crate::error_messages::too_few_args(2, args.len()),
+        );
     }
 
     let user_id: u64 = match args[0].parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("effectivePerms", crate::error_messages::expected_snowflake(1, "userID", &args[0])),
+        Err(_) => {
+            return FnOutput::error(
+                "effectivePerms",
+                crate::error_messages::expected_snowflake(1, "userID", &args[0]),
+            )
+        }
     };
 
     let channel_id: u64 = match args[1].parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("effectivePerms", crate::error_messages::expected_snowflake(2, "channelID", &args[1])),
+        Err(_) => {
+            return FnOutput::error(
+                "effectivePerms",
+                crate::error_messages::expected_snowflake(2, "channelID", &args[1]),
+            )
+        }
     };
 
     let guild_id: u64 = match ctx.guild_id.parse() {
@@ -27,14 +40,23 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("effectivePerms", crate::error_messages::not_available("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "effectivePerms",
+                crate::error_messages::not_available("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(guild_id).member(&http, UserId::new(user_id)).await
-                .map_err(|e| crate::error_messages::action_failed_reason("fetch member", &format!("{}", e)))?;
-            
+            let member = GuildId::new(guild_id)
+                .member(&http, UserId::new(user_id))
+                .await
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch member", &format!("{}", e))
+                })?;
+
             let perms = member_channel_permissions(&http, guild_id, &member, channel_id).await?;
             Ok::<u64, String>(perms.bits())
         })

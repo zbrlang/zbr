@@ -8,7 +8,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     } else if let Some(msg_id) = args.get(0) {
         (ctx.channel_id.clone(), msg_id.clone())
     } else {
-        return FnOutput::error("messageLink", crate::error_messages::required(1, "messageID"));
+        return FnOutput::error(
+            "messageLink",
+            crate::error_messages::required(1, "messageID"),
+        );
     };
 
     let guild_id = &ctx.guild_id;

@@ -1,4 +1,4 @@
-use crate::context::{ DiscordContext, FnOutput };
+use crate::context::{DiscordContext, FnOutput};
 
 pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let latency = ctx.shard_latency.map(|d| d.as_secs_f64() * 1000.0);

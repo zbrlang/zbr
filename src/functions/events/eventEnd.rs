@@ -9,7 +9,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let eid: u64 = match eid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("eventEnd", crate::error_messages::expected_snowflake(1, "eventID", &eid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "eventEnd",
+                crate::error_messages::expected_snowflake(1, "eventID", &eid_str),
+            )
+        }
     };
     let gid: u64 = match ctx.guild_id.parse() {
         Ok(id) => id,

@@ -21,7 +21,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let rid: u64 = match role_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("isHoisted", crate::error_messages::expected_snowflake(1, "role ID", &role_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "isHoisted",
+                crate::error_messages::expected_snowflake(1, "role ID", &role_id_str),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {

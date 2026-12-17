@@ -11,10 +11,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Some(d) => d.clone(),
         None => return FnOutput::error("getVar", "no database available"),
     };
-    
+
     let cache_key = format!("global:{}:{}", name, bot_id);
     if let Ok(cache) = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async { Ok::<_, ()>(ctx.var_cache.lock().await.get(&cache_key).cloned()) })
+        tokio::runtime::Handle::current()
+            .block_on(async { Ok::<_, ()>(ctx.var_cache.lock().await.get(&cache_key).cloned()) })
     }) {
         if let Some(val) = cache {
             return FnOutput::Text(val);
@@ -22,9 +23,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     }
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            crate::db::get_global_var(&db, &bot_id, &name).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { crate::db::get_global_var(&db, &bot_id, &name).await })
     });
 
     let _ = tokio::task::block_in_place(|| {

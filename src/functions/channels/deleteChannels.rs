@@ -8,7 +8,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("deleteChannels", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "deleteChannels",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
@@ -16,9 +21,15 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             for arg in args {
                 let cid: u64 = match arg.parse() {
                     Ok(id) => id,
-                    Err(_) => return Err(crate::error_messages::expected_snowflake(1, "channel ID", &arg)),
+                    Err(_) => {
+                        return Err(crate::error_messages::expected_snowflake(
+                            1,
+                            "channel ID",
+                            &arg,
+                        ))
+                    }
                 };
-                
+
                 if let Err(_) = ChannelId::new(cid).delete(&http).await {
                     return Err(crate::error_messages::not_found("channel", &arg));
                 }

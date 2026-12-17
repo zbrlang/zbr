@@ -7,7 +7,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         _ => ctx.channel_id.clone(),
     };
     if cid_str.is_empty() {
-        return FnOutput::error("channelExists", crate::error_messages::required(1, "channel ID"));
+        return FnOutput::error(
+            "channelExists",
+            crate::error_messages::required(1, "channel ID"),
+        );
     }
 
     let cid: u64 = match cid_str.parse() {
@@ -17,13 +20,17 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("channelExists", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "channelExists",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid).to_channel(&http).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { ChannelId::new(cid).to_channel(&http).await })
     });
 
     match result {

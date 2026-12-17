@@ -11,7 +11,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let uid: u64 = match user_id_str.parse() {
         Ok(id) => id,
         Err(_) => {
-            return FnOutput::error("isInVoice", crate::error_messages::expected_snowflake(1, "user ID", &user_id_str))
+            return FnOutput::error(
+                "isInVoice",
+                crate::error_messages::expected_snowflake(1, "user ID", &user_id_str),
+            )
         }
     };
 

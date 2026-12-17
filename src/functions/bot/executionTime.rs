@@ -1,4 +1,4 @@
-use crate::context::{ DiscordContext, FnOutput };
+use crate::context::{DiscordContext, FnOutput};
 
 pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let elapsed = ctx.execution_start.elapsed();

@@ -1,5 +1,5 @@
-use crate::context::{ DiscordContext, FnOutput };
-use super::helpers::{ detect_provider, gemini_chat, AiProvider };
+use super::helpers::{detect_provider, gemini_chat, AiProvider};
+use crate::context::{DiscordContext, FnOutput};
 
 /// Zai{apiKey;prompt;model?;maxTokens?;temperature?}
 /// Sends a prompt to the AI and returns the response text.
@@ -25,30 +25,28 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         .unwrap_or_default();
 
     let max_tokens: Option<u32> = match args.get(3) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) => Some(n),
-                Err(_) => {
-                    return FnOutput::error(
-                        "ai",
-                        crate::error_messages::expected_integer(4, "maxTokens", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) => Some(n),
+            Err(_) => {
+                return FnOutput::error(
+                    "ai",
+                    crate::error_messages::expected_integer(4, "maxTokens", s),
+                );
             }
+        },
         _ => None,
     };
 
     let temperature: Option<f64> = match args.get(4) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) => Some(n),
-                Err(_) => {
-                    return FnOutput::error(
-                        "ai",
-                        crate::error_messages::expected_number(5, "temperature", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) => Some(n),
+            Err(_) => {
+                return FnOutput::error(
+                    "ai",
+                    crate::error_messages::expected_number(5, "temperature", s),
+                );
             }
+        },
         _ => None,
     };
 

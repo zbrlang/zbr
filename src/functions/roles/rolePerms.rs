@@ -52,13 +52,22 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         });
         match member {
             Ok(m) => m.roles.first().map(|r| r.to_string()).unwrap_or_default(),
-            Err(_) => return FnOutput::error("rolePerms", crate::error_messages::action_failed("get author's top role")),
+            Err(_) => {
+                return FnOutput::error(
+                    "rolePerms",
+                    crate::error_messages::action_failed("get author's top role"),
+                )
+            }
         }
     } else {
         args[0].clone()
     };
 
-    let separator = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| "\n".to_string());
+    let separator = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| "\n".to_string());
 
     let rid: u64 = match role_id_str.parse() {
         Ok(id) => id,

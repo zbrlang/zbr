@@ -21,7 +21,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => {
             let result = tokio::task::block_in_place(|| {
                 tokio::runtime::Handle::current().block_on(async {
-                    ctx.temp_vars.lock().await.get(&name).cloned().unwrap_or_default()
+                    ctx.temp_vars
+                        .lock()
+                        .await
+                        .get(&name)
+                        .cloned()
+                        .unwrap_or_default()
                 })
             });
             FnOutput::Text(result)

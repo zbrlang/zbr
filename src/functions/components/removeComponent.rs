@@ -8,13 +8,23 @@ use serenity::model::id::{ChannelId, MessageId};
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let custom_id = match args.get(0) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("removeComponent", crate::error_messages::required(1, "customID")),
+        _ => {
+            return FnOutput::error(
+                "removeComponent",
+                crate::error_messages::required(1, "customID"),
+            )
+        }
     };
     let mid_str = match args.get(1) {
         Some(s) if !s.is_empty() => s.clone(),
         _ => match &ctx.trigger_message_id {
             Some(id) => id.clone(),
-            None => return FnOutput::error("removeComponent", crate::error_messages::required(2, "messageID")),
+            None => {
+                return FnOutput::error(
+                    "removeComponent",
+                    crate::error_messages::required(2, "messageID"),
+                )
+            }
         },
     };
 
@@ -24,12 +34,22 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let mid: u64 = match mid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("removeComponent", crate::error_messages::expected_snowflake(2, "messageID", &mid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "removeComponent",
+                crate::error_messages::expected_snowflake(2, "messageID", &mid_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("removeComponent", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "removeComponent",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
@@ -45,13 +65,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     use serenity::model::application::ActionRowComponent;
                     match c {
                         ActionRowComponent::Button(b) => {
-                            if let serenity::model::application::ButtonKind::NonLink { custom_id: ref cid, .. } = b.data {
+                            if let serenity::model::application::ButtonKind::NonLink {
+                                custom_id: ref cid,
+                                ..
+                            } = b.data
+                            {
                                 cid == &custom_id
                             } else {
                                 false
                             }
                         }
-                        ActionRowComponent::SelectMenu(s) => s.custom_id.as_deref() == Some(custom_id.as_str()),
+                        ActionRowComponent::SelectMenu(s) => {
+                            s.custom_id.as_deref() == Some(custom_id.as_str())
+                        }
                         ActionRowComponent::InputText(i) => i.custom_id == custom_id,
                         _ => false,
                     }
@@ -64,7 +90,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
             // Remove all components (Discord API limitation — can't remove individual components)
             ChannelId::new(cid)
-                .edit_message(&http, MessageId::new(mid), EditMessage::new().components(vec![]))
+                .edit_message(
+                    &http,
+                    MessageId::new(mid),
+                    EditMessage::new().components(vec![]),
+                )
                 .await
                 .map_err(|_| crate::error_messages::action_failed("remove component"))
         })

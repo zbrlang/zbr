@@ -14,12 +14,14 @@ pub fn parse_duration(s: &str) -> Result<i64, String> {
         if ch.is_ascii_digit() {
             num_buf.push(ch);
         } else {
-            let n: i64 = num_buf.parse().map_err(|_| format!("invalid duration: '{}'", s))?;
+            let n: i64 = num_buf
+                .parse()
+                .map_err(|_| format!("invalid duration: '{}'", s))?;
             num_buf.clear();
             let secs = match ch {
                 'y' => n * 365 * 24 * 3600,
-                'w' => n * 7   * 24 * 3600,
-                'd' => n * 24  * 3600,
+                'w' => n * 7 * 24 * 3600,
+                'd' => n * 24 * 3600,
                 'h' => n * 3600,
                 'm' => n * 60,
                 's' => n,
@@ -48,10 +50,18 @@ pub fn format_remaining(secs: i64, labels: &CooldownLabels) -> String {
     let s = secs % 60;
 
     let mut parts = Vec::new();
-    if d > 0 { parts.push(format!("{} {}", d, labels.days)); }
-    if h > 0 { parts.push(format!("{} {}", h, labels.hours)); }
-    if m > 0 { parts.push(format!("{} {}", m, labels.minutes)); }
-    if s > 0 || parts.is_empty() { parts.push(format!("{} {}", s, labels.seconds)); }
+    if d > 0 {
+        parts.push(format!("{} {}", d, labels.days));
+    }
+    if h > 0 {
+        parts.push(format!("{} {}", h, labels.hours));
+    }
+    if m > 0 {
+        parts.push(format!("{} {}", m, labels.minutes));
+    }
+    if s > 0 || parts.is_empty() {
+        parts.push(format!("{} {}", s, labels.seconds));
+    }
 
     parts.join(", ")
 }
@@ -63,8 +73,7 @@ pub fn apply_time_placeholders(msg: &str, remaining_secs: i64, labels: &Cooldown
     let m = (remaining_secs % 3600) / 60;
     let s = remaining_secs % 60;
 
-    msg
-        .replace("%time%", &format_remaining(remaining_secs, labels))
+    msg.replace("%time%", &format_remaining(remaining_secs, labels))
         .replace("%time-d%", &d.to_string())
         .replace("%time-h%", &h.to_string())
         .replace("%time-m%", &m.to_string())

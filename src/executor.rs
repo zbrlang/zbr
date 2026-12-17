@@ -1,6 +1,6 @@
-use crate::context::{ CooldownLabels, ComponentState, DiscordContext };
+use crate::context::{ComponentState, CooldownLabels, DiscordContext};
 use crate::runtime;
-use std::collections::{ HashMap, HashSet };
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
@@ -164,7 +164,7 @@ fn build_discord_context(ctx: RunContext, state: &ExecState) -> DiscordContext {
 
 async fn build_response(
     result: crate::context::EvalResult,
-    rt: &mut runtime::Runtime
+    rt: &mut runtime::Runtime,
 ) -> RunResponse {
     let pending_reactions = rt.context.pending_reactions.lock().await.clone();
     let allowed_user_mentions = rt.context.allowed_user_mentions.lock().await.clone();
@@ -175,11 +175,10 @@ async fn build_response(
         if !e.has_content() || result.consumed_embeds.contains(&i) {
             continue;
         }
-        let has_required =
-            e.title.is_some() ||
-            e.description.is_some() ||
-            e.author.is_some() ||
-            !e.fields.is_empty();
+        let has_required = e.title.is_some()
+            || e.description.is_some()
+            || e.author.is_some()
+            || !e.fields.is_empty();
         if !has_required {
             return RunResponse {
                 output: vec![],
@@ -218,7 +217,8 @@ async fn build_response(
             author_icon: e.author_icon,
             author_url: e.author_url,
             timestamp: e.timestamp,
-            fields: e.fields
+            fields: e
+                .fields
                 .into_iter()
                 .map(|f| EmbedFieldData {
                     name: f.name,
@@ -230,7 +230,9 @@ async fn build_response(
     }
 
     let components = ComponentData {
-        buttons: result.components.buttons
+        buttons: result
+            .components
+            .buttons
             .into_iter()
             .map(|b| ButtonData {
                 custom_id: b.custom_id,
@@ -247,7 +249,8 @@ async fn build_response(
             min_values: s.min_values,
             max_values: s.max_values,
             placeholder: s.placeholder,
-            options: s.options
+            options: s
+                .options
                 .into_iter()
                 .map(|o| SelectOptionData {
                     label: o.label,
@@ -261,7 +264,8 @@ async fn build_response(
         modal: result.components.modal.map(|m| ModalData {
             modal_id: m.modal_id,
             title: m.title,
-            fields: m.fields
+            fields: m
+                .fields
                 .into_iter()
                 .map(|f| ModalFieldData {
                     field_id: f.field_id,
@@ -295,7 +299,7 @@ async fn build_response(
 pub async fn execute_code(
     ast: std::sync::Arc<crate::ast::Node>,
     ctx: RunContext,
-    state: &ExecState
+    state: &ExecState,
 ) -> RunResponse {
     let discord_ctx = build_discord_context(ctx, state);
     let mut rt = runtime::Runtime::new(discord_ctx);

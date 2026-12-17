@@ -41,7 +41,17 @@ pub fn eval_condition(condition: &str) -> Result<bool, String> {
 /// Evaluate a single comparison expression: "left op right"
 fn eval_single(expr: &str) -> Result<bool, String> {
     // Try operators longest-first to avoid >= being parsed as >
-    const OPS: &[&str] = &[">=", "<=", "!=", "==", ">", "<", " contains ", " startsWith ", " endsWith "];
+    const OPS: &[&str] = &[
+        ">=",
+        "<=",
+        "!=",
+        "==",
+        ">",
+        "<",
+        " contains ",
+        " startsWith ",
+        " endsWith ",
+    ];
 
     for op in OPS {
         if let Some(pos) = expr.find(op) {

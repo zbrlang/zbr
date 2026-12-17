@@ -13,9 +13,7 @@ fn is_private_or_reserved(ip: &IpAddr) -> bool {
                 || v4.is_broadcast()
                 || v4.is_documentation()
         }
-        IpAddr::V6(v6) => {
-            v6.is_loopback() || v6.is_unspecified() || v6.is_unique_local()
-        }
+        IpAddr::V6(v6) => v6.is_loopback() || v6.is_unspecified() || v6.is_unique_local(),
     }
 }
 
@@ -48,7 +46,7 @@ fn validate_url(url_str: &str) -> Result<(), String> {
                 for addr in addrs {
                     if is_private_or_reserved(&addr.ip()) {
                         return Err(
-                            "requests to private or reserved IPs are not allowed".to_string(),
+                            "requests to private or reserved IPs are not allowed".to_string()
                         );
                     }
                 }
@@ -82,8 +80,7 @@ pub fn do_request(
 
     // Snapshot headers before entering block_in_place
     let mut headers: HashMap<String, String> = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current()
-            .block_on(async { ctx.http_headers.lock().await.clone() })
+        tokio::runtime::Handle::current().block_on(async { ctx.http_headers.lock().await.clone() })
     });
 
     let method = method.to_uppercase();
@@ -106,14 +103,14 @@ pub fn do_request(
             let client = reqwest::Client::new();
 
             let mut req = match method.as_str() {
-                "GET"    => client.get(&url),
-                "POST"   => client.post(&url),
-                "PUT"    => client.put(&url),
+                "GET" => client.get(&url),
+                "POST" => client.post(&url),
+                "PUT" => client.put(&url),
                 "DELETE" => client.delete(&url),
-                "PATCH"  => client.patch(&url),
-                "HEAD"    => client.head(&url),
+                "PATCH" => client.patch(&url),
+                "HEAD" => client.head(&url),
                 "OPTIONS" => client.request(reqwest::Method::OPTIONS, &url),
-                other     => return Err(format!("unsupported method: {}", other)),
+                other => return Err(format!("unsupported method: {}", other)),
             };
 
             for (k, v) in &headers {
@@ -124,9 +121,15 @@ pub fn do_request(
                 req = req.body(b);
             }
 
-            let resp = req.send().await.map_err(|e| format!("request failed: {}", e))?;
+            let resp = req
+                .send()
+                .await
+                .map_err(|e| format!("request failed: {}", e))?;
             let status = resp.status().as_u16();
-            let text = resp.text().await.map_err(|e| format!("failed to read response body: {}", e))?;
+            let text = resp
+                .text()
+                .await
+                .map_err(|e| format!("failed to read response body: {}", e))?;
             Ok((status, text))
         })
     });

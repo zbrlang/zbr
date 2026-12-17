@@ -12,7 +12,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let pid: u64 = match pid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("forumPostPin", crate::error_messages::expected_snowflake(1, "postID", &pid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "forumPostPin",
+                crate::error_messages::expected_snowflake(1, "postID", &pid_str),
+            )
+        }
     };
     let http = match &ctx.http {
         Some(h) => h.clone(),

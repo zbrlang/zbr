@@ -2,18 +2,25 @@ use serde_json::json;
 
 /// List all available Gemini models for debugging
 pub fn list_gemini_models(api_key: &str) -> Result<String, String> {
-    let url = format!("https://generativelanguage.googleapis.com/v1/models?key={}", api_key);
+    let url = format!(
+        "https://generativelanguage.googleapis.com/v1/models?key={}",
+        api_key
+    );
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let client = reqwest::Client::new();
             let resp = client
                 .get(&url)
-                .send().await
+                .send()
+                .await
                 .map_err(|e| format!("request failed: {}", e))?;
 
             let status = resp.status().as_u16();
-            let text = resp.text().await.map_err(|e| format!("failed to read response: {}", e))?;
+            let text = resp
+                .text()
+                .await
+                .map_err(|e| format!("failed to read response: {}", e))?;
 
             if status != 200 {
                 return Err(format!("API error ({}): {}", status, text));
@@ -32,9 +39,11 @@ pub fn list_gemini_models(api_key: &str) -> Result<String, String> {
                     // Check if it supports generateContent
                     let supports_generate = model["supportedGenerationMethods"]
                         .as_array()
-                        .map(|methods|
-                            methods.iter().any(|m| m.as_str() == Some("generateContent"))
-                        )
+                        .map(|methods| {
+                            methods
+                                .iter()
+                                .any(|m| m.as_str() == Some("generateContent"))
+                        })
                         .unwrap_or(false);
 
                     if supports_generate {
@@ -42,12 +51,10 @@ pub fn list_gemini_models(api_key: &str) -> Result<String, String> {
                     }
                 }
             }
-            return Ok(
-                format!(
-                    "Available models that support generateContent:\n{}",
-                    model_names.join("\n")
-                )
-            );
+            return Ok(format!(
+                "Available models that support generateContent:\n{}",
+                model_names.join("\n")
+            ));
         }
     }
 
@@ -65,11 +72,9 @@ pub fn detect_provider(api_key: &str) -> Result<AiProvider, String> {
     if api_key.starts_with("AIza") || api_key.starts_with("AQ") {
         Ok(AiProvider::Gemini)
     } else {
-        Err(
-            format!(
-                "unrecognized API key format — currently only Gemini (AIza... or AQ...) is supported"
-            )
-        )
+        Err(format!(
+            "unrecognized API key format — currently only Gemini (AIza... or AQ...) is supported"
+        ))
     }
 }
 
@@ -80,24 +85,27 @@ pub fn gemini_chat(
     user_prompt: &str,
     model: &str,
     max_tokens: Option<u32>,
-    temperature: Option<f64>
+    temperature: Option<f64>,
 ) -> Result<String, String> {
-    let model = if model.is_empty() { "gemini-2.5-flash-lite" } else { model };
+    let model = if model.is_empty() {
+        "gemini-2.5-flash-lite"
+    } else {
+        model
+    };
     let url = format!(
         "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent?key={}",
-        model,
-        api_key
+        model, api_key
     );
 
     // Build contents array
     let mut contents = vec![];
 
     // Gemini uses a system_instruction field separate from contents
-    let system_instruction = system_prompt
-        .filter(|s| !s.is_empty())
-        .map(|s| { json!({
+    let system_instruction = system_prompt.filter(|s| !s.is_empty()).map(|s| {
+        json!({
             "parts": [{ "text": s }]
-        }) });
+        })
+    });
 
     contents.push(json!({
         "role": "user",
@@ -133,12 +141,16 @@ pub fn gemini_chat(
                 .post(&url)
                 .header("Content-Type", "application/json")
                 .body(body_str)
-                .send().await
+                .send()
+                .await
                 .map_err(|e| format!("request failed: {}", e))?;
 
             let status = resp.status().as_u16();
 
-            let text = resp.text().await.map_err(|e| format!("failed to read response: {}", e))?;
+            let text = resp
+                .text()
+                .await
+                .map_err(|e| format!("failed to read response: {}", e))?;
 
             if status != 200 {
                 // Try to extract error message from Gemini error response
@@ -156,9 +168,8 @@ pub fn gemini_chat(
     })?;
 
     // Parse Gemini response: candidates[0].content.parts[0].text
-    let v: serde_json::Value = serde_json
-        ::from_str(&result)
-        .map_err(|_| "failed to parse Gemini response".to_string())?;
+    let v: serde_json::Value =
+        serde_json::from_str(&result).map_err(|_| "failed to parse Gemini response".to_string())?;
 
     v["candidates"][0]["content"]["parts"][0]["text"]
         .as_str()
@@ -171,7 +182,7 @@ pub fn gemini_vision(
     api_key: &str,
     image_url: &str,
     prompt: &str,
-    model: &str
+    model: &str,
 ) -> Result<String, String> {
     // Download image bytes first
     let image_data = tokio::task::block_in_place(|| {
@@ -179,7 +190,8 @@ pub fn gemini_vision(
             let client = reqwest::Client::new();
             let resp = client
                 .get(image_url)
-                .send().await
+                .send()
+                .await
                 .map_err(|e| format!("failed to fetch image: {}", e))?;
 
             let content_type = resp
@@ -190,9 +202,17 @@ pub fn gemini_vision(
                 .to_string();
 
             // Strip parameters like "; charset=utf-8"
-            let mime = content_type.split(';').next().unwrap_or("image/jpeg").trim().to_string();
+            let mime = content_type
+                .split(';')
+                .next()
+                .unwrap_or("image/jpeg")
+                .trim()
+                .to_string();
 
-            let bytes = resp.bytes().await.map_err(|e| format!("failed to read image: {}", e))?;
+            let bytes = resp
+                .bytes()
+                .await
+                .map_err(|e| format!("failed to read image: {}", e))?;
 
             Ok::<(String, Vec<u8>), String>((mime, bytes.to_vec()))
         })
@@ -201,15 +221,17 @@ pub fn gemini_vision(
     let (mime_type, bytes) = image_data;
     let b64 = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &bytes);
 
-    let model = if model.is_empty() { "gemini-2.5-flash-lite" } else { model };
+    let model = if model.is_empty() {
+        "gemini-2.5-flash-lite"
+    } else {
+        model
+    };
     let url = format!(
         "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent?key={}",
-        model,
-        api_key
+        model, api_key
     );
 
-    let body =
-        json!({
+    let body = json!({
         "contents": [{
             "parts": [
                 {
@@ -232,11 +254,15 @@ pub fn gemini_vision(
                 .post(&url)
                 .header("Content-Type", "application/json")
                 .body(body_str)
-                .send().await
+                .send()
+                .await
                 .map_err(|e| format!("request failed: {}", e))?;
 
             let status = resp.status().as_u16();
-            let text = resp.text().await.map_err(|e| format!("failed to read response: {}", e))?;
+            let text = resp
+                .text()
+                .await
+                .map_err(|e| format!("failed to read response: {}", e))?;
 
             if status != 200 {
                 if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
@@ -252,9 +278,8 @@ pub fn gemini_vision(
         })
     })?;
 
-    let v: serde_json::Value = serde_json
-        ::from_str(&result)
-        .map_err(|_| "failed to parse Gemini response".to_string())?;
+    let v: serde_json::Value =
+        serde_json::from_str(&result).map_err(|_| "failed to parse Gemini response".to_string())?;
 
     v["candidates"][0]["content"]["parts"][0]["text"]
         .as_str()

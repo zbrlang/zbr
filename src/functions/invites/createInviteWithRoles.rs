@@ -8,16 +8,31 @@ use serenity::model::id::{ChannelId, RoleId};
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let cid_str = match args.get(0) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("createInviteWithRoles", crate::error_messages::required(1, "channelID")),
+        _ => {
+            return FnOutput::error(
+                "createInviteWithRoles",
+                crate::error_messages::required(1, "channelID"),
+            )
+        }
     };
     let cid: u64 = match cid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("createInviteWithRoles", crate::error_messages::expected_snowflake(1, "channelID", &cid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "createInviteWithRoles",
+                crate::error_messages::expected_snowflake(1, "channelID", &cid_str),
+            )
+        }
     };
 
     let roles_str = match args.get(1) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("createInviteWithRoles", crate::error_messages::required(2, "roleIDs")),
+        _ => {
+            return FnOutput::error(
+                "createInviteWithRoles",
+                crate::error_messages::required(2, "roleIDs"),
+            )
+        }
     };
     let role_ids: Vec<RoleId> = roles_str
         .split(',')
@@ -36,7 +51,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("createInviteWithRoles", crate::error_messages::not_available("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "createInviteWithRoles",
+                crate::error_messages::not_available("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
@@ -49,7 +69,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             http.create_invite(ChannelId::new(cid), &map, None)
                 .await
                 .map(|inv| inv.code)
-                .map_err(|e| crate::error_messages::action_failed_reason("create invite", &e.to_string()))
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("create invite", &e.to_string())
+                })
         })
     });
 

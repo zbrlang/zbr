@@ -1,6 +1,6 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::model::id::GuildId;
 use rand::seq::IteratorRandom;
+use serenity::model::id::GuildId;
 
 pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let http = match &ctx.http {
@@ -13,9 +13,12 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let roles = GuildId::new(guild_id).roles(&http).await
+            let roles = GuildId::new(guild_id)
+                .roles(&http)
+                .await
                 .map_err(|e| format!("failed to fetch roles: {}", e))?;
-            roles.values()
+            roles
+                .values()
                 .choose(&mut rand::thread_rng())
                 .map(|r| r.id.to_string())
                 .ok_or_else(|| "no roles found".to_string())

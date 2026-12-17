@@ -5,12 +5,12 @@ use crate::context::{DiscordContext, FnOutput};
 /// e.g. ZnumberSeparator{1000000} → 1,000,000
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let input = args[0].trim();
-    let sep   = args.get(1).map(|s| s.as_str()).unwrap_or(",");
+    let sep = args.get(1).map(|s| s.as_str()).unwrap_or(",");
 
     // Split on decimal point to handle floats
     let (int_part, dec_part) = match input.find('.') {
         Some(pos) => (&input[..pos], Some(&input[pos..])),
-        None      => (input, None),
+        None => (input, None),
     };
 
     // Handle negative sign

@@ -1,48 +1,55 @@
-use serenity::model::permissions::Permissions;
-use serenity::model::guild::Member;
 use serenity::http::Http;
+use serenity::model::guild::Member;
 use serenity::model::id::GuildId;
+use serenity::model::permissions::Permissions;
 use std::sync::Arc;
 
 /// Parse a permission name string into a serenity Permissions bitflag.
 /// Case-insensitive. Returns None if unrecognised.
 pub fn parse_permission(s: &str) -> Option<Permissions> {
-    match s.trim().to_lowercase().replace([' ', '_', '-'], "").as_str() {
-        "administrator"                          => Some(Permissions::ADMINISTRATOR),
-        "manageguild" | "manageserver"           => Some(Permissions::MANAGE_GUILD),
-        "managechannels"                         => Some(Permissions::MANAGE_CHANNELS),
-        "manageroles"                            => Some(Permissions::MANAGE_ROLES),
-        "manageemojis" | "manageguildexpressions"=> Some(Permissions::MANAGE_GUILD_EXPRESSIONS),
-        "managemessages"                         => Some(Permissions::MANAGE_MESSAGES),
-        "managewebhooks"                         => Some(Permissions::MANAGE_WEBHOOKS),
-        "managenicknames"                        => Some(Permissions::MANAGE_NICKNAMES),
-        "kickmembers"                            => Some(Permissions::KICK_MEMBERS),
-        "banmembers"                             => Some(Permissions::BAN_MEMBERS),
-        "mentioneveryone"                        => Some(Permissions::MENTION_EVERYONE),
-        "sendmessages"                           => Some(Permissions::SEND_MESSAGES),
-        "readmessages" | "viewchannel"           => Some(Permissions::VIEW_CHANNEL),
-        "readmessagehistory"                     => Some(Permissions::READ_MESSAGE_HISTORY),
-        "embedlinks"                             => Some(Permissions::EMBED_LINKS),
-        "attachfiles"                            => Some(Permissions::ATTACH_FILES),
-        "addreactions"                           => Some(Permissions::ADD_REACTIONS),
-        "usexternalemojis"                       => Some(Permissions::USE_EXTERNAL_EMOJIS),
-        "connect"                                => Some(Permissions::CONNECT),
-        "speak"                                  => Some(Permissions::SPEAK),
-        "mutemembers"                            => Some(Permissions::MUTE_MEMBERS),
-        "deafenmembers"                          => Some(Permissions::DEAFEN_MEMBERS),
-        "movemembers"                            => Some(Permissions::MOVE_MEMBERS),
-        "viewauditlog"                           => Some(Permissions::VIEW_AUDIT_LOG),
-        "createinstantinvite"                    => Some(Permissions::CREATE_INSTANT_INVITE),
-        "priorityspeaker"                        => Some(Permissions::PRIORITY_SPEAKER),
-        "stream"                                 => Some(Permissions::STREAM),
-        "sendttsmessages"                        => Some(Permissions::SEND_TTS_MESSAGES),
-        "useapplicationcommands" | "useslashcommands" => Some(Permissions::USE_APPLICATION_COMMANDS),
-        "requesttospeak"                         => Some(Permissions::REQUEST_TO_SPEAK),
-        "manageevents"                           => Some(Permissions::MANAGE_EVENTS),
-        "managethreads"                          => Some(Permissions::MANAGE_THREADS),
-        "createpublicthreads"                    => Some(Permissions::CREATE_PUBLIC_THREADS),
-        "createprivatethreads"                   => Some(Permissions::CREATE_PRIVATE_THREADS),
-        "moderatemembers" | "timeout"            => Some(Permissions::MODERATE_MEMBERS),
+    match s
+        .trim()
+        .to_lowercase()
+        .replace([' ', '_', '-'], "")
+        .as_str()
+    {
+        "administrator" => Some(Permissions::ADMINISTRATOR),
+        "manageguild" | "manageserver" => Some(Permissions::MANAGE_GUILD),
+        "managechannels" => Some(Permissions::MANAGE_CHANNELS),
+        "manageroles" => Some(Permissions::MANAGE_ROLES),
+        "manageemojis" | "manageguildexpressions" => Some(Permissions::MANAGE_GUILD_EXPRESSIONS),
+        "managemessages" => Some(Permissions::MANAGE_MESSAGES),
+        "managewebhooks" => Some(Permissions::MANAGE_WEBHOOKS),
+        "managenicknames" => Some(Permissions::MANAGE_NICKNAMES),
+        "kickmembers" => Some(Permissions::KICK_MEMBERS),
+        "banmembers" => Some(Permissions::BAN_MEMBERS),
+        "mentioneveryone" => Some(Permissions::MENTION_EVERYONE),
+        "sendmessages" => Some(Permissions::SEND_MESSAGES),
+        "readmessages" | "viewchannel" => Some(Permissions::VIEW_CHANNEL),
+        "readmessagehistory" => Some(Permissions::READ_MESSAGE_HISTORY),
+        "embedlinks" => Some(Permissions::EMBED_LINKS),
+        "attachfiles" => Some(Permissions::ATTACH_FILES),
+        "addreactions" => Some(Permissions::ADD_REACTIONS),
+        "usexternalemojis" => Some(Permissions::USE_EXTERNAL_EMOJIS),
+        "connect" => Some(Permissions::CONNECT),
+        "speak" => Some(Permissions::SPEAK),
+        "mutemembers" => Some(Permissions::MUTE_MEMBERS),
+        "deafenmembers" => Some(Permissions::DEAFEN_MEMBERS),
+        "movemembers" => Some(Permissions::MOVE_MEMBERS),
+        "viewauditlog" => Some(Permissions::VIEW_AUDIT_LOG),
+        "createinstantinvite" => Some(Permissions::CREATE_INSTANT_INVITE),
+        "priorityspeaker" => Some(Permissions::PRIORITY_SPEAKER),
+        "stream" => Some(Permissions::STREAM),
+        "sendttsmessages" => Some(Permissions::SEND_TTS_MESSAGES),
+        "useapplicationcommands" | "useslashcommands" => {
+            Some(Permissions::USE_APPLICATION_COMMANDS)
+        }
+        "requesttospeak" => Some(Permissions::REQUEST_TO_SPEAK),
+        "manageevents" => Some(Permissions::MANAGE_EVENTS),
+        "managethreads" => Some(Permissions::MANAGE_THREADS),
+        "createpublicthreads" => Some(Permissions::CREATE_PUBLIC_THREADS),
+        "createprivatethreads" => Some(Permissions::CREATE_PRIVATE_THREADS),
+        "moderatemembers" | "timeout" => Some(Permissions::MODERATE_MEMBERS),
         _ => None,
     }
 }
@@ -66,12 +73,17 @@ pub async fn member_guild_permissions(
     guild_id: u64,
     member: &Member,
 ) -> Result<Permissions, String> {
-    let roles = GuildId::new(guild_id).roles(http).await
-        .map_err(|e| crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e)))?;
+    let roles = GuildId::new(guild_id).roles(http).await.map_err(|e| {
+        crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e))
+    })?;
 
     // Check if guild owner
-    let guild = GuildId::new(guild_id).to_partial_guild(http).await
-        .map_err(|e| crate::error_messages::action_failed_reason("fetch guild", &format!("{}", e)))?;
+    let guild = GuildId::new(guild_id)
+        .to_partial_guild(http)
+        .await
+        .map_err(|e| {
+            crate::error_messages::action_failed_reason("fetch guild", &format!("{}", e))
+        })?;
 
     if guild.owner_id == member.user.id {
         return Ok(Permissions::all());
@@ -105,16 +117,22 @@ pub async fn member_channel_permissions(
     channel_id: u64,
 ) -> Result<Permissions, String> {
     let guild_id_obj = GuildId::new(guild_id);
-    
+
     // Fetch roles and guild
-    let roles = guild_id_obj.roles(http).await
-        .map_err(|e| crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e)))?;
+    let roles = guild_id_obj.roles(http).await.map_err(|e| {
+        crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e))
+    })?;
 
-    let guild = guild_id_obj.to_partial_guild(http).await
-        .map_err(|e| crate::error_messages::action_failed_reason("fetch guild", &format!("{}", e)))?;
+    let guild = guild_id_obj.to_partial_guild(http).await.map_err(|e| {
+        crate::error_messages::action_failed_reason("fetch guild", &format!("{}", e))
+    })?;
 
-    let channel = serenity::model::id::ChannelId::new(channel_id).to_channel(http).await
-        .map_err(|e| crate::error_messages::action_failed_reason("fetch channel", &format!("{}", e)))?;
+    let channel = serenity::model::id::ChannelId::new(channel_id)
+        .to_channel(http)
+        .await
+        .map_err(|e| {
+            crate::error_messages::action_failed_reason("fetch channel", &format!("{}", e))
+        })?;
 
     let guild_channel = match channel.guild() {
         Some(gc) => gc,

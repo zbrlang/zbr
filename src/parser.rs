@@ -1,5 +1,5 @@
 use crate::ast::Node;
-use crate::context::{ FnMeta };
+use crate::context::FnMeta;
 use std::collections::HashMap;
 
 fn strip_inline_comments(line: &str) -> &str {
@@ -122,7 +122,10 @@ fn parse_template(line: &str, registry: Option<&HashMap<String, FnMeta>>) -> Vec
                         continue;
                     }
                 }
-            } else if registry.and_then(|reg| reg.get(&name[1..])).is_some_and(|meta| meta.min_args == 0) {
+            } else if registry
+                .and_then(|reg| reg.get(&name[1..]))
+                .is_some_and(|meta| meta.min_args == 0)
+            {
                 if !current.is_empty() {
                     segments.push(Node::StringLiteral(current.clone()));
                     current.clear();
@@ -317,13 +320,20 @@ mod tests {
 
     #[test]
     fn registry_names_have_no_z_prefix() {
-        let wrong: Vec<String> = registry().into_keys().filter(|name| name.starts_with('Z')).collect();
+        let wrong: Vec<String> = registry()
+            .into_keys()
+            .filter(|name| name.starts_with('Z'))
+            .collect();
         assert!(wrong.is_empty(), "{wrong:?}");
     }
 
     #[test]
     fn plain_words_are_not_functions() {
-        for line in ["I went shopping today", "What time is it", "Check your username"] {
+        for line in [
+            "I went shopping today",
+            "What time is it",
+            "Check your username",
+        ] {
             assert_eq!(parsed(line), format!("\"{line}\""));
         }
     }
@@ -331,7 +341,10 @@ mod tests {
     #[test]
     fn functions_with_z_still_run() {
         assert_eq!(parsed("Pong! Zping ms"), "\"Pong! \" + ping() + \" ms\"");
-        assert_eq!(parsed("Zreply{hi Zusername}"), "reply(\"hi \" + username())");
+        assert_eq!(
+            parsed("Zreply{hi Zusername}"),
+            "reply(\"hi \" + username())"
+        );
         assert_eq!(parsed("ZuserLocale"), "userLocale()");
     }
 
@@ -347,7 +360,10 @@ mod tests {
         for line in ["café", "नमस्ते", "😀 ok"] {
             assert_eq!(parsed(line), format!("\"{line}\""));
         }
-        assert_eq!(parsed("Zreply{café} and more"), "reply(\"café\") + \" and more\"");
+        assert_eq!(
+            parsed("Zreply{café} and more"),
+            "reply(\"café\") + \" and more\""
+        );
         assert_eq!(parsed("Zusernameलाई"), "username() + \"लाई\"");
     }
 

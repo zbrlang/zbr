@@ -17,7 +17,7 @@ pub mod repliedMessageID;
 pub mod unpinMessage;
 pub mod useChannel;
 
-pub mod messageFlags;
 pub mod forwardMessage;
+pub mod messageFlags;
 pub mod messageSnapshot;
 pub mod suppressEmbeds;

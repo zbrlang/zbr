@@ -9,11 +9,21 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let tid: u64 = match tid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("postTags", crate::error_messages::expected_snowflake(1, "threadID", &tid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "postTags",
+                crate::error_messages::expected_snowflake(1, "threadID", &tid_str),
+            )
+        }
     };
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("postTags", crate::error_messages::action_failed("get HTTP client")),
+        None => {
+            return FnOutput::error(
+                "postTags",
+                crate::error_messages::action_failed("get HTTP client"),
+            )
+        }
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {

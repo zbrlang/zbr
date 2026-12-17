@@ -12,7 +12,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let tid: u64 = match tid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("threadPin", crate::error_messages::expected_snowflake(1, "thread ID", &tid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "threadPin",
+                crate::error_messages::expected_snowflake(1, "thread ID", &tid_str),
+            )
+        }
     };
     let http = match &ctx.http {
         Some(h) => h.clone(),

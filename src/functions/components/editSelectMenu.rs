@@ -1,24 +1,39 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::builder::{EditMessage, CreateActionRow, CreateSelectMenu, CreateSelectMenuKind};
+use serenity::builder::{CreateActionRow, CreateSelectMenu, CreateSelectMenuKind, EditMessage};
 use serenity::model::id::{ChannelId, MessageId};
 
 /// ZeditSelectMenu{menuID;min;max;placeholder?;messageID?}
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let menu_id = match args.get(0) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("editSelectMenu", crate::error_messages::required(1, "menuID")),
+        _ => {
+            return FnOutput::error(
+                "editSelectMenu",
+                crate::error_messages::required(1, "menuID"),
+            )
+        }
     };
     let min: u8 = match args.get(1) {
         Some(s) if !s.is_empty() => match s.parse() {
             Ok(n) => n,
-            Err(_) => return FnOutput::error("editSelectMenu", crate::error_messages::expected_integer(2, "min", s)),
+            Err(_) => {
+                return FnOutput::error(
+                    "editSelectMenu",
+                    crate::error_messages::expected_integer(2, "min", s),
+                )
+            }
         },
         _ => 1,
     };
     let max: u8 = match args.get(2) {
         Some(s) if !s.is_empty() => match s.parse() {
             Ok(n) => n,
-            Err(_) => return FnOutput::error("editSelectMenu", crate::error_messages::expected_integer(3, "max", s)),
+            Err(_) => {
+                return FnOutput::error(
+                    "editSelectMenu",
+                    crate::error_messages::expected_integer(3, "max", s),
+                )
+            }
         },
         _ => 1,
     };
@@ -30,7 +45,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Some(s) if !s.is_empty() => s.clone(),
         _ => match &ctx.trigger_message_id {
             Some(id) => id.clone(),
-            None => return FnOutput::error("editSelectMenu", crate::error_messages::required(5, "messageID")),
+            None => {
+                return FnOutput::error(
+                    "editSelectMenu",
+                    crate::error_messages::required(5, "messageID"),
+                )
+            }
         },
     };
 
@@ -40,7 +60,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let mid: u64 = match mid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("editSelectMenu", crate::error_messages::expected_snowflake(5, "message ID", &mid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "editSelectMenu",
+                crate::error_messages::expected_snowflake(5, "message ID", &mid_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
@@ -48,9 +73,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("editSelectMenu", "no HTTP client available"),
     };
 
-    let mut menu = CreateSelectMenu::new(&menu_id, CreateSelectMenuKind::String { options: vec![] })
-        .min_values(min)
-        .max_values(max);
+    let mut menu =
+        CreateSelectMenu::new(&menu_id, CreateSelectMenuKind::String { options: vec![] })
+            .min_values(min)
+            .max_values(max);
     if let Some(ph) = placeholder {
         menu = menu.placeholder(ph);
     }
@@ -58,15 +84,20 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             ChannelId::new(cid)
-                .edit_message(&http, MessageId::new(mid), EditMessage::new().components(vec![
-                    CreateActionRow::SelectMenu(menu),
-                ]))
+                .edit_message(
+                    &http,
+                    MessageId::new(mid),
+                    EditMessage::new().components(vec![CreateActionRow::SelectMenu(menu)]),
+                )
                 .await
         })
     });
 
     match result {
         Ok(_) => FnOutput::Empty,
-        Err(_) => FnOutput::error("editSelectMenu", crate::error_messages::action_failed("edit select menu")),
+        Err(_) => FnOutput::error(
+            "editSelectMenu",
+            crate::error_messages::action_failed("edit select menu"),
+        ),
     }
 }

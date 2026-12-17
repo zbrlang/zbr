@@ -6,7 +6,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Some(s) if !s.is_empty() => s.clone(),
         _ => ctx.author_id.clone(),
     };
-    let role_id_str = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let role_id_str = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
 
     if role_id_str.is_empty() {
         return FnOutput::error("hasRole", crate::error_messages::required(2, "role ID"));
@@ -14,12 +18,22 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match user_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("hasRole", crate::error_messages::expected_snowflake(1, "user ID", &user_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "hasRole",
+                crate::error_messages::expected_snowflake(1, "user ID", &user_id_str),
+            )
+        }
     };
 
     let rid: u64 = match role_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("hasRole", crate::error_messages::expected_snowflake(2, "role ID", &role_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "hasRole",
+                crate::error_messages::expected_snowflake(2, "role ID", &role_id_str),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -48,6 +62,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         } else {
             "false".to_string()
         }),
-        Err(_) => FnOutput::error("hasRole", crate::error_messages::not_found("user", &user_id_str)),
+        Err(_) => FnOutput::error(
+            "hasRole",
+            crate::error_messages::not_found("user", &user_id_str),
+        ),
     }
 }

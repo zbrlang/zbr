@@ -5,11 +5,21 @@ use crate::context::{DiscordContext, FnOutput, SelectOptionData};
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let label = match args.get(0) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("addSelectMenuOption", crate::error_messages::required(1, "label")),
+        _ => {
+            return FnOutput::error(
+                "addSelectMenuOption",
+                crate::error_messages::required(1, "label"),
+            )
+        }
     };
     let value = match args.get(1) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("addSelectMenuOption", crate::error_messages::required(2, "value")),
+        _ => {
+            return FnOutput::error(
+                "addSelectMenuOption",
+                crate::error_messages::required(2, "value"),
+            )
+        }
     };
     let description = match args.get(2) {
         Some(s) if !s.is_empty() => Some(s.clone()),
@@ -29,7 +39,13 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let mut state = ctx.components.lock().await;
             match &mut state.select_menu {
                 Some(sm) => {
-                    sm.options.push(SelectOptionData { label, value, description, emoji, default });
+                    sm.options.push(SelectOptionData {
+                        label,
+                        value,
+                        description,
+                        emoji,
+                        default,
+                    });
                     Ok(())
                 }
                 None => Err(crate::error_messages::requires_first("ZnewSelectMenu")),

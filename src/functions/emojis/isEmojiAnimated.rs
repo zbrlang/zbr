@@ -5,9 +5,14 @@ use serenity::model::id::{EmojiId, GuildId};
 /// ZisEmojiAnimated{id}
 /// Returns "true" if the emoji is animated, "false" otherwise.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let id_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let id_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     let emoji_id = match validate_snowflake(&id_str, "isEmojiAnimated", "emoji ID") {
-        Ok(id) => id, Err(e) => return e,
+        Ok(id) => id,
+        Err(e) => return e,
     };
 
     let http = match &ctx.http {
@@ -22,7 +27,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(guild_id).emoji(&http, EmojiId::new(emoji_id)).await
+            GuildId::new(guild_id)
+                .emoji(&http, EmojiId::new(emoji_id))
+                .await
                 .map(|e| e.animated.to_string())
                 .map_err(|e| format!("emoji not found: {}", e))
         })

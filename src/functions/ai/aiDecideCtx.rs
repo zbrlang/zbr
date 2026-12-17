@@ -1,5 +1,5 @@
-use crate::context::{ DiscordContext, FnOutput };
-use super::helpers::{ detect_provider, gemini_chat, AiProvider };
+use super::helpers::{detect_provider, gemini_chat, AiProvider};
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZaiDecideCtx{apiKey;question;model?}
 /// Asks the AI a yes/no question about the current Discord context. Returns "true" or "false".
@@ -14,7 +14,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let question = match args.get(1) {
         Some(s) if !s.is_empty() => s.clone(),
         _ => {
-            return FnOutput::error("aiDecideCtx", crate::error_messages::required(2, "question"));
+            return FnOutput::error(
+                "aiDecideCtx",
+                crate::error_messages::required(2, "question"),
+            );
         }
     };
 
@@ -58,13 +61,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let prompt = format!(
         "Discord context:\n{}\n\nQuestion: {}\n\nAnswer with only 'true' or 'false':",
-        context_str,
-        question
+        context_str, question
     );
 
     match detect_provider(&api_key) {
         Ok(AiProvider::Gemini) => {
-            match gemini_chat(&api_key, Some(system_prompt), &prompt, &model, Some(5), Some(0.0)) {
+            match gemini_chat(
+                &api_key,
+                Some(system_prompt),
+                &prompt,
+                &model,
+                Some(5),
+                Some(0.0),
+            ) {
                 Ok(text) => {
                     let normalized = text.trim().to_lowercase();
                     if normalized.starts_with("true") {

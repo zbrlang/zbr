@@ -10,7 +10,12 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("botOwnerID", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "botOwnerID",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
@@ -37,6 +42,9 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             }
             FnOutput::Text(id)
         }
-        Err(e) => FnOutput::error("botOwnerID", crate::error_messages::action_failed_reason("fetch application info", &e)),
+        Err(e) => FnOutput::error(
+            "botOwnerID",
+            crate::error_messages::action_failed_reason("fetch application info", &e),
+        ),
     }
 }

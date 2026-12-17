@@ -1,10 +1,10 @@
 use crate::ast::Node;
 use crate::context::FnMeta;
 use crate::parser::parse_line;
-use crate::types::{ Command, CommandOption, CommandScope, CommandType, Config, OptionType };
+use crate::types::{Command, CommandOption, CommandScope, CommandType, Config, OptionType};
 use std::collections::HashMap;
 use std::fs;
-use std::path::{ Path, PathBuf };
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 pub struct ParseError {
@@ -15,7 +15,13 @@ pub struct ParseError {
 
 impl std::fmt::Display for ParseError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "[Error] {}:{}: {}", self.path.display(), self.line, self.message)
+        write!(
+            f,
+            "[Error] {}:{}: {}",
+            self.path.display(),
+            self.line,
+            self.message
+        )
     }
 }
 
@@ -64,7 +70,7 @@ fn get_brace_change(s: &str) -> i32 {
 fn parse_file(
     path: &Path,
     content: &str,
-    registry: &HashMap<String, FnMeta>
+    registry: &HashMap<String, FnMeta>,
 ) -> Result<(CommandMetadata, Vec<Node>), ParseError> {
     let mut trigger = None;
     let mut name = None;
@@ -128,7 +134,8 @@ fn parse_file(
                     return Err(ParseError {
                         path: path.to_path_buf(),
                         line: line_num,
-                        message: "Invalid #option format — use name|description|type|required".into(),
+                        message: "Invalid #option format — use name|description|type|required"
+                            .into(),
                     });
                 }
             }
@@ -205,7 +212,7 @@ pub fn load_commands(dir: &str, registry: &HashMap<String, FnMeta>) -> HashMap<S
                         path: path,
                         line: 0,
                         message: format!("Failed to read file: {}", e),
-                    })
+                    }),
                 );
                 continue;
             }
@@ -214,21 +221,24 @@ pub fn load_commands(dir: &str, registry: &HashMap<String, FnMeta>) -> HashMap<S
         match parse_file(&path, &content, registry) {
             Ok((meta, nodes)) => {
                 let ast = Arc::new(Node::Concat(nodes));
-                let cmd_name = meta.name.unwrap_or_else(||
-                    meta.trigger.trim_start_matches(['!', '/']).to_string()
-                );
+                let cmd_name = meta
+                    .name
+                    .unwrap_or_else(|| meta.trigger.trim_start_matches(['!', '/']).to_string());
                 if config.logging {
                     println!("Loaded command: {} → {}", cmd_name, meta.trigger);
                 }
-                commands.insert(meta.trigger.clone(), Command {
-                    name: cmd_name,
-                    trigger: meta.trigger,
-                    description: meta.description,
-                    command_type: meta.command_type,
-                    scope: meta.scope,
-                    options: meta.options,
-                    ast,
-                });
+                commands.insert(
+                    meta.trigger.clone(),
+                    Command {
+                        name: cmd_name,
+                        trigger: meta.trigger,
+                        description: meta.description,
+                        command_type: meta.command_type,
+                        scope: meta.scope,
+                        options: meta.options,
+                        ast,
+                    },
+                );
             }
             Err(e) => {
                 report_error(&e);

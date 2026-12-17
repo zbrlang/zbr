@@ -5,7 +5,9 @@ use crate::context::{DiscordContext, FnOutput};
 pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let val = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async {
-            ctx.temp_vars.lock().await
+            ctx.temp_vars
+                .lock()
+                .await
                 .get("__loop_value")
                 .cloned()
                 .unwrap_or_default()

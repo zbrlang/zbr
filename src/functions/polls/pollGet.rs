@@ -8,12 +8,26 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let mid: u64 = match mid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("pollGet", crate::error_messages::expected_snowflake(1, "messageID", &mid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "pollGet",
+                crate::error_messages::expected_snowflake(1, "messageID", &mid_str),
+            )
+        }
     };
-    let cid_str = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| ctx.channel_id.clone());
+    let cid_str = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| ctx.channel_id.clone());
     let cid: u64 = match cid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("pollGet", crate::error_messages::expected_snowflake(2, "channelID", &cid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "pollGet",
+                crate::error_messages::expected_snowflake(2, "channelID", &cid_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
@@ -23,7 +37,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid).message(&http, MessageId::new(mid)).await
+            ChannelId::new(cid)
+                .message(&http, MessageId::new(mid))
+                .await
         })
     });
 
@@ -54,8 +70,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                         })
                     }),
                 });
-                FnOutput::Text(serde_json::to_string_pretty(&json).unwrap_or_else(|_| "{}".to_string()))
-            },
+                FnOutput::Text(
+                    serde_json::to_string_pretty(&json).unwrap_or_else(|_| "{}".to_string()),
+                )
+            }
             None => FnOutput::error("pollGet", "message has no poll"),
         },
         Err(e) => FnOutput::error("pollGet", e.to_string()),

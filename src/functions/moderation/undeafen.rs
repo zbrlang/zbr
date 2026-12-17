@@ -11,7 +11,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("undeafen", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "undeafen",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -35,6 +40,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     match result {
         Ok(_) => FnOutput::Empty,
-        Err(_) => FnOutput::error("undeafen", crate::error_messages::action_failed("server-undeafen user")),
+        Err(_) => FnOutput::error(
+            "undeafen",
+            crate::error_messages::action_failed("server-undeafen user"),
+        ),
     }
 }

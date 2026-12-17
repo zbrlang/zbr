@@ -6,7 +6,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let index: usize = match args.get(0) {
         Some(s) if !s.is_empty() => match s.parse::<usize>() {
             Ok(n) if n >= 1 => n,
-            _ => return FnOutput::error("mentioned", format!("invalid index: '{}' (must be 1 or greater)", s)),
+            _ => {
+                return FnOutput::error(
+                    "mentioned",
+                    format!("invalid index: '{}' (must be 1 or greater)", s),
+                )
+            }
         },
         _ => return FnOutput::error("mentioned", crate::error_messages::required(1, "index")),
     };
@@ -25,7 +30,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         if c == '<' {
             if let Some(&(_, '@')) = chars.peek() {
                 chars.next(); // consume '@'
-                // optionally consume '!'
+                              // optionally consume '!'
                 let has_bang = chars.peek().map(|&(_, c)| c == '!').unwrap_or(false);
                 if has_bang {
                     chars.next();

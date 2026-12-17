@@ -6,13 +6,17 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Some(n) => n.clone(),
         None => return FnOutput::error("setVar", crate::error_messages::required(1, "name")),
     };
-    let value  = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let value = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     let bot_id = ctx.bot_id.clone();
     let db = match &ctx.db {
         Some(d) => d.clone(),
         None => return FnOutput::error("setVar", "no database available"),
     };
-    
+
     let name_clone = name.clone();
     let value_clone = value.clone();
     let db_clone = db.clone();
@@ -24,9 +28,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         })
     });
     if let Err(e) = res {
-        return FnOutput::error("setVar", crate::error_messages::action_failed_reason("set global variable", &e.to_string()));
+        return FnOutput::error(
+            "setVar",
+            crate::error_messages::action_failed_reason("set global variable", &e.to_string()),
+        );
     }
-    
+
     let cache_key = format!("global:{}:{}", name, bot_id);
     let _ = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async {

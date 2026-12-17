@@ -9,7 +9,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let eid: u64 = match eid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("eventName", crate::error_messages::expected_snowflake(1, "eventID", &eid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "eventName",
+                crate::error_messages::expected_snowflake(1, "eventID", &eid_str),
+            )
+        }
     };
     let gid: u64 = match ctx.guild_id.parse() {
         Ok(id) => id,
@@ -24,7 +29,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             GuildId::new(gid)
                 .scheduled_event(&http, ScheduledEventId::new(eid), false)
                 .await
-                .map_err(|e| crate::error_messages::action_failed_reason("fetch event", &e.to_string()))
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch event", &e.to_string())
+                })
         })
     });
     match result {

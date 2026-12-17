@@ -20,5 +20,5 @@ pub mod voiceRequestToSpeak;
 pub mod voiceStatus;
 pub mod voiceSuppress;
 
-pub mod voiceRegion;
 pub mod voiceQuality;
+pub mod voiceRegion;

@@ -26,7 +26,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         .collect::<Result<Vec<_>, _>>()
     {
         Ok(ids) => ids,
-        Err(_) => return FnOutput::error("timeout", crate::error_messages::expected_snowflake(1, "userIDs", &uids_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "timeout",
+                crate::error_messages::expected_snowflake(1, "userIDs", &uids_str),
+            )
+        }
     };
 
     if user_ids.is_empty() {
@@ -35,7 +40,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let secs = match parse_duration(&dur_str) {
         Ok(s) => s,
-        Err(_) => return FnOutput::error("timeout", crate::error_messages::expected_duration(2, "duration", &dur_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "timeout",
+                crate::error_messages::expected_duration(2, "duration", &dur_str),
+            )
+        }
     };
 
     if secs > MAX_TIMEOUT_SECS {
@@ -45,7 +55,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let until = Utc::now() + chrono::Duration::seconds(secs);
     let timestamp = match Timestamp::from_unix_timestamp(until.timestamp()) {
         Ok(ts) => ts,
-        Err(_) => return FnOutput::error("timeout", crate::error_messages::action_failed("compute timeout timestamp")),
+        Err(_) => {
+            return FnOutput::error(
+                "timeout",
+                crate::error_messages::action_failed("compute timeout timestamp"),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -67,7 +82,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let mut results = Vec::new();
             let builder = EditMember::new().disable_communication_until_datetime(timestamp);
             for uid in &user_ids {
-                match gid.edit_member(&http, UserId::new(*uid), builder.clone()).await {
+                match gid
+                    .edit_member(&http, UserId::new(*uid), builder.clone())
+                    .await
+                {
                     Ok(_) => results.push((uid.to_string(), true)),
                     Err(_) => results.push((uid.to_string(), false)),
                 }
@@ -77,7 +95,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     });
 
     for (id, ok) in results {
-        if ok { timed_out.push(id); } else { errors.push(id); }
+        if ok {
+            timed_out.push(id);
+        } else {
+            errors.push(id);
+        }
     }
 
     let mut parts = Vec::new();

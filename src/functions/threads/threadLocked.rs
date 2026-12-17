@@ -5,7 +5,11 @@ use serenity::model::id::ChannelId;
 /// ZthreadLocked{threadID?}
 /// Returns true if the thread is locked.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let cid_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| ctx.channel_id.clone());
+    let cid_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| ctx.channel_id.clone());
     let cid = match validate_snowflake(&cid_str, "threadLocked", "thread ID") {
         Ok(id) => id,
         Err(e) => return e,
@@ -17,9 +21,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid).to_channel(&http).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { ChannelId::new(cid).to_channel(&http).await })
     });
 
     match result {
@@ -34,6 +37,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 FnOutput::Text("false".to_string())
             }
         }
-        Err(_) => FnOutput::error("threadLocked", crate::error_messages::not_found("thread", &cid_str)),
+        Err(_) => FnOutput::error(
+            "threadLocked",
+            crate::error_messages::not_found("thread", &cid_str),
+        ),
     }
 }

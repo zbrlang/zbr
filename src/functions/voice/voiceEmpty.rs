@@ -12,12 +12,22 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let channel_id: u64 = match args.get(0) {
         Some(s) if !s.is_empty() => match s.parse() {
             Ok(id) => id,
-            Err(_) => return FnOutput::error("voiceEmpty", crate::error_messages::expected_snowflake(1, "channelID", s)),
+            Err(_) => {
+                return FnOutput::error(
+                    "voiceEmpty",
+                    crate::error_messages::expected_snowflake(1, "channelID", s),
+                )
+            }
         },
         _ => {
             let author_uid: u64 = match ctx.author_id.parse() {
                 Ok(id) => id,
-                Err(_) => return FnOutput::error("voiceEmpty", crate::error_messages::expected_snowflake(1, "authorID", &ctx.author_id)),
+                Err(_) => {
+                    return FnOutput::error(
+                        "voiceEmpty",
+                        crate::error_messages::expected_snowflake(1, "authorID", &ctx.author_id),
+                    )
+                }
             };
             match ctx.cache.guild(GuildId::new(gid)).and_then(|g| {
                 g.voice_states

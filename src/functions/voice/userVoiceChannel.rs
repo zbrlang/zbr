@@ -20,7 +20,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let gid: u64 = match ctx.guild_id.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("userVoiceChannel", crate::error_messages::not_in_guild()),
+        Err(_) => {
+            return FnOutput::error("userVoiceChannel", crate::error_messages::not_in_guild())
+        }
     };
 
     let channel_id = ctx.cache.guild(GuildId::new(gid)).and_then(|g| {

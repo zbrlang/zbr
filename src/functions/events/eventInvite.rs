@@ -2,7 +2,11 @@ use crate::context::{DiscordContext, FnOutput};
 use serenity::model::id::ScheduledEventId;
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let eid_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let eid_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     if eid_str.is_empty() {
         return FnOutput::error("eventInvite", crate::error_messages::required(1, "eventID"));
     }

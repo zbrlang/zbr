@@ -21,5 +21,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Err(err) => return err,
     };
 
-    FnOutput::Text(entry.target_id.as_ref().map(|id| id.to_string()).unwrap_or_default())
+    FnOutput::Text(
+        entry
+            .target_id
+            .as_ref()
+            .map(|id| id.to_string())
+            .unwrap_or_default(),
+    )
 }

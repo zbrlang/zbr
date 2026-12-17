@@ -5,7 +5,10 @@ use serenity::model::id::{GuildId, UserId};
 /// Halts unless the author has any of the provided roles (matched by name).
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.is_empty() {
-        return FnOutput::error("onlyForRoles", crate::error_messages::too_few_args(1, args.len()));
+        return FnOutput::error(
+            "onlyForRoles",
+            crate::error_messages::too_few_args(1, args.len()),
+        );
     }
 
     let http = match &ctx.http {
@@ -31,13 +34,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(guild_id).member(&http, UserId::new(user_id)).await
-                .map_err(|e| crate::error_messages::action_failed_reason("fetch member", &format!("{}", e)))?;
-            let roles = GuildId::new(guild_id).roles(&http).await
-                .map_err(|e| crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e)))?;
+            let member = GuildId::new(guild_id)
+                .member(&http, UserId::new(user_id))
+                .await
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch member", &format!("{}", e))
+                })?;
+            let roles = GuildId::new(guild_id).roles(&http).await.map_err(|e| {
+                crate::error_messages::action_failed_reason("fetch roles", &format!("{}", e))
+            })?;
 
             let has_role = member.roles.iter().any(|role_id| {
-                roles.get(role_id)
+                roles
+                    .get(role_id)
                     .map(|r| names_lower.contains(&r.name.to_lowercase()))
                     .unwrap_or(false)
             });
@@ -62,5 +71,8 @@ fn split_last_as_error(args: &[String]) -> (&[String], String) {
             }
         }
     }
-    (args, "You don't have the required role to use this command.".to_string())
+    (
+        args,
+        "You don't have the required role to use this command.".to_string(),
+    )
 }

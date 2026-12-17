@@ -9,17 +9,24 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("channelCount", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "channelCount",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid).channels(&http).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { GuildId::new(gid).channels(&http).await })
     });
 
     match result {
         Ok(channels) => FnOutput::Text(channels.len().to_string()),
-        Err(_) => FnOutput::error("channelCount", crate::error_messages::action_failed("fetch channels")),
+        Err(_) => FnOutput::error(
+            "channelCount",
+            crate::error_messages::action_failed("fetch channels"),
+        ),
     }
 }

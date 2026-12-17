@@ -15,7 +15,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         .collect::<Result<Vec<_>, _>>()
     {
         Ok(ids) => ids,
-        Err(_) => return FnOutput::error("ban", crate::error_messages::expected_snowflake(1, "userIDs", &uids_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "ban",
+                crate::error_messages::expected_snowflake(1, "userIDs", &uids_str),
+            )
+        }
     };
 
     if user_ids.is_empty() {
@@ -30,13 +35,21 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let delete_days: u8 = match args.get(2) {
         Some(s) if !s.is_empty() => match s.parse::<u8>() {
             Ok(n) => n,
-            Err(_) => return FnOutput::error("ban", crate::error_messages::expected_integer(3, "deleteMessageDays", s)),
+            Err(_) => {
+                return FnOutput::error(
+                    "ban",
+                    crate::error_messages::expected_integer(3, "deleteMessageDays", s),
+                )
+            }
         },
         _ => 0,
     };
 
     if delete_days > 7 {
-        return FnOutput::error("ban", crate::error_messages::out_of_range(3, "deleteMessageDays", 0, 7, delete_days as i64));
+        return FnOutput::error(
+            "ban",
+            crate::error_messages::out_of_range(3, "deleteMessageDays", 0, 7, delete_days as i64),
+        );
     }
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -60,7 +73,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 let r = if reason.is_empty() {
                     gid.ban(&http, UserId::new(*uid), delete_days).await
                 } else {
-                    gid.ban_with_reason(&http, UserId::new(*uid), delete_days, &reason).await
+                    gid.ban_with_reason(&http, UserId::new(*uid), delete_days, &reason)
+                        .await
                 };
                 match r {
                     Ok(_) => results.push((uid.to_string(), true)),
@@ -72,7 +86,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     });
 
     for (id, ok) in results {
-        if ok { banned.push(id); } else { errors.push(id); }
+        if ok {
+            banned.push(id);
+        } else {
+            errors.push(id);
+        }
     }
 
     let mut parts = Vec::new();

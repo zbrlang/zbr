@@ -15,7 +15,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         .collect::<Result<Vec<_>, _>>()
     {
         Ok(ids) => ids,
-        Err(_) => return FnOutput::error("kick", crate::error_messages::expected_snowflake(1, "userIDs", &uids_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "kick",
+                crate::error_messages::expected_snowflake(1, "userIDs", &uids_str),
+            )
+        }
     };
 
     if user_ids.is_empty() {
@@ -45,7 +50,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         tokio::runtime::Handle::current().block_on(async move {
             let mut results = Vec::new();
             for uid in &user_ids {
-                match gid.kick_with_reason(&http, UserId::new(*uid), reason.unwrap_or("")).await {
+                match gid
+                    .kick_with_reason(&http, UserId::new(*uid), reason.unwrap_or(""))
+                    .await
+                {
                     Ok(_) => results.push((uid.to_string(), true)),
                     Err(_) => results.push((uid.to_string(), false)),
                 }
@@ -55,7 +63,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     });
 
     for (id, ok) in results {
-        if ok { kicked.push(id); } else { errors.push(id); }
+        if ok {
+            kicked.push(id);
+        } else {
+            errors.push(id);
+        }
     }
 
     let mut parts = Vec::new();
