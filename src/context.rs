@@ -196,6 +196,7 @@ pub struct DiscordContext {
     pub selected_values: Vec<String>,
     /// Named background tasks spawned by Zasync{}. Awaitable via Zawait{name}.
     pub async_tasks: Arc<Mutex<HashMap<String, tokio::task::JoinHandle<String>>>>,
+    pub components_v2: Arc<Mutex<Option<Vec<serde_json::Value>>>>,
 }
 
 #[derive(Clone, Debug)]
@@ -261,6 +262,7 @@ impl Default for DiscordContext {
             modal_values: HashMap::new(),
             selected_values: Vec::new(),
             async_tasks: Arc::new(Mutex::new(HashMap::new())),
+            components_v2: Arc::new(Mutex::new(None)),
         }
     }
 }
