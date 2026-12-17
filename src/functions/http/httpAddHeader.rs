@@ -19,16 +19,29 @@ const DANGEROUS_HEADERS: &[&str] = &[
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let name = match args.get(0) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("httpAddHeader", crate::error_messages::required(1, "header name")),
+        _ => {
+            return FnOutput::error(
+                "httpAddHeader",
+                crate::error_messages::required(1, "header name"),
+            )
+        }
     };
     let value = match args.get(1) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("httpAddHeader", crate::error_messages::required(2, "header value")),
+        _ => {
+            return FnOutput::error(
+                "httpAddHeader",
+                crate::error_messages::required(2, "header value"),
+            )
+        }
     };
 
     let lower = name.to_lowercase();
     if DANGEROUS_HEADERS.contains(&lower.as_str()) || lower.starts_with("sec-") {
-        return FnOutput::error("httpAddHeader", &format!("setting the '{}' header is not allowed", name));
+        return FnOutput::error(
+            "httpAddHeader",
+            &format!("setting the '{}' header is not allowed", name),
+        );
     }
 
     tokio::task::block_in_place(|| {

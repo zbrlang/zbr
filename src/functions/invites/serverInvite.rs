@@ -1,4 +1,4 @@
-use crate::context::{ DiscordContext, FnOutput };
+use crate::context::{DiscordContext, FnOutput};
 use serenity::model::id::GuildId;
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
@@ -12,11 +12,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     }
 
     let guild_id = match guild_id_str.parse::<u64>() {
-        Ok(id) => GuildId::new(id),
+        Ok(id) => crate::ids::new::<GuildId>(id),
         Err(_) => {
             return FnOutput::error(
                 "serverInvite",
-                crate::error_messages::not_found("guild", &guild_id_str)
+                crate::error_messages::not_found("guild", &guild_id_str),
             );
         }
     };
@@ -41,12 +41,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 }
             };
 
-            Ok(
-                invites
-                    .first()
-                    .map(|i| i.url())
-                    .unwrap_or_default()
-            )
+            Ok(invites.first().map(|i| i.url()).unwrap_or_default())
         })
     });
 

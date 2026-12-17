@@ -41,7 +41,9 @@ pub fn set_at_path(root: &mut Value, keys: &[String], value: Value) -> bool {
             map.insert(key.clone(), value);
             return true;
         }
-        let child = map.entry(key.clone()).or_insert(Value::Object(serde_json::Map::new()));
+        let child = map
+            .entry(key.clone())
+            .or_insert(Value::Object(serde_json::Map::new()));
         set_at_path(child, rest, value)
     } else {
         false
@@ -91,8 +93,7 @@ where
     F: FnOnce(&mut Option<Value>) -> T,
 {
     tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current()
-            .block_on(async { f(&mut *ctx.json_object.lock().await) })
+        tokio::runtime::Handle::current().block_on(async { f(&mut *ctx.json_object.lock().await) })
     })
 }
 

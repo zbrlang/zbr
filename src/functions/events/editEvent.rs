@@ -13,7 +13,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let eid: u64 = match event_id_str.parse() {
         Ok(id) => id,
         Err(_) => {
-            return FnOutput::error("editEvent", crate::error_messages::expected_snowflake(1, "eventID", &event_id_str))
+            return FnOutput::error(
+                "editEvent",
+                crate::error_messages::expected_snowflake(1, "eventID", &event_id_str),
+            )
         }
     };
 
@@ -30,6 +33,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             match s
                 .parse::<i64>()
                 .ok()
+                .filter(|n| (0..=253402300799).contains(n))
                 .and_then(|n| Timestamp::from_unix_timestamp(n).ok())
             {
                 Some(ts) => Some(ts),
@@ -60,10 +64,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             if let Some(ts) = start_time {
                 builder = builder.start_time(ts);
             }
-            GuildId::new(gid)
-                .edit_scheduled_event(&http, ScheduledEventId::new(eid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_scheduled_event(&http, crate::ids::new::<ScheduledEventId>(eid), builder)
                 .await
-                .map_err(|e| crate::error_messages::action_failed_reason("edit event", &e.to_string()))
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("edit event", &e.to_string())
+                })
         })
     });
 

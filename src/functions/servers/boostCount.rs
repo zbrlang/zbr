@@ -2,14 +2,23 @@ use crate::context::{DiscordContext, FnOutput};
 use serenity::model::id::GuildId;
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let guild_id_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| ctx.guild_id.clone());
+    let guild_id_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| ctx.guild_id.clone());
     if guild_id_str.is_empty() {
         return FnOutput::Text("0".to_string());
     }
 
     let guild_id = match guild_id_str.parse::<u64>() {
-        Ok(id) => GuildId::new(id),
-        Err(_) => return FnOutput::error("boostCount", crate::error_messages::not_found("guild", &guild_id_str)),
+        Ok(id) => crate::ids::new::<GuildId>(id),
+        Err(_) => {
+            return FnOutput::error(
+                "boostCount",
+                crate::error_messages::not_found("guild", &guild_id_str),
+            )
+        }
     };
 
     let http = match ctx.http.as_ref() {
@@ -22,7 +31,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 Ok(guild) => {
                     FnOutput::Text(guild.premium_subscription_count.unwrap_or(0).to_string())
                 }
-                Err(_) => FnOutput::error("boostCount", crate::error_messages::not_found("guild", &guild_id_str)),
+                Err(_) => FnOutput::error(
+                    "boostCount",
+                    crate::error_messages::not_found("guild", &guild_id_str),
+                ),
             }
         })
     })

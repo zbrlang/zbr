@@ -5,5 +5,5 @@ pub mod stageDelete;
 pub mod stageEdit;
 pub mod stageTopic;
 
-pub mod stageSpeakers;
 pub mod stageAudience;
+pub mod stageSpeakers;

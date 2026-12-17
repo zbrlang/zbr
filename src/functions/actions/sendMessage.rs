@@ -12,8 +12,16 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("sendMessage", "no HTTP client available"),
     };
 
-    let channel_id_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or(ctx.channel_id.clone());
-    let content = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let channel_id_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or(ctx.channel_id.clone());
+    let content = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     let return_id_arg = args.get(2).filter(|s| !s.is_empty());
 
     let channel_id = match validate_snowflake(&channel_id_str, "sendMessage", "channel ID") {
@@ -40,7 +48,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let msg = CreateMessage::new().content(content);
-            match ChannelId::new(channel_id).send_message(&http, msg).await {
+            match crate::ids::new::<ChannelId>(channel_id)
+                .send_message(&http, msg)
+                .await
+            {
                 Ok(m) => Ok(if return_id {
                     m.id.to_string()
                 } else {

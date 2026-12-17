@@ -33,7 +33,13 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     match result {
         Ok(val) => {
             if val == "invalid type" {
-                FnOutput::error("inviteInfo", format!("invalid type: '{}' (expected channel or inviter)", info_type))
+                FnOutput::error(
+                    "inviteInfo",
+                    format!(
+                        "invalid type: '{}' (expected channel or inviter)",
+                        info_type
+                    ),
+                )
             } else {
                 FnOutput::Text(val)
             }

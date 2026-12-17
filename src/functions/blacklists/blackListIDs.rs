@@ -4,7 +4,10 @@ use crate::context::{DiscordContext, FnOutput};
 /// Halts if the author's ID is in the provided list.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.is_empty() {
-        return FnOutput::error("blackListIDs", crate::error_messages::too_few_args(1, args.len()));
+        return FnOutput::error(
+            "blackListIDs",
+            crate::error_messages::too_few_args(1, args.len()),
+        );
     }
 
     let (ids, error_msg) = split_ids_and_error(&args);
@@ -22,5 +25,8 @@ fn split_ids_and_error(args: &[String]) -> (&[String], String) {
             return (&args[..args.len() - 1], last.clone());
         }
     }
-    (args, "You are blacklisted from using this command.".to_string())
+    (
+        args,
+        "You are blacklisted from using this command.".to_string(),
+    )
 }

@@ -18,7 +18,13 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Err(err) => return err,
     };
 
-    match to_string(&logs.entries.iter().map(helpers::entry_summary).collect::<Vec<_>>()) {
+    match to_string(
+        &logs
+            .entries
+            .iter()
+            .map(helpers::entry_summary)
+            .collect::<Vec<_>>(),
+    ) {
         Ok(json) => FnOutput::Text(json),
         Err(err) => FnOutput::error("auditEntries", err.to_string()),
     }

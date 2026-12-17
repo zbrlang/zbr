@@ -20,14 +20,24 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let roles = GuildId::new(gid).roles(&http).await.map_err(|e| e.to_string())?;
-            
+            let roles = crate::ids::new::<GuildId>(gid)
+                .roles(&http)
+                .await
+                .map_err(|e| e.to_string())?;
+
             // Default to author when no userID given
             let uid_str = uid_opt.unwrap_or(author_id);
-            let uid: u64 = uid_str.parse().map_err(|_| crate::error_messages::expected_snowflake(1, "user ID", &uid_str))?;
-            let member = GuildId::new(gid).member(&http, UserId::new(uid)).await.map_err(|_| crate::error_messages::not_found("user", &uid_str))?;
-            
-            let lowest = member.roles.iter()
+            let uid: u64 = uid_str
+                .parse()
+                .map_err(|_| crate::error_messages::expected_snowflake(1, "user ID", &uid_str))?;
+            let member = crate::ids::new::<GuildId>(gid)
+                .member(&http, crate::ids::new::<UserId>(uid))
+                .await
+                .map_err(|_| crate::error_messages::not_found("user", &uid_str))?;
+
+            let lowest = member
+                .roles
+                .iter()
                 .filter_map(|rid| roles.get(rid))
                 .filter(|r| r.id.get() != gid) // Exclude @everyone
                 .min_by_key(|r| r.position);

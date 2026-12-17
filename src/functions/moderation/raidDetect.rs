@@ -1,43 +1,47 @@
-use crate::context::{ DiscordContext, FnOutput };
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZraidDetect{joinCount;windowSeconds?}
 /// Logs the current member join and checks if the guild has exceeded the join threshold.
 /// Returns "true" if raid detected, "false" otherwise.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let join_count: i64 = match args.get(0) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) if n > 0 => n,
-                _ => {
-                    return FnOutput::error(
-                        "raidDetect",
-                        crate::error_messages::expected_integer(1, "joinCount", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) if n > 0 => n,
+            _ => {
+                return FnOutput::error(
+                    "raidDetect",
+                    crate::error_messages::expected_integer(1, "joinCount", s),
+                );
             }
+        },
         _ => {
-            return FnOutput::error("raidDetect", crate::error_messages::required(1, "joinCount"));
+            return FnOutput::error(
+                "raidDetect",
+                crate::error_messages::required(1, "joinCount"),
+            );
         }
     };
 
     let window_seconds: i64 = match args.get(1) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) if n > 0 => n,
-                _ => {
-                    return FnOutput::error(
-                        "raidDetect",
-                        crate::error_messages::expected_integer(2, "windowSeconds", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) if n > 0 => n,
+            _ => {
+                return FnOutput::error(
+                    "raidDetect",
+                    crate::error_messages::expected_integer(2, "windowSeconds", s),
+                );
             }
+        },
         _ => 60,
     };
 
     let db = match &ctx.db {
         Some(d) => d.clone(),
         None => {
-            return FnOutput::error("raidDetect", crate::error_messages::not_available("database"));
+            return FnOutput::error(
+                "raidDetect",
+                crate::error_messages::not_available("database"),
+            );
         }
     };
 

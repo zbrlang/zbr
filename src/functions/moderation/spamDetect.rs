@@ -1,4 +1,4 @@
-use crate::context::{ DiscordContext, FnOutput };
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZspamDetect{userID;threshold?;windowSeconds?}
 /// Logs the current message and checks if the user has exceeded the threshold.
@@ -12,37 +12,38 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let threshold: i64 = match args.get(1) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) if n > 0 => n,
-                _ => {
-                    return FnOutput::error(
-                        "spamDetect",
-                        crate::error_messages::expected_integer(2, "threshold", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) if n > 0 => n,
+            _ => {
+                return FnOutput::error(
+                    "spamDetect",
+                    crate::error_messages::expected_integer(2, "threshold", s),
+                );
             }
+        },
         _ => 10,
     };
 
     let window_seconds: i64 = match args.get(2) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) if n > 0 => n,
-                _ => {
-                    return FnOutput::error(
-                        "spamDetect",
-                        crate::error_messages::expected_integer(3, "windowSeconds", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) if n > 0 => n,
+            _ => {
+                return FnOutput::error(
+                    "spamDetect",
+                    crate::error_messages::expected_integer(3, "windowSeconds", s),
+                );
             }
+        },
         _ => 60,
     };
 
     let db = match &ctx.db {
         Some(d) => d.clone(),
         None => {
-            return FnOutput::error("spamDetect", crate::error_messages::not_available("database"));
+            return FnOutput::error(
+                "spamDetect",
+                crate::error_messages::not_available("database"),
+            );
         }
     };
 
@@ -59,14 +60,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let count = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async {
-            crate::db::log_spam_event(
-                &db,
-                &bot_id,
-                &guild_id,
-                &user_id,
-                &channel_id,
-                has_link
-            ).await;
+            crate::db::log_spam_event(&db, &bot_id, &guild_id, &user_id, &channel_id, has_link)
+                .await;
             crate::db::get_spam_count(&db, &bot_id, &guild_id, &user_id, window_seconds).await
         })
     });

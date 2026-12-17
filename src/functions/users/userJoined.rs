@@ -1,6 +1,6 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::model::id::{GuildId, UserId};
 use chrono_tz::Tz;
+use serenity::model::id::{GuildId, UserId};
 
 /// ZuserJoined{userID?;format?}
 /// Returns the date when the user joined the current guild.
@@ -16,7 +16,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("userJoined", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "userJoined",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
     let gid: u64 = match ctx.guild_id.parse() {
         Ok(id) => id,
@@ -35,8 +40,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid)
-                .member(&http, UserId::new(uid))
+            crate::ids::new::<GuildId>(gid)
+                .member(&http, crate::ids::new::<UserId>(uid))
                 .await
                 .map_err(|_| "user not found".to_string())
         })
@@ -46,10 +51,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Ok(member) => match member.joined_at {
             Some(ts) => {
                 let dt = ts.with_timezone(&tz);
-                FnOutput::Text(dt.format(&format_str).to_string())
+                match crate::functions::time::helpers::format_datetime(&dt, &format_str) {
+                    Some(text) => FnOutput::Text(text),
+                    None => FnOutput::error(
+                        "userJoined",
+                        format!("invalid time format: '{}'", format_str),
+                    ),
+                }
             }
             None => FnOutput::Text(String::new()),
         },
-        Err(_e) => FnOutput::error("userJoined", crate::error_messages::not_found("user", &uid_str)),
+        Err(_e) => FnOutput::error(
+            "userJoined",
+            crate::error_messages::not_found("user", &uid_str),
+        ),
     }
 }

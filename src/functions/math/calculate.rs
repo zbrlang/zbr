@@ -10,9 +10,16 @@ use crate::context::{DiscordContext, FnOutput};
 ///   5. atoms: numbers, parenthesised expressions
 
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
-    let expr = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let expr = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     if expr.is_empty() {
-        return FnOutput::error("calculate", crate::error_messages::required(1, "expression"));
+        return FnOutput::error(
+            "calculate",
+            crate::error_messages::required(1, "expression"),
+        );
     }
     let nesting = expr.chars().filter(|&c| c == '(' || c == '*').count();
     if expr.len() > 2000 || nesting > 200 {
@@ -55,11 +62,19 @@ fn parse_expr(input: &[char], pos: &mut usize) -> Result<f64, String> {
     let mut left = parse_term(input, pos)?;
     loop {
         skip_ws(input, pos);
-        if *pos >= input.len() { break; }
+        if *pos >= input.len() {
+            break;
+        }
         match input[*pos] {
-            '+' => { *pos += 1; left += parse_term(input, pos)?; }
-            '-' => { *pos += 1; left -= parse_term(input, pos)?; }
-            _   => break,
+            '+' => {
+                *pos += 1;
+                left += parse_term(input, pos)?;
+            }
+            '-' => {
+                *pos += 1;
+                left -= parse_term(input, pos)?;
+            }
+            _ => break,
         }
     }
     Ok(left)
@@ -70,21 +85,32 @@ fn parse_term(input: &[char], pos: &mut usize) -> Result<f64, String> {
     let mut left = parse_power(input, pos)?;
     loop {
         skip_ws(input, pos);
-        if *pos >= input.len() { break; }
+        if *pos >= input.len() {
+            break;
+        }
         // Check for ** before consuming a single *
-        if *pos + 1 < input.len() && input[*pos] == '*' && input[*pos + 1] == '*' { break; }
+        if *pos + 1 < input.len() && input[*pos] == '*' && input[*pos + 1] == '*' {
+            break;
+        }
         match input[*pos] {
-            '*' => { *pos += 1; left *= parse_power(input, pos)?; }
+            '*' => {
+                *pos += 1;
+                left *= parse_power(input, pos)?;
+            }
             '/' => {
                 *pos += 1;
                 let r = parse_power(input, pos)?;
-                if r == 0.0 { return Err("cannot divide by zero".into()); }
+                if r == 0.0 {
+                    return Err("cannot divide by zero".into());
+                }
                 left /= r;
             }
             '%' => {
                 *pos += 1;
                 let r = parse_power(input, pos)?;
-                if r == 0.0 { return Err("cannot modulo by zero".into()); }
+                if r == 0.0 {
+                    return Err("cannot modulo by zero".into());
+                }
                 left %= r;
             }
             _ => break,
@@ -140,16 +166,27 @@ fn parse_number(input: &[char], pos: &mut usize) -> Result<f64, String> {
     skip_ws(input, pos);
     let start = *pos;
     // optional sign already handled by parse_unary; just collect digits/dot/e
-    while *pos < input.len() && (input[*pos].is_ascii_digit() || input[*pos] == '.' || input[*pos] == 'e' || input[*pos] == 'E') {
+    while *pos < input.len()
+        && (input[*pos].is_ascii_digit()
+            || input[*pos] == '.'
+            || input[*pos] == 'e'
+            || input[*pos] == 'E')
+    {
         *pos += 1;
         // allow e+/e- in scientific notation
         if *pos < input.len() && (input[*pos - 1] == 'e' || input[*pos - 1] == 'E') {
-            if input[*pos] == '+' || input[*pos] == '-' { *pos += 1; }
+            if input[*pos] == '+' || input[*pos] == '-' {
+                *pos += 1;
+            }
         }
     }
     if *pos == start {
-        return Err(format!("expected a number, got '{}'", input.get(*pos).copied().unwrap_or('?')));
+        return Err(format!(
+            "expected a number, got '{}'",
+            input.get(*pos).copied().unwrap_or('?')
+        ));
     }
     let s: String = input[start..*pos].iter().collect();
-    s.parse::<f64>().map_err(|_| format!("invalid number: '{}'", s))
+    s.parse::<f64>()
+        .map_err(|_| format!("invalid number: '{}'", s))
 }

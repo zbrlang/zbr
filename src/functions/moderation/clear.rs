@@ -12,7 +12,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let amount: u8 = match amount_str.parse::<u8>() {
         Ok(n) if n >= 1 => n,
         Ok(n) => {
-            return FnOutput::error("clear", crate::error_messages::out_of_range(1, "amount", 1, 100, n as i64))
+            return FnOutput::error(
+                "clear",
+                crate::error_messages::out_of_range(1, "amount", 1, 100, n as i64),
+            )
         }
         Err(_) => {
             return FnOutput::error(
@@ -24,13 +27,21 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     // u8 max is 255, but Discord caps at 100
     if amount > 100 {
-        return FnOutput::error("clear", crate::error_messages::out_of_range(1, "amount", 1, 100, amount as i64));
+        return FnOutput::error(
+            "clear",
+            crate::error_messages::out_of_range(1, "amount", 1, 100, amount as i64),
+        );
     }
 
     let filter_uid: Option<u64> = match args.get(1) {
         Some(s) if !s.is_empty() => match s.parse::<u64>() {
             Ok(id) => Some(id),
-            Err(_) => return FnOutput::error("clear", crate::error_messages::expected_snowflake(2, "userID", s)),
+            Err(_) => {
+                return FnOutput::error(
+                    "clear",
+                    crate::error_messages::expected_snowflake(2, "userID", s),
+                )
+            }
         },
         _ => None,
     };
@@ -61,7 +72,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result: Result<(), String> = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = ChannelId::new(cid);
+            let channel = crate::ids::new::<ChannelId>(cid);
 
             // When filtering by user we need to fetch more to have enough after filtering
             let fetch_limit = if filter_uid.is_some() { 100u8 } else { amount };

@@ -1,5 +1,5 @@
-use crate::context::{DiscordContext, FnOutput};
 use super::helpers::eval_condition;
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZonlyIf{condition;error}
 /// Guard function — halts execution with the error message if the condition is false.
@@ -11,7 +11,12 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     };
     let error_msg = match args.get(1) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("onlyIf", crate::error_messages::required(2, "error message")),
+        _ => {
+            return FnOutput::error(
+                "onlyIf",
+                crate::error_messages::required(2, "error message"),
+            )
+        }
     };
 
     match eval_condition(&cond) {

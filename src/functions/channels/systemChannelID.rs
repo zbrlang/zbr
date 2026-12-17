@@ -14,17 +14,20 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid).to_partial_guild(&http).await
+            crate::ids::new::<GuildId>(gid)
+                .to_partial_guild(&http)
+                .await
         })
     });
 
     match result {
-        Ok(guild) => {
-            match guild.system_channel_id {
-                Some(id) => FnOutput::Text(id.to_string()),
-                None => FnOutput::Text("".to_string()),
-            }
-        }
-        Err(_) => FnOutput::error("systemChannelID", crate::error_messages::action_failed("fetch guild")),
+        Ok(guild) => match guild.system_channel_id {
+            Some(id) => FnOutput::Text(id.to_string()),
+            None => FnOutput::Text("".to_string()),
+        },
+        Err(_) => FnOutput::error(
+            "systemChannelID",
+            crate::error_messages::action_failed("fetch guild"),
+        ),
     }
 }

@@ -15,7 +15,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("dm", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "dm",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
@@ -25,8 +30,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let user = UserId::new(uid).to_user(&http).await.map_err(|_| "user not found".to_string())?;
-            let dm = user.create_dm_channel(&http).await.map_err(|_| "failed to open DM channel".to_string())?;
+            let user = crate::ids::new::<UserId>(uid)
+                .to_user(&http)
+                .await
+                .map_err(|_| "user not found".to_string())?;
+            let dm = user
+                .create_dm_channel(&http)
+                .await
+                .map_err(|_| "failed to open DM channel".to_string())?;
             dm.send_message(&http, CreateMessage::new().content(content))
                 .await
                 .map_err(|_| "failed to send DM".to_string())

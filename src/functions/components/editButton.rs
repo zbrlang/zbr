@@ -1,5 +1,5 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::builder::{EditMessage, CreateActionRow, CreateButton};
+use serenity::builder::{CreateActionRow, CreateButton, EditMessage};
 use serenity::model::application::ButtonStyle;
 use serenity::model::id::{ChannelId, MessageId};
 
@@ -11,7 +11,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Some(s) if !s.is_empty() => s.clone(),
         _ => return FnOutput::error("editButton", crate::error_messages::required(1, "customID")),
     };
-    let label = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let label = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     let style_str = match args.get(2) {
         Some(s) if !s.is_empty() => s.to_lowercase(),
         _ => "secondary".to_string(),
@@ -24,7 +28,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Some(s) if !s.is_empty() => s.clone(),
         _ => match &ctx.trigger_message_id {
             Some(id) => id.clone(),
-            None => return FnOutput::error("editButton", crate::error_messages::required(6, "messageID")),
+            None => {
+                return FnOutput::error(
+                    "editButton",
+                    crate::error_messages::required(6, "messageID"),
+                )
+            }
         },
     };
 
@@ -34,14 +43,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let mid: u64 = match mid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("editButton", crate::error_messages::expected_snowflake(6, "message ID", &mid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "editButton",
+                crate::error_messages::expected_snowflake(6, "message ID", &mid_str),
+            )
+        }
     };
 
     let style = match style_str.as_str() {
-        "primary"   => ButtonStyle::Primary,
-        "success"   => ButtonStyle::Success,
-        "danger"    => ButtonStyle::Danger,
-        _           => ButtonStyle::Secondary,
+        "primary" => ButtonStyle::Primary,
+        "success" => ButtonStyle::Success,
+        "danger" => ButtonStyle::Danger,
+        _ => ButtonStyle::Secondary,
     };
 
     let mut btn = if style_str == "link" {
@@ -58,16 +72,21 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid)
-                .edit_message(&http, MessageId::new(mid), EditMessage::new().components(vec![
-                    CreateActionRow::Buttons(vec![btn]),
-                ]))
+            crate::ids::new::<ChannelId>(cid)
+                .edit_message(
+                    &http,
+                    crate::ids::new::<MessageId>(mid),
+                    EditMessage::new().components(vec![CreateActionRow::Buttons(vec![btn])]),
+                )
                 .await
         })
     });
 
     match result {
         Ok(_) => FnOutput::Empty,
-        Err(_) => FnOutput::error("editButton", crate::error_messages::action_failed("edit button")),
+        Err(_) => FnOutput::error(
+            "editButton",
+            crate::error_messages::action_failed("edit button"),
+        ),
     }
 }

@@ -1,12 +1,15 @@
+use super::helpers::{infer_value, set_at_path, with_json};
 use crate::context::{DiscordContext, FnOutput};
-use super::helpers::{with_json, set_at_path, infer_value};
 
 /// ZjsonSet{key;...;value}
 /// Sets a value at the given key path. Auto-detects type (bool, number, string).
 /// At least 2 args required: one key and one value.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.len() < 2 {
-        return FnOutput::error("jsonSet", crate::error_messages::too_few_args(2, args.len()));
+        return FnOutput::error(
+            "jsonSet",
+            crate::error_messages::too_few_args(2, args.len()),
+        );
     }
 
     let value_str = args.last().unwrap().clone();

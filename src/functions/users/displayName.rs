@@ -15,7 +15,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match user_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("displayName", crate::error_messages::expected_snowflake(1, "userID", &user_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "displayName",
+                crate::error_messages::expected_snowflake(1, "userID", &user_id_str),
+            )
+        }
     };
     let gid: u64 = match ctx.guild_id.parse() {
         Ok(id) => id,
@@ -26,8 +31,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("displayName", "no HTTP client available"),
     };
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current()
-            .block_on(async move { GuildId::new(gid).member(&http, UserId::new(uid)).await })
+        tokio::runtime::Handle::current().block_on(async move {
+            crate::ids::new::<GuildId>(gid)
+                .member(&http, crate::ids::new::<UserId>(uid))
+                .await
+        })
     });
     match result {
         Ok(member) => {
@@ -42,6 +50,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 FnOutput::Text(member.display_name().to_string())
             }
         }
-        Err(_) => FnOutput::error("displayName", crate::error_messages::not_found("user", &user_id_str)),
+        Err(_) => FnOutput::error(
+            "displayName",
+            crate::error_messages::not_found("user", &user_id_str),
+        ),
     }
 }

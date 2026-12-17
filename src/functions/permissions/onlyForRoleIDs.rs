@@ -5,15 +5,25 @@ use serenity::model::id::{GuildId, UserId};
 /// Halts unless the author has any of the provided role IDs.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.is_empty() {
-        return FnOutput::error("onlyForRoleIDs", crate::error_messages::too_few_args(1, args.len()));
+        return FnOutput::error(
+            "onlyForRoleIDs",
+            crate::error_messages::too_few_args(1, args.len()),
+        );
     }
 
     let (ids, error_msg) = split_ids_and_error(&args);
     if ids.is_empty() {
-        return FnOutput::error("onlyForRoleIDs", crate::error_messages::too_few_args(1, ids.len()));
+        return FnOutput::error(
+            "onlyForRoleIDs",
+            crate::error_messages::too_few_args(1, ids.len()),
+        );
     }
 
-    let role_ids: Vec<u64> = match ids.iter().map(|s| s.parse::<u64>()).collect::<Result<Vec<_>, _>>() {
+    let role_ids: Vec<u64> = match ids
+        .iter()
+        .map(|s| s.parse::<u64>())
+        .collect::<Result<Vec<_>, _>>()
+    {
         Ok(v) => v,
         Err(_) => return FnOutput::error("onlyForRoleIDs", "one or more invalid role IDs"),
     };
@@ -35,8 +45,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(guild_id).member(&http, UserId::new(user_id)).await
-                .map_err(|e| crate::error_messages::action_failed_reason("fetch member", &format!("{}", e)))?;
+            let member = crate::ids::new::<GuildId>(guild_id)
+                .member(&http, crate::ids::new::<UserId>(user_id))
+                .await
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch member", &format!("{}", e))
+                })?;
             let has_role = member.roles.iter().any(|r| role_ids.contains(&r.get()));
             Ok::<bool, String>(has_role)
         })
@@ -55,5 +69,8 @@ fn split_ids_and_error(args: &[String]) -> (&[String], String) {
             return (&args[..args.len() - 1], last.clone());
         }
     }
-    (args, "You don't have the required role to use this command.".to_string())
+    (
+        args,
+        "You don't have the required role to use this command.".to_string(),
+    )
 }

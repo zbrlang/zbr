@@ -1,7 +1,7 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::model::id::GuildId;
-use serenity::model::channel::ChannelType;
 use rand::seq::IteratorRandom;
+use serenity::model::channel::ChannelType;
+use serenity::model::id::GuildId;
 
 pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let http = match &ctx.http {
@@ -14,9 +14,12 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channels = GuildId::new(guild_id).channels(&http).await
+            let channels = crate::ids::new::<GuildId>(guild_id)
+                .channels(&http)
+                .await
                 .map_err(|e| format!("failed to fetch channels: {}", e))?;
-            channels.values()
+            channels
+                .values()
                 .filter(|c| c.kind == ChannelType::Text)
                 .choose(&mut rand::thread_rng())
                 .map(|c| c.id.to_string())

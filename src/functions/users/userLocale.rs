@@ -9,7 +9,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("userLocale", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "userLocale",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
@@ -18,13 +23,15 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            UserId::new(uid).to_user(&http).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { crate::ids::new::<UserId>(uid).to_user(&http).await })
     });
 
     match result {
         Ok(user) => FnOutput::Text(user.locale.clone().unwrap_or_else(|| "en-US".to_string())),
-        Err(_) => FnOutput::error("userLocale", crate::error_messages::not_found("user", &uid_str)),
+        Err(_) => FnOutput::error(
+            "userLocale",
+            crate::error_messages::not_found("user", &uid_str),
+        ),
     }
 }

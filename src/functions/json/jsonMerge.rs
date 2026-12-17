@@ -1,6 +1,6 @@
+use super::helpers::{get_mut_at_path, set_at_path, with_json};
 use crate::context::{DiscordContext, FnOutput};
 use serde_json::Value;
-use super::helpers::{with_json, get_mut_at_path, set_at_path};
 
 fn deep_merge(a: &mut Value, b: Value) {
     match (a, b) {
@@ -23,7 +23,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     }
 
     let source = args.last().unwrap();
-    let keys: Vec<String> = args[..args.len() - 1].iter().filter(|s| !s.is_empty()).cloned().collect();
+    let keys: Vec<String> = args[..args.len() - 1]
+        .iter()
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .collect();
 
     let merge_value: Value = match serde_json::from_str(source) {
         Ok(v) => v,

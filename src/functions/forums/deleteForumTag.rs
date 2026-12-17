@@ -9,19 +9,39 @@ use serenity::model::id::{ChannelId, ForumTagId};
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let cid_str = match args.get(0) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("deleteForumTag", crate::error_messages::required(1, "channelID")),
+        _ => {
+            return FnOutput::error(
+                "deleteForumTag",
+                crate::error_messages::required(1, "channelID"),
+            )
+        }
     };
     let tid_str = match args.get(1) {
         Some(s) if !s.is_empty() => s.clone(),
-        _ => return FnOutput::error("deleteForumTag", crate::error_messages::required(2, "tagID")),
+        _ => {
+            return FnOutput::error(
+                "deleteForumTag",
+                crate::error_messages::required(2, "tagID"),
+            )
+        }
     };
     let cid: u64 = match cid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("deleteForumTag", crate::error_messages::expected_snowflake(1, "channelID", &cid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "deleteForumTag",
+                crate::error_messages::expected_snowflake(1, "channelID", &cid_str),
+            )
+        }
     };
     let tid: u64 = match tid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("deleteForumTag", crate::error_messages::expected_snowflake(2, "tagID", &tid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "deleteForumTag",
+                crate::error_messages::expected_snowflake(2, "tagID", &tid_str),
+            )
+        }
     };
     let http = match &ctx.http {
         Some(h) => h.clone(),
@@ -31,14 +51,16 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let channel = http
-                .get_channel(ChannelId::new(cid))
+                .get_channel(crate::ids::new::<ChannelId>(cid))
                 .await
-                .map_err(|e| crate::error_messages::action_failed_reason("fetch channel", &e.to_string()))?;
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch channel", &e.to_string())
+                })?;
             let gc = match channel {
                 serenity::model::channel::Channel::Guild(gc) => gc,
                 _ => return Err("not a forum channel".to_string()),
             };
-            let target_id = ForumTagId::new(tid);
+            let target_id = crate::ids::new::<ForumTagId>(tid);
             // Filter out the tag to delete, convert the rest back to builders
             let tags: Vec<CreateForumTag> = gc
                 .available_tags
@@ -47,11 +69,13 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 .map(forum_tag_to_create)
                 .collect();
             let builder = EditChannel::new().available_tags(tags);
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .edit(&http, builder)
                 .await
                 .map(|_| ())
-                .map_err(|e| crate::error_messages::action_failed_reason("update tags", &e.to_string()))
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("update tags", &e.to_string())
+                })
         })
     });
     match result {

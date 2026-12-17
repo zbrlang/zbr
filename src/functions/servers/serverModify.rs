@@ -8,22 +8,29 @@ use serenity::model::id::GuildId;
 /// banner/splash: base64 data URI (data:image/...;base64,...) or empty to remove.
 /// verificationLevel: "none", "low", "medium", "high", "very_high"
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let guild_id_str = args
-        .get(0)
-        .cloned()
-        .unwrap_or_else(|| ctx.guild_id.clone());
+    let guild_id_str = args.get(0).cloned().unwrap_or_else(|| ctx.guild_id.clone());
     if guild_id_str.is_empty() {
         return FnOutput::error("serverModify", crate::error_messages::not_in_guild());
     }
 
     let guild_id: u64 = match guild_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("serverModify", crate::error_messages::expected_snowflake(1, "guild ID", &guild_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "serverModify",
+                crate::error_messages::expected_snowflake(1, "guild ID", &guild_id_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("serverModify", crate::error_messages::action_failed("get HTTP client")),
+        None => {
+            return FnOutput::error(
+                "serverModify",
+                crate::error_messages::action_failed("get HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
@@ -42,19 +49,32 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 } else {
                     let attachment = serenity::builder::CreateAttachment::url(&http, icon)
                         .await
-                        .map_err(|e| crate::error_messages::action_failed_reason("download icon", &format!("{}", e)))?;
+                        .map_err(|e| {
+                            crate::error_messages::action_failed_reason(
+                                "download icon",
+                                &format!("{}", e),
+                            )
+                        })?;
                     builder = builder.icon(Some(&attachment));
                 }
             }
 
             let banner = args.get(3).map(|s| s.as_str()).unwrap_or("!unchanged");
             if banner != "!unchanged" {
-                builder = builder.banner(if banner.is_empty() { None } else { Some(banner.to_string()) });
+                builder = builder.banner(if banner.is_empty() {
+                    None
+                } else {
+                    Some(banner.to_string())
+                });
             }
 
             let splash = args.get(4).map(|s| s.as_str()).unwrap_or("!unchanged");
             if splash != "!unchanged" {
-                builder = builder.splash(if splash.is_empty() { None } else { Some(splash.to_string()) });
+                builder = builder.splash(if splash.is_empty() {
+                    None
+                } else {
+                    Some(splash.to_string())
+                });
             }
 
             let description = args.get(5).map(|s| s.as_str()).unwrap_or("!unchanged");
@@ -68,7 +88,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     builder = builder.afk_channel(None);
                 } else {
                     if let Ok(cid) = afk_cid.parse::<u64>() {
-                        builder = builder.afk_channel(Some(serenity::model::id::ChannelId::new(cid)));
+                        builder = builder.afk_channel(Some(crate::ids::new::<
+                            serenity::model::id::ChannelId,
+                        >(cid)));
                     }
                 }
             }
@@ -76,7 +98,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let afk_timeout = args.get(7).map(|s| s.as_str()).unwrap_or("!unchanged");
             if afk_timeout != "!unchanged" && !afk_timeout.is_empty() {
                 if let Ok(t) = afk_timeout.parse::<u64>() {
-                    builder = builder.afk_timeout(serenity::model::guild::AfkTimeout::from(t as u16));
+                    builder =
+                        builder.afk_timeout(serenity::model::guild::AfkTimeout::from(t as u16));
                 }
             }
 
@@ -86,7 +109,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     builder = builder.system_channel_id(None);
                 } else {
                     if let Ok(cid) = sys_cid.parse::<u64>() {
-                        builder = builder.system_channel_id(Some(serenity::model::id::ChannelId::new(cid)));
+                        builder = builder.system_channel_id(Some(crate::ids::new::<
+                            serenity::model::id::ChannelId,
+                        >(cid)));
                     }
                 }
             }
@@ -100,12 +125,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     "medium" => VerificationLevel::Medium,
                     "high" => VerificationLevel::High,
                     "very_high" | "higher" => VerificationLevel::Higher,
-                    _ => return Err(crate::error_messages::expected_choice(10, "verificationLevel", "none, low, medium, high, very_high", ver_level)),
+                    _ => {
+                        return Err(crate::error_messages::expected_choice(
+                            10,
+                            "verificationLevel",
+                            "none, low, medium, high, very_high",
+                            ver_level,
+                        ))
+                    }
                 };
                 builder = builder.verification_level(lvl);
             }
 
-            GuildId::new(guild_id)
+            crate::ids::new::<GuildId>(guild_id)
                 .edit(&http, builder)
                 .await
                 .map(|_| String::new())

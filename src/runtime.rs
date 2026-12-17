@@ -1,9 +1,9 @@
 use crate::ast::Node;
-use crate::context::{ DiscordContext, EvalResult, FnMeta, FnOutput };
+use crate::context::{DiscordContext, EvalResult, FnMeta, FnOutput};
 use crate::functions;
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::collections::HashSet;
-use std::cell::RefCell;
 
 thread_local! {
     pub static CURRENT_LOCATION: RefCell<(String, usize)> = RefCell::new((String::new(), 0));
@@ -61,12 +61,15 @@ fn group_statements(code: &str) -> Vec<String> {
     statements
 }
 
+pub const MAX_RUN_SECS: u64 = 30;
+
 pub struct Runtime {
     registry: HashMap<String, FnMeta>,
     aliases: HashMap<String, Node>,
     pub context: DiscordContext,
     pub should_reply: bool,
     pub call_depth: usize,
+    pub started: std::time::Instant,
 }
 
 impl Runtime {
@@ -79,6 +82,7 @@ impl Runtime {
             context,
             should_reply: false,
             call_depth: 0,
+            started: std::time::Instant::now(),
         }
     }
 
@@ -88,22 +92,21 @@ impl Runtime {
         let mut fatal_error: Option<String> = None;
 
         match self.evaluate(node) {
-            Ok(fn_output) =>
-                match fn_output {
-                    FnOutput::Text(t) => output.push(t),
-                    FnOutput::Reply => {
-                        self.should_reply = true;
-                    }
-                    FnOutput::Empty => {}
-                    FnOutput::Error(e) => {
+            Ok(fn_output) => match fn_output {
+                FnOutput::Text(t) => output.push(t),
+                FnOutput::Reply => {
+                    self.should_reply = true;
+                }
+                FnOutput::Empty => {}
+                FnOutput::Error(e) => {
+                    fatal_error = Some(e);
+                }
+                FnOutput::UserError(e) => {
+                    if !e.is_empty() {
                         fatal_error = Some(e);
                     }
-                    FnOutput::UserError(e) => {
-                        if !e.is_empty() {
-                            fatal_error = Some(e);
-                        }
-                    }
                 }
+            },
             Err(e) => {
                 fatal_error = Some(e);
             }
@@ -176,12 +179,16 @@ impl Runtime {
 
     pub fn evaluate(&mut self, node: Node) -> Result<FnOutput, String> {
         self.call_depth += 1;
-        let result = if self.call_depth > 100 {
-            Ok(
-                FnOutput::Error(
-                    "Maximum call depth of 100 exceeded. Check for circular function calls.".to_string()
-                )
-            )
+        let result = if self.started.elapsed().as_secs() >= MAX_RUN_SECS {
+            Ok(FnOutput::Error(format!(
+                "This command ran for more than {} seconds and was stopped.",
+                MAX_RUN_SECS
+            )))
+        } else if self.call_depth > 100 {
+            Ok(FnOutput::Error(
+                "Maximum call depth of 100 exceeded. Check for circular function calls."
+                    .to_string(),
+            ))
         } else {
             self.evaluate_inner(node)
         };
@@ -191,7 +198,7 @@ impl Runtime {
 
     pub fn evaluate_inner(&mut self, node: Node) -> Result<FnOutput, String> {
         match node {
-            Node::StringLiteral(s) => { Ok(FnOutput::Text(s)) }
+            Node::StringLiteral(s) => Ok(FnOutput::Text(s)),
             Node::Concat(segments) => {
                 let mut result = String::new();
                 for segment in segments {
@@ -215,7 +222,10 @@ impl Runtime {
                 // Check if this name is an alias
                 if let Some(aliased_node) = self.aliases.get(&name).cloned() {
                     match aliased_node {
-                        Node::FunctionCall { name: aliased_name, args: aliased_args } => {
+                        Node::FunctionCall {
+                            name: aliased_name,
+                            args: aliased_args,
+                        } => {
                             let mut merged_args = aliased_args;
                             merged_args.extend(args);
                             return self.evaluate_inner(Node::FunctionCall {
@@ -307,13 +317,11 @@ impl Runtime {
                             }
                         }
                     }
-                    return Ok(
-                        if eval_output.is_empty() {
-                            FnOutput::Empty
-                        } else {
-                            FnOutput::Text(eval_output.join("\n"))
-                        }
-                    );
+                    return Ok(if eval_output.is_empty() {
+                        FnOutput::Empty
+                    } else {
+                        FnOutput::Text(eval_output.join("\n"))
+                    });
                 }
 
                 // ── Normal eager evaluation ───────────────────────────────────
@@ -334,39 +342,43 @@ impl Runtime {
                     }
                 }
 
-                match self.registry.get(if name.starts_with('Z') { &name[1..] } else { &name }) {
+                match self.registry.get(if name.starts_with('Z') {
+                    &name[1..]
+                } else {
+                    &name
+                }) {
                     Some(meta) => {
                         let got = resolved.len();
                         if got < meta.min_args {
-                            return Err(
-                                format!(
-                                    "Z{} - Too few arguments, expected at least {}, got {}",
-                                    name,
-                                    meta.min_args,
-                                    got
-                                )
-                            );
+                            return Err(format!(
+                                "Z{} - Too few arguments, expected at least {}, got {}",
+                                name, meta.min_args, got
+                            ));
                         }
                         if got > meta.max_args {
-                            return Err(
-                                format!(
-                                    "Z{} - Too many arguments, expected up to {}, got {}",
-                                    name,
-                                    meta.max_args,
-                                    got
-                                )
-                            );
+                            return Err(format!(
+                                "Z{} - Too many arguments, expected up to {}, got {}",
+                                name, meta.max_args, got
+                            ));
                         }
                         let func = meta.func;
                         let context = &self.context;
-                        let called = std::panic::catch_unwind(
-                            std::panic::AssertUnwindSafe(|| func(resolved, context))
-                        );
+                        let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            func(resolved, context)
+                        }));
                         Ok(called.unwrap_or_else(|_| {
-                            FnOutput::error(name.trim_start_matches('Z'), "invalid input")
+                            FnOutput::error(
+                                name.trim_start_matches('Z'),
+                                "failed unexpectedly, check its arguments",
+                            )
                         }))
                     }
-                    None => Err(format!("Z{} - Unknown function", name)),
+                    None => {
+                        let hint = crate::functions::suggest(&name, &self.registry)
+                            .map(|s| format!(". Did you mean Z{}?", s))
+                            .unwrap_or_default();
+                        Err(format!("Z{} - Unknown function{}", name, hint))
+                    }
                 }
             }
         }
@@ -377,7 +389,8 @@ impl Runtime {
     fn evaluate_if(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
         if args.len() < 2 {
             return Err(
-                "Zif - Too few arguments, expected at least 2 (condition and then branch)".to_string()
+                "Zif - Too few arguments, expected at least 2 (condition and then branch)"
+                    .to_string(),
             );
         }
 
@@ -397,12 +410,15 @@ impl Runtime {
         };
 
         // Evaluate the condition
-        let result = crate::functions::control::helpers
-            ::eval_condition(&condition_str)
+        let result = crate::functions::control::helpers::eval_condition(&condition_str)
             .map_err(|e| format!("Zif - {}", e))?;
 
         // Pick the branch to evaluate
-        let branch_node = if result { args.into_iter().nth(1) } else { args.into_iter().nth(2) };
+        let branch_node = if result {
+            args.into_iter().nth(1)
+        } else {
+            args.into_iter().nth(2)
+        };
 
         match branch_node {
             None => Ok(FnOutput::Empty),
@@ -422,11 +438,10 @@ impl Runtime {
 
         match result {
             // Error in the code branch — run the fallback if provided
-            FnOutput::Error(_) | FnOutput::UserError(_) =>
-                match args.into_iter().nth(1) {
-                    Some(fallback) => self.evaluate_inner(fallback),
-                    None => Ok(FnOutput::Empty),
-                }
+            FnOutput::Error(_) | FnOutput::UserError(_) => match args.into_iter().nth(1) {
+                Some(fallback) => self.evaluate_inner(fallback),
+                None => Ok(FnOutput::Empty),
+            },
             // Success — return the result as-is
             other => Ok(other),
         }
@@ -461,20 +476,30 @@ impl Runtime {
         }
 
         let secs: u64 = if duration_str.trim_start().starts_with('-') {
-            return Ok(FnOutput::error("delay", "duration must be at least 1 second"));
+            return Ok(FnOutput::error(
+                "delay",
+                "duration must be at least 1 second",
+            ));
         } else {
             match crate::functions::cooldown::helpers::parse_duration(duration_str.trim()) {
                 Ok(s) if s >= 1 => s as u64,
                 Ok(_) => {
-                    return Ok(FnOutput::error("delay", "duration must be at least 1 second"));
+                    return Ok(FnOutput::error(
+                        "delay",
+                        "duration must be at least 1 second",
+                    ));
                 }
                 Err(e) => {
                     if e.contains("must be greater than zero") {
-                        return Ok(FnOutput::error("delay", "duration must be at least 1 second"));
+                        return Ok(FnOutput::error(
+                            "delay",
+                            "duration must be at least 1 second",
+                        ));
                     }
-                    return Ok(
-                        FnOutput::error("delay", format!("invalid duration: '{}'", duration_str))
-                    );
+                    return Ok(FnOutput::error(
+                        "delay",
+                        format!("invalid duration: '{}'", duration_str),
+                    ));
                 }
             }
         };
@@ -522,7 +547,10 @@ impl Runtime {
         };
 
         if n > 1000 {
-            return Ok(FnOutput::error("repeat", "maximum loop iterations (1000) exceeded"));
+            return Ok(FnOutput::error(
+                "repeat",
+                "maximum loop iterations (1000) exceeded",
+            ));
         }
 
         let body = args.into_iter().nth(1).unwrap();
@@ -556,7 +584,11 @@ impl Runtime {
             }
         }
 
-        Ok(if output.is_empty() { FnOutput::Empty } else { FnOutput::Text(output.join("\n")) })
+        Ok(if output.is_empty() {
+            FnOutput::Empty
+        } else {
+            FnOutput::Text(output.join("\n"))
+        })
     }
 
     /// Lazy evaluation for ZforSplit{code}
@@ -569,15 +601,15 @@ impl Runtime {
 
         // Snapshot split_text before the loop
         let elements: Vec<String> = tokio::task::block_in_place(|| {
-            tokio::runtime::Handle
-                ::current()
+            tokio::runtime::Handle::current()
                 .block_on(async { self.context.split_text.lock().await.clone() })
         });
 
         if elements.is_empty() {
-            return Ok(
-                FnOutput::error("forSplit", "no split text available — call ZtextSplit first")
-            );
+            return Ok(FnOutput::error(
+                "forSplit",
+                "no split text available — call ZtextSplit first",
+            ));
         }
 
         let body = args.into_iter().next().unwrap();
@@ -611,7 +643,11 @@ impl Runtime {
             }
         }
 
-        Ok(if output.is_empty() { FnOutput::Empty } else { FnOutput::Text(output.join("\n")) })
+        Ok(if output.is_empty() {
+            FnOutput::Empty
+        } else {
+            FnOutput::Text(output.join("\n"))
+        })
     }
 
     /// Lazy evaluation for ZforJson{key;...;code}
@@ -620,7 +656,10 @@ impl Runtime {
     /// NOTE: nested loops clobber __loop_index/__loop_value of the outer loop.
     fn evaluate_for_json(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
         if args.len() < 2 {
-            return Ok(FnOutput::error("forJson", "at least one key and a code block are required"));
+            return Ok(FnOutput::error(
+                "forJson",
+                "at least one key and a code block are required",
+            ));
         }
 
         // All args except the last are key path — evaluate them eagerly
@@ -655,17 +694,15 @@ impl Runtime {
                         let mut cur: serde_json::Value = root.clone();
                         for key in &keys {
                             cur = match cur {
-                                serde_json::Value::Object(map) =>
-                                    map
-                                        .get(key.as_str())
-                                        .cloned()
-                                        .ok_or_else(|| "key path not found".to_string())?,
+                                serde_json::Value::Object(map) => map
+                                    .get(key.as_str())
+                                    .cloned()
+                                    .ok_or_else(|| "key path not found".to_string())?,
                                 serde_json::Value::Array(arr) => {
                                     let i = key
                                         .parse::<usize>()
                                         .map_err(|_| "key path not found".to_string())?;
-                                    arr
-                                        .get(i)
+                                    arr.get(i)
                                         .cloned()
                                         .ok_or_else(|| "key path not found".to_string())?
                                 }
@@ -675,19 +712,14 @@ impl Runtime {
                             };
                         }
                         match cur {
-                            serde_json::Value::Array(arr) =>
-                                Ok(
-                                    arr
-                                        .iter()
-                                        .map(|v| {
-                                            match v {
-                                                serde_json::Value::String(s) => s.clone(),
-                                                serde_json::Value::Null => String::new(),
-                                                other => other.to_string(),
-                                            }
-                                        })
-                                        .collect()
-                                ),
+                            serde_json::Value::Array(arr) => Ok(arr
+                                .iter()
+                                .map(|v| match v {
+                                    serde_json::Value::String(s) => s.clone(),
+                                    serde_json::Value::Null => String::new(),
+                                    other => other.to_string(),
+                                })
+                                .collect()),
                             _ => Err("target is not an array".to_string()),
                         }
                     }
@@ -732,7 +764,11 @@ impl Runtime {
             }
         }
 
-        Ok(if output.is_empty() { FnOutput::Empty } else { FnOutput::Text(output.join("\n")) })
+        Ok(if output.is_empty() {
+            FnOutput::Empty
+        } else {
+            FnOutput::Text(output.join("\n"))
+        })
     }
 
     fn evaluate_async(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
@@ -768,7 +804,11 @@ impl Runtime {
         });
         tokio::task::block_in_place(|| {
             tokio::runtime::Handle::current().block_on(async {
-                self.context.async_tasks.lock().await.insert(name_str, handle);
+                self.context
+                    .async_tasks
+                    .lock()
+                    .await
+                    .insert(name_str, handle);
             })
         });
         Ok(FnOutput::Empty)
@@ -797,15 +837,23 @@ impl Runtime {
             return Err("Zawait - name cannot be empty".to_string());
         }
         let handle = tokio::task::block_in_place(|| {
-            tokio::runtime::Handle
-                ::current()
+            tokio::runtime::Handle::current()
                 .block_on(async { self.context.async_tasks.lock().await.remove(&name_str) })
         });
         match handle {
-            None => Ok(FnOutput::error("await", format!("no async block named '{}'", name_str))),
+            None => Ok(FnOutput::error(
+                "await",
+                format!("no async block named '{}'", name_str),
+            )),
             Some(h) => {
-                let result = tokio::runtime::Handle::current().block_on(h).unwrap_or_default();
-                Ok(if result.is_empty() { FnOutput::Empty } else { FnOutput::Text(result) })
+                let result = tokio::runtime::Handle::current()
+                    .block_on(h)
+                    .unwrap_or_default();
+                Ok(if result.is_empty() {
+                    FnOutput::Empty
+                } else {
+                    FnOutput::Text(result)
+                })
             }
         }
     }
@@ -814,16 +862,20 @@ impl Runtime {
     /// Registers an alias that substitutes and evaluates the stored AST node.
     fn evaluate_alias(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
         if args.len() < 2 {
-            return Ok(FnOutput::error("alias", crate::error_messages::too_few_args(2, args.len())));
+            return Ok(FnOutput::error(
+                "alias",
+                crate::error_messages::too_few_args(2, args.len()),
+            ));
         }
 
         // Evaluate the alias name eagerly
         let alias_name_raw = match self.evaluate_inner(args[1].clone())? {
             FnOutput::Text(t) => t.trim().to_string(),
             FnOutput::Empty => {
-                return Ok(
-                    FnOutput::error("alias", crate::error_messages::required(2, "alias_name"))
-                );
+                return Ok(FnOutput::error(
+                    "alias",
+                    crate::error_messages::required(2, "alias_name"),
+                ));
             }
             FnOutput::Error(e) => {
                 return Ok(FnOutput::Error(e));
@@ -837,15 +889,19 @@ impl Runtime {
         };
 
         if alias_name_raw.is_empty() {
-            return Ok(FnOutput::error("alias", crate::error_messages::required(2, "alias_name")));
+            return Ok(FnOutput::error(
+                "alias",
+                crate::error_messages::required(2, "alias_name"),
+            ));
         }
 
         // Validate that the expression is not empty
         if let Node::StringLiteral(ref s) = args[0] {
             if s.trim().is_empty() {
-                return Ok(
-                    FnOutput::error("alias", crate::error_messages::required(1, "expression"))
-                );
+                return Ok(FnOutput::error(
+                    "alias",
+                    crate::error_messages::required(1, "expression"),
+                ));
             }
         }
 
@@ -872,11 +928,16 @@ impl Runtime {
 
         // Validate that the aliased node is a known function
         if let Node::FunctionCall { ref name, .. } = aliased_node {
-            let fn_name = if name.starts_with('Z') { &name[1..] } else { name };
+            let fn_name = if name.starts_with('Z') {
+                &name[1..]
+            } else {
+                name
+            };
             if !self.registry.contains_key(fn_name) {
-                return Ok(
-                    FnOutput::error("alias", crate::error_messages::not_found("function", name))
-                );
+                return Ok(FnOutput::error(
+                    "alias",
+                    crate::error_messages::not_found("function", name),
+                ));
             }
         }
 
@@ -894,34 +955,76 @@ mod tests {
 
     fn ctx() -> DiscordContext {
         DiscordContext {
-            author_id: "1".into(), username: "é".into(), channel_id: "2".into(), guild_id: "3".into(),
-            message: "!cmd héllo 😀".into(), options: Default::default(), bot_id: "4".into(), db: None,
-            embed: Default::default(), http: None, cache: Default::default(), consumed_embeds: Default::default(),
-            options_list: vec![], trigger: Some("!cmd".into()), timezone: Arc::new(tokio::sync::Mutex::new("UTC".to_string())), async_tasks: Default::default(), modal_values: Default::default(), selected_values: Default::default(),
-            temp_vars: Default::default(), var_cache: Default::default(), command_name: "c".into(),
-            cooldown_labels: Default::default(), pending_reactions: Default::default(), trigger_message_id: None,
-            split_text: Default::default(), execution_start: std::time::Instant::now(), shard_latency: None,
-            shard_id: 0, total_shards: 1, allowed_user_mentions: Default::default(),
-            allowed_role_mentions: Default::default(), ephemeral: Default::default(), use_channel: Default::default(),
-            http_headers: Default::default(), http_last_status: Default::default(), http_last_body: Default::default(),
-            json_object: Default::default(), suppress_error_text: Default::default(),
-            suppress_error_embed: Default::default(), components: Default::default(), custom_id: None,
+            author_id: "1".into(),
+            username: "é".into(),
+            channel_id: "2".into(),
+            guild_id: "3".into(),
+            message: "!cmd héllo 😀".into(),
+            options: Default::default(),
+            bot_id: "4".into(),
+            db: None,
+            embed: Default::default(),
+            http: None,
+            cache: Default::default(),
+            consumed_embeds: Default::default(),
+            options_list: vec![],
+            trigger: Some("!cmd".into()),
+            timezone: Arc::new(tokio::sync::Mutex::new("UTC".to_string())),
+            async_tasks: Default::default(),
+            modal_values: Default::default(),
+            selected_values: Default::default(),
+            temp_vars: Default::default(),
+            var_cache: Default::default(),
+            command_name: "c".into(),
+            cooldown_labels: Default::default(),
+            pending_reactions: Default::default(),
+            trigger_message_id: None,
+            split_text: Default::default(),
+            execution_start: std::time::Instant::now(),
+            shard_latency: None,
+            shard_id: 0,
+            total_shards: 1,
+            allowed_user_mentions: Default::default(),
+            allowed_role_mentions: Default::default(),
+            ephemeral: Default::default(),
+            use_channel: Default::default(),
+            http_headers: Default::default(),
+            http_last_status: Default::default(),
+            http_last_body: Default::default(),
+            json_object: Default::default(),
+            suppress_error_text: Default::default(),
+            suppress_error_embed: Default::default(),
+            components: Default::default(),
+            custom_id: None,
+            components_v2: Default::default(),
         }
     }
 
     fn run(line: &str) -> String {
-        let mut runtime = Runtime::new(ctx());
-        let node = crate::parser::parse_line(line, Some(&runtime.registry)).expect("line should parse");
+        run_in(ctx(), line)
+    }
+
+    fn run_in(context: DiscordContext, line: &str) -> String {
+        let mut runtime = Runtime::new(context);
+        let node =
+            crate::parser::parse_line(line, Some(&runtime.registry)).expect("line should parse");
         match runtime.evaluate(node) {
             Ok(FnOutput::Text(text)) => text,
-            Ok(FnOutput::Error(error)) | Ok(FnOutput::UserError(error)) | Err(error) => format!("error: {error}"),
+            Ok(FnOutput::Error(error)) | Ok(FnOutput::UserError(error)) | Err(error) => {
+                format!("error: {error}")
+            }
             _ => String::new(),
         }
     }
 
     #[tokio::test(flavor = "multi_thread")]
     async fn bad_input_gives_an_error_instead_of_a_panic() {
-        for line in ["ZserverName{0}", "ZguildExists{0}", "ZtimeFormat{9223372036854775807;%Y}", "ZcreationDate{1;%é}"] {
+        for line in [
+            "ZserverName{0}",
+            "ZguildExists{0}",
+            "ZtimeFormat{9223372036854775807;%Y}",
+            "ZcreationDate{1;%é}",
+        ] {
             assert!(run(line).starts_with("error:"), "{line} gave {}", run(line));
         }
     }
@@ -938,6 +1041,211 @@ mod tests {
         }
         assert_eq!(run("ZrepeatText{ab;3}"), "ababab");
         assert_eq!(run("ZreplaceText{a a a;a;aa;999999999999}"), "aa aa aa");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn schedules_can_be_created_listed_and_cancelled() {
+        let path =
+            std::env::temp_dir().join(format!("zbr-schedule-test-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        std::env::set_var("DATABASE_URL", format!("sqlite:{}", path.display()));
+        let mut context = ctx();
+        context.db = Some(Arc::new(crate::db::connect().await));
+
+        let go = |line: &str| run_in(context.clone(), line);
+        assert_eq!(go("ZscheduleEvery{daily;1d;;note}"), "");
+        assert_eq!(go("ZscheduleCron{morning;0 9 * * *;123}"), "");
+        assert_eq!(go("ZscheduleOnce{reminder;2h}"), "");
+        assert_eq!(go("ZscheduleList{|}"), "daily|morning|reminder");
+        assert_eq!(go("ZscheduleExists{morning}"), "true");
+        assert_eq!(go("ZscheduleExists{nope}"), "false");
+        assert!(go("ZscheduleNext{morning;%H:%M}").ends_with("09:00"));
+        assert!(
+            go("ZscheduleNext{daily}").parse::<i64>().unwrap() > chrono::Utc::now().timestamp()
+        );
+        assert_eq!(go("ZscheduleCancel{morning}"), "");
+        assert!(go("ZscheduleCancel{morning}").starts_with("error:"));
+        assert_eq!(go("ZscheduleList"), "daily, reminder");
+
+        assert!(go("ZscheduleEvery{fast;10s}").starts_with("error:"));
+        assert!(go("ZscheduleCron{bad;* * *}").starts_with("error:"));
+        assert!(go("ZscheduleOnce{past;1}").starts_with("error:"));
+        assert!(go("ZscheduleEvery{bad name;1h}").starts_with("error:"));
+
+        assert_eq!(go("ZscheduleData{daily}"), "note");
+        assert_eq!(go("ZscheduleData"), "");
+        assert!(go("ZscheduleData{missing}").starts_with("error:"));
+
+        let pool = context.db.as_ref().unwrap();
+        assert_eq!(
+            crate::db::due_schedules(pool, "4", i64::MAX)
+                .await
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(go("ZschedulePause{daily}"), "");
+        assert!(go("ZscheduleNext{daily}").starts_with("error:"));
+        assert_eq!(
+            crate::db::due_schedules(pool, "4", i64::MAX)
+                .await
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(go("ZscheduleResume{daily}"), "");
+        assert_eq!(
+            crate::db::due_schedules(pool, "4", i64::MAX)
+                .await
+                .unwrap()
+                .len(),
+            2
+        );
+        assert!(go("ZschedulePause{missing}").starts_with("error:"));
+        assert!(go("ZscheduleResume{missing}").starts_with("error:"));
+        let long = format!("ZscheduleEvery{{long;1d;;{}}}", "x".repeat(1001));
+        assert!(go(&long).starts_with("error:"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    async fn components_v2(line: &str) -> (String, Option<Vec<serde_json::Value>>) {
+        let mut runtime = Runtime::new(ctx());
+        let node =
+            crate::parser::parse_line(line, Some(&runtime.registry)).expect("line should parse");
+        let text = match runtime.evaluate(node) {
+            Ok(FnOutput::Text(text)) => text,
+            Ok(FnOutput::Error(error)) | Ok(FnOutput::UserError(error)) | Err(error) => {
+                format!("error: {error}")
+            }
+            _ => String::new(),
+        };
+        let stored = runtime.context.components_v2.lock().await.clone();
+        (text, stored)
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn components_v2_build_a_message() {
+        let line = "ZmessageV2{Zcontainer{#5865F2;Zsection{ZtextDisplay{## Hi};ZtextDisplay{second};ZthumbnailV2{https://example.com/a.png;alt}};Zseparator{false;large};ZmediaGallery{ZmediaItem{https://example.com/b.png;;true}};ZactionRow{ZbuttonV2{https://zbrlang.tech/rules;Rules;link;;1};ZbuttonV2{https://zbrlang.tech;Site;link}}};ZtextDisplay{bye}}";
+        let (text, stored) = components_v2(line).await;
+        assert_eq!(text, "");
+        let message = stored.expect("message stored");
+        assert_eq!(message.len(), 2);
+        let container = &message[0];
+        assert_eq!(container["type"], 17);
+        assert_eq!(container["accent_color"], 0x5865F2);
+        let kinds: Vec<u64> = container["components"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["type"].as_u64().unwrap())
+            .collect();
+        assert_eq!(kinds, vec![9, 14, 12, 1]);
+        assert_eq!(
+            container["components"][0]["components"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(container["components"][0]["accessory"]["type"], 11);
+        assert_eq!(container["components"][1]["spacing"], 2);
+        assert_eq!(container["components"][1]["divider"], false);
+        assert_eq!(container["components"][2]["items"][0]["spoiler"], true);
+        let buttons = container["components"][3]["components"].as_array().unwrap();
+        assert_eq!(buttons[0]["url"], "https://zbrlang.tech/rules");
+        assert_eq!(buttons[0]["style"], 5);
+        assert_eq!(buttons[0]["emoji"]["id"], "1");
+        assert_eq!(buttons[1]["url"], "https://zbrlang.tech");
+        assert_eq!(message[1]["content"], "bye");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn components_v2_buttons_work_inside_containers() {
+        let (text, stored) = components_v2("ZmessageV2{Zcontainer{none;ZtextDisplay{pick};ZactionRow{ZbuttonV2{yes;Yes;success};ZbuttonV2{no;No;danger}}};Zsection{ZtextDisplay{x};ZbuttonV2{more;More}}}").await;
+        assert_eq!(text, "");
+        assert_eq!(stored.map(|m| m.len()), Some(2));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn components_v2_selects() {
+        let line = "ZmessageV2{ZactionRow{ZselectV2{pick;Choose one;;2;;ZselectOptionV2{Red;red;The color red;true;1};ZselectOptionV2{Blue;blue};ZselectOptionV2{Green;green}}};ZactionRow{ZuserSelectV2{people;;0;3}};ZactionRow{ZroleSelectV2{roles}};ZactionRow{ZmentionableSelectV2{both}}}";
+        let (text, stored) = components_v2(line).await;
+        assert_eq!(text, "");
+        let message = stored.expect("message stored");
+        let menu = &message[0]["components"][0];
+        assert_eq!(menu["type"], 3);
+        assert_eq!(menu["custom_id"], "pick");
+        assert_eq!(menu["placeholder"], "Choose one");
+        assert_eq!(menu["max_values"], 2);
+        assert_eq!(menu["options"].as_array().unwrap().len(), 3);
+        assert_eq!(menu["options"][0]["default"], true);
+        assert_eq!(menu["options"][0]["emoji"]["id"], "1");
+        assert_eq!(message[1]["components"][0]["type"], 5);
+        assert_eq!(message[1]["components"][0]["min_values"], 0);
+        assert_eq!(message[1]["components"][0]["max_values"], 3);
+        assert_eq!(message[2]["components"][0]["type"], 6);
+        assert_eq!(message[3]["components"][0]["type"], 7);
+
+        for line in [
+            "ZactionRow{ZuserSelectV2{u};ZbuttonV2{a;b}}",
+            "ZactionRow{ZuserSelectV2{u};ZroleSelectV2{r}}",
+            "ZselectV2{pick;;;;}",
+            "ZselectV2{pick;;3;1;;ZselectOptionV2{A;a}}",
+            "ZselectV2{pick;;;;;just text}",
+            "ZselectV2{pick;;;;;ZbuttonV2{a;b}}",
+            "ZuserSelectV2{u;;;26}",
+            "ZselectOptionV2{only a label}",
+            "Zsection{ZtextDisplay{x};ZuserSelectV2{u}}",
+        ] {
+            let (text, _) = components_v2(line).await;
+            assert!(text.starts_with("error:"), "{line} gave {text}");
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn components_v2_reject_bad_layouts() {
+        let too_many = format!("ZmessageV2{{{}}}", vec!["Zseparator"; 41].join(";"));
+        let long_text = format!("ZmessageV2{{ZtextDisplay{{{}}}}}", "a".repeat(4001));
+        let seven = vec!["ZbuttonV2{a;b}"; 6].join(";");
+        for line in [
+            "ZmessageV2{hello}".to_string(),
+            "ZmessageV2{ZbuttonV2{a;b}}".to_string(),
+            "Zcontainer{none;ZbuttonV2{a;b}}".to_string(),
+            "Zcontainer{red;ZtextDisplay{x}}".to_string(),
+            "Zsection{ZtextDisplay{x};ZtextDisplay{y}}".to_string(),
+            "Zsection{ZthumbnailV2{https://example.com/a.png}}".to_string(),
+            "ZbuttonV2{a}".to_string(),
+            "ZbuttonV2{not a url;Go;link}".to_string(),
+            "ZthumbnailV2{nope}".to_string(),
+            "ZmediaGallery{just text}".to_string(),
+            format!("ZactionRow{{{seven}}}"),
+            "Zseparator{maybe}".to_string(),
+            too_many,
+            long_text,
+        ] {
+            let (text, stored) = components_v2(&line).await;
+            assert!(
+                text.starts_with("error:") && stored.is_none(),
+                "{line} gave {text}"
+            );
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn commands_that_run_too_long_are_stopped() {
+        let mut runtime = Runtime::new(ctx());
+        let node = crate::parser::parse_line("Zrepeat{1000;Zrandom{1;6}}", Some(&runtime.registry))
+            .unwrap();
+        runtime.started =
+            std::time::Instant::now() - std::time::Duration::from_secs(MAX_RUN_SECS + 1);
+        match runtime.evaluate(node) {
+            Ok(FnOutput::Error(e)) => assert!(e.contains("was stopped"), "{e}"),
+            other => panic!("expected a stop, got {:?}", other.map(|_| ())),
+        }
+
+        let mut fresh = Runtime::new(ctx());
+        let node = crate::parser::parse_line("Zrepeat{3;x}", Some(&fresh.registry)).unwrap();
+        assert!(matches!(fresh.evaluate(node), Ok(FnOutput::Text(_))));
     }
 
     #[tokio::test(flavor = "multi_thread")]

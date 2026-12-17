@@ -2,6 +2,62 @@
 
 All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.tech/docs/changelog) website.
 
+## v1.10.0 - Components V2, Scheduling & New Triggers
+
+This release adds Components V2 messages, scheduled tasks and 22 new triggers. It also adds a command validator, a run-time limit and many fixes.
+
+### New Functions
+
+- **Components V2**: build a message from containers, sections, text, images and buttons. Components nest inside each other.
+  - `ZmessageV2{component;...}` makes the reply a Components V2 message. It cannot be combined with normal text, embeds, `ZaddButton` or select menus.
+  - `Zcontainer{color;component;...}`, `Zsection{text;...;accessory}`, `ZtextDisplay{content}`, `Zseparator{divider?;spacing?}`, `ZthumbnailV2{url;description?;spoiler?}`, `ZmediaGallery{item;...}`, `ZmediaItem{url;description?;spoiler?}`, `ZactionRow{button;...}` and `ZbuttonV2{customID;label?;style?;disabled?;emoji?}`.
+  - Select menus: `ZselectV2{customID;placeholder?;minValues?;maxValues?;disabled?;option;...}` with `ZselectOptionV2{label;value;description?;default?;emoji?}`, plus `ZuserSelectV2`, `ZroleSelectV2` and `ZmentionableSelectV2`. A `ZactionRow` holds either up to 5 buttons or one select menu.
+  - `ZsendV2{channelID;returnID;component;...}` and `ZeditV2{channelID;messageID;component;...}` send and edit a Components V2 message in any channel of the server.
+  - Messages are limited to 40 components and 4000 characters of text, and a Components V2 message cannot be turned back into a normal one.
+- **Scheduling**: run code later or on repeat. Each schedule runs the new `onSchedule` event and is saved in the database, so it survives restarts.
+  - `ZscheduleCron{name;cron;channelID?}` runs on a cron pattern such as `0 9 * * *`, in the current timezone.
+  - `ZscheduleEvery{name;duration;channelID?}` repeats on an interval. The shortest interval is 1 minute.
+  - `ZscheduleOnce{name;time;channelID?}` runs once, after a duration or at a Unix timestamp.
+  - `ZscheduleCancel{name}`, `ZscheduleExists{name}`, `ZscheduleList{separator?}`, `ZscheduleNext{name;format?}` and `ZscheduleName`.
+  - `ZschedulePause{name}`, `ZscheduleResume{name}` and `ZscheduleData{name?}`. Every schedule can carry up to 1000 characters of data as its last argument, which `onSchedule` reads with `ZscheduleData`.
+  - A server can have 25 schedules. Runs missed while the bot was offline are skipped.
+
+### New Triggers
+
+- `onSchedule`
+- **Monetization**: `onEntitlementCreate`, `onEntitlementUpdate`, `onEntitlementDelete`
+- **Presence**: `onPresenceUpdate`
+- **Invites**: `onInviteCreate`, `onInviteDelete`
+- **Emojis and stickers**: `onEmojiCreate`, `onEmojiUpdate`, `onEmojiDelete`, `onStickerUpdate`
+- **Scheduled events**: `onScheduledEventCreate`, `onScheduledEventUpdate`, `onScheduledEventDelete`, `onScheduledEventUserAdd`, `onScheduledEventUserRemove`
+- **Moderation**: `onMemberTimeout`, `onMemberTimeoutRemove`, `onMessageBulkDelete`, `onReactionClear`
+- **Other**: `onWebhookUpdate`, `onTypingStart`
+- The bot now asks Discord for the invites, emojis and stickers, scheduled events, webhooks and typing intents. None of them need to be switched on in the developer portal.
+
+### Improvements
+
+- `zbr --validate` now checks every command for unknown functions and wrong argument counts, and suggests the closest function name. It also notes plain words such as `ping` that look like functions and need a `Z` to run.
+- An unknown function in a running command now suggests the closest name, such as `Zusernmae - Unknown function. Did you mean Zusername?`.
+- A function that fails unexpectedly now shows `failed unexpectedly, check its arguments` in Discord and logs one line to the console.
+- A command that runs for more than 30 seconds is stopped with an error on Discord.
+- The engine source is formatted with `cargo fmt`, and the build no longer has compiler warnings.
+- Select menu options made with `ZaddSelectMenuOption` now show their emoji.
+- `ZeventInvite`, `ZeventUpdateStatus`, `ZeventCover`, `ZonboardingSetMode`, `ZonboardingSetEnabled`, `ZpollExpiration`, `ZpollAnswerDetails`, `Ztype` and `ZmessageSnapshot` were placeholders that returned fixed or empty answers. They now do what their docs say. `ZpollExpiration` and `ZpollAnswerDetails` take an optional channel ID as their last argument.
+
+### Bug Fixes
+
+- Fixed ID arguments of `0` crashing about 40 functions, such as `ZserverName{0}`. IDs are now built in one safe place.
+- Fixed `ZroleName`, `ZroleColor`, `ZroleExists`, `ZrolePerms`, `ZrolePosition`, `ZisHoisted` and `ZisMentionable` crashing when used without a role ID in a DM.
+- Fixed `ZtimeFormat`, `ZcreationDate` and `ZuserJoined` crashing on an invalid time format such as `%`.
+- Fixed `ZhexToRgb`, `ZhexToHsl` and `ZcolorInvert` crashing on non-English characters.
+- Fixed `ZpollCreate`, `ZcreateEvent` and `ZeditEvent` crashing on very large numbers.
+- Fixed `ZserverSplash` and `ZserverDiscoverySplash` not running. They were registered as `ZguildSplash` and `ZguildDiscoverySplash`.
+- Fixed the `ZautomodRuleUpdate` alias not running.
+
+### Database
+
+- Added `schedules` table, used by the `Zschedule` functions.
+
 ## v1.9.1 - Parser & Function Fixes
 
 A bug fix release for the engine.

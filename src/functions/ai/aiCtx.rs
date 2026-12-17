@@ -1,5 +1,5 @@
-use crate::context::{ DiscordContext, FnOutput };
-use super::helpers::{ detect_provider, gemini_chat, AiProvider };
+use super::helpers::{detect_provider, gemini_chat, AiProvider};
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZaiCtx{apiKey;prompt;model?;maxTokens?;temperature?}
 /// Sends a prompt to the AI with Discord context injected as system message.
@@ -25,30 +25,28 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         .unwrap_or_default();
 
     let max_tokens: Option<u32> = match args.get(3) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) => Some(n),
-                Err(_) => {
-                    return FnOutput::error(
-                        "aiCtx",
-                        crate::error_messages::expected_integer(4, "maxTokens", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) => Some(n),
+            Err(_) => {
+                return FnOutput::error(
+                    "aiCtx",
+                    crate::error_messages::expected_integer(4, "maxTokens", s),
+                );
             }
+        },
         _ => None,
     };
 
     let temperature: Option<f64> = match args.get(4) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) => Some(n),
-                Err(_) => {
-                    return FnOutput::error(
-                        "aiCtx",
-                        crate::error_messages::expected_number(5, "temperature", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) => Some(n),
+            Err(_) => {
+                return FnOutput::error(
+                    "aiCtx",
+                    crate::error_messages::expected_number(5, "temperature", s),
+                );
             }
+        },
         _ => None,
     };
 
@@ -56,16 +54,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     match detect_provider(&api_key) {
         Ok(AiProvider::Gemini) => {
-            match
-                gemini_chat(
-                    &api_key,
-                    Some(&system_prompt),
-                    &prompt,
-                    &model,
-                    max_tokens,
-                    temperature
-                )
-            {
+            match gemini_chat(
+                &api_key,
+                Some(&system_prompt),
+                &prompt,
+                &model,
+                max_tokens,
+                temperature,
+            ) {
                 Ok(text) => FnOutput::Text(text),
                 Err(e) => FnOutput::error("aiCtx", e),
             }
@@ -77,7 +73,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 /// Build a system prompt from the current Discord execution context
 fn build_discord_context(ctx: &DiscordContext) -> String {
     let mut parts = vec![
-        "You are a helpful Discord bot assistant. Here is the current Discord context:".to_string()
+        "You are a helpful Discord bot assistant. Here is the current Discord context:".to_string(),
     ];
 
     // Author information

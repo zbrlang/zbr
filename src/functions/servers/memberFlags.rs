@@ -10,12 +10,22 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let flag_name = match args.get(1) {
         Some(s) if !s.is_empty() => s.to_uppercase(),
-        _ => return FnOutput::error("memberFlags", crate::error_messages::required(2, "flagName")),
+        _ => {
+            return FnOutput::error(
+                "memberFlags",
+                crate::error_messages::required(2, "flagName"),
+            )
+        }
     };
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("memberFlags", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "memberFlags",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -25,12 +35,21 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("memberFlags", crate::error_messages::not_available("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "memberFlags",
+                crate::error_messages::not_available("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            http.get_member(GuildId::new(gid), UserId::new(uid)).await
+            http.get_member(
+                crate::ids::new::<GuildId>(gid),
+                crate::ids::new::<UserId>(uid),
+            )
+            .await
         })
     });
 
@@ -47,6 +66,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
             FnOutput::Text(has_flag.to_string())
         }
-        Err(_) => FnOutput::error("memberFlags", crate::error_messages::not_found("member", &uid_str)),
+        Err(_) => FnOutput::error(
+            "memberFlags",
+            crate::error_messages::not_found("member", &uid_str),
+        ),
     }
 }

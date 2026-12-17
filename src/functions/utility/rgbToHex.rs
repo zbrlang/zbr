@@ -13,6 +13,9 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
 
     match (r, g, b) {
         (Ok(r), Ok(g), Ok(b)) => FnOutput::Text(format!("#{:02X}{:02X}{:02X}", r, g, b)),
-        _ => FnOutput::error("rgbToHex", "Invalid RGB values. Expected integers between 0 and 255."),
+        _ => FnOutput::error(
+            "rgbToHex",
+            "Invalid RGB values. Expected integers between 0 and 255.",
+        ),
     }
 }

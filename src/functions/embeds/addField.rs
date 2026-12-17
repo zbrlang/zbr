@@ -1,12 +1,21 @@
-use crate::context::{DiscordContext, EmbedField, FnOutput};
 use super::helpers::{parse_index, read_embed, with_embed};
+use crate::context::{DiscordContext, EmbedField, FnOutput};
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let name = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
-    let value = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let name = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
+    let value = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     let inline = args.get(2).map(|s| s == "true").unwrap_or(false);
     let index = match parse_index(args.get(3), "addField") {
-        Ok(i) => i, Err(e) => return e,
+        Ok(i) => i,
+        Err(e) => return e,
     };
 
     if name.is_empty() {
@@ -21,6 +30,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         return FnOutput::error("addField", "embeds cannot have more than 25 fields");
     }
 
-    with_embed(ctx, index, |e| e.fields.push(EmbedField { name, value, inline }));
+    with_embed(ctx, index, |e| {
+        e.fields.push(EmbedField {
+            name,
+            value,
+            inline,
+        })
+    });
     FnOutput::Empty
 }

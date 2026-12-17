@@ -11,7 +11,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let uid: u64 = match user_id_str.parse() {
         Ok(id) => id,
         Err(_) => {
-            return FnOutput::error("isInVoice", crate::error_messages::expected_snowflake(1, "user ID", &user_id_str))
+            return FnOutput::error(
+                "isInVoice",
+                crate::error_messages::expected_snowflake(1, "user ID", &user_id_str),
+            )
         }
     };
 
@@ -22,10 +25,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let in_voice = ctx
         .cache
-        .guild(GuildId::new(gid))
+        .guild(crate::ids::new::<GuildId>(gid))
         .and_then(|g| {
             g.voice_states
-                .get(&UserId::new(uid))
+                .get(&crate::ids::new::<UserId>(uid))
                 .and_then(|vs| vs.channel_id)
         })
         .is_some();

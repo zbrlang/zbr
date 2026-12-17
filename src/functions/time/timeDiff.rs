@@ -6,11 +6,15 @@ use crate::context::{DiscordContext, FnOutput};
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let t1: i64 = match args.get(0).and_then(|s| s.parse().ok()) {
         Some(n) => n,
-        None => return FnOutput::error("timeDiff", crate::error_messages::required(1, "timestamp1")),
+        None => {
+            return FnOutput::error("timeDiff", crate::error_messages::required(1, "timestamp1"))
+        }
     };
     let t2: i64 = match args.get(1).and_then(|s| s.parse().ok()) {
         Some(n) => n,
-        None => return FnOutput::error("timeDiff", crate::error_messages::required(2, "timestamp2")),
+        None => {
+            return FnOutput::error("timeDiff", crate::error_messages::required(2, "timestamp2"))
+        }
     };
     let diff = t1.abs_diff(t2);
     let unit = args.get(2).map(|s| s.as_str()).unwrap_or("seconds");

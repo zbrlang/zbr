@@ -1,16 +1,16 @@
 #![allow(non_snake_case)]
-pub mod getUserVar;
-pub mod setUserVar;
-pub mod getServerVar;
-pub mod setServerVar;
 pub mod getChannelVar;
-pub mod setChannelVar;
+pub mod getServerVar;
+pub mod getUserVar;
 pub mod getVar;
+pub mod listVar;
+pub mod resetChannelVar;
+pub mod resetServerVar;
+pub mod resetUserVar;
+pub mod setChannelVar;
+pub mod setServerVar;
+pub mod setUserVar;
 pub mod setVar;
 pub mod var;
-pub mod listVar;
-pub mod varExists;
-pub mod resetUserVar;
-pub mod resetServerVar;
-pub mod resetChannelVar;
 pub mod varExistError;
+pub mod varExists;

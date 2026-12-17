@@ -12,7 +12,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let tid: u64 = match tid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("threadPin", crate::error_messages::expected_snowflake(1, "thread ID", &tid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "threadPin",
+                crate::error_messages::expected_snowflake(1, "thread ID", &tid_str),
+            )
+        }
     };
     let http = match &ctx.http {
         Some(h) => h.clone(),
@@ -20,7 +25,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = ChannelId::new(tid)
+            let channel = crate::ids::new::<ChannelId>(tid)
                 .to_channel(&http)
                 .await
                 .map_err(|e| format!("{}", e))?;
@@ -29,7 +34,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 _ => ChannelFlags::empty(),
             };
             let new_flags = current_flags | ChannelFlags::PINNED;
-            ChannelId::new(tid)
+            crate::ids::new::<ChannelId>(tid)
                 .edit_thread(&http, EditThread::new().flags(new_flags))
                 .await
                 .map_err(|e| format!("{}", e))

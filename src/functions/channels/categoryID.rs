@@ -1,9 +1,13 @@
 use crate::context::{DiscordContext, FnOutput};
-use serenity::model::id::GuildId;
 use serenity::model::channel::ChannelType;
+use serenity::model::id::GuildId;
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let name = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let name = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     if name.is_empty() {
         return FnOutput::error("categoryID", crate::error_messages::required(1, "name"));
     }
@@ -15,13 +19,17 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("categoryID", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "categoryID",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid).channels(&http).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { crate::ids::new::<GuildId>(gid).channels(&http).await })
     });
 
     match result {
@@ -31,8 +39,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     return FnOutput::Text(c.id.to_string());
                 }
             }
-            FnOutput::error("categoryID", crate::error_messages::not_found("category", &name))
+            FnOutput::error(
+                "categoryID",
+                crate::error_messages::not_found("category", &name),
+            )
         }
-        Err(_) => FnOutput::error("categoryID", crate::error_messages::action_failed("fetch channels")),
+        Err(_) => FnOutput::error(
+            "categoryID",
+            crate::error_messages::action_failed("fetch channels"),
+        ),
     }
 }

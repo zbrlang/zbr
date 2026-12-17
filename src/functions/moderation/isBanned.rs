@@ -10,7 +10,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("isBanned", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "isBanned",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
 
     let gid_str = match args.get(1) {
@@ -21,7 +26,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let gid: u64 = match gid_str.parse() {
         Ok(id) => id,
         Err(_) => {
-            return FnOutput::error("isBanned", crate::error_messages::expected_snowflake(2, "guildID", &gid_str))
+            return FnOutput::error(
+                "isBanned",
+                crate::error_messages::expected_snowflake(2, "guildID", &gid_str),
+            )
         }
     };
 
@@ -32,7 +40,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            GuildId::new(gid).get_ban(&http, UserId::new(uid)).await
+            crate::ids::new::<GuildId>(gid)
+                .get_ban(&http, crate::ids::new::<UserId>(uid))
+                .await
         })
     });
 

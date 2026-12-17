@@ -8,8 +8,13 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     }
 
     let guild_id = match ctx.guild_id.parse::<u64>() {
-        Ok(id) => GuildId::new(id),
-        Err(_) => return FnOutput::error("membersCount", crate::error_messages::not_found("guild", &ctx.guild_id)),
+        Ok(id) => crate::ids::new::<GuildId>(id),
+        Err(_) => {
+            return FnOutput::error(
+                "membersCount",
+                crate::error_messages::not_found("guild", &ctx.guild_id),
+            )
+        }
     };
 
     let presence_filter = match args.get(0) {
@@ -30,8 +35,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                         "idle" => p.status == OnlineStatus::Idle,
                         "dnd" => p.status == OnlineStatus::DoNotDisturb,
                         "offline" => {
-                            p.status == OnlineStatus::Offline
-                                || p.status == OnlineStatus::Invisible
+                            p.status == OnlineStatus::Offline || p.status == OnlineStatus::Invisible
                         }
                         _ => false,
                     })
@@ -55,7 +59,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     Ok(guild) => {
                         FnOutput::Text(guild.approximate_member_count.unwrap_or(0).to_string())
                     }
-                    Err(_) => FnOutput::error("membersCount", crate::error_messages::not_found("guild", &ctx.guild_id)),
+                    Err(_) => FnOutput::error(
+                        "membersCount",
+                        crate::error_messages::not_found("guild", &ctx.guild_id),
+                    ),
                 }
             })
         })

@@ -7,7 +7,11 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
         Some(s) if !s.is_empty() => s.clone(),
         _ => return FnOutput::error("url", crate::error_messages::required(1, "mode")),
     };
-    let text = args.get(1).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let text = args
+        .get(1)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
 
     match mode.as_str() {
         "encode" => FnOutput::Text(
@@ -55,6 +59,9 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
             }
             FnOutput::Text(out)
         }
-        other => FnOutput::error("url", crate::error_messages::expected_choice(1, "mode", "encode, decode", other)),
+        other => FnOutput::error(
+            "url",
+            crate::error_messages::expected_choice(1, "mode", "encode, decode", other),
+        ),
     }
 }

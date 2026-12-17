@@ -1,4 +1,4 @@
-use crate::context::{DiscordContext, FnOutput};
+use crate::context::{ DiscordContext, FnOutput };
 
 /// Zclean{text}
 /// Prevent mentions by inserting a zero-width space (U+200B) after "@" and "#".

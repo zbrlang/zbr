@@ -1,10 +1,15 @@
-use crate::context::{DiscordContext, FnOutput};
 use super::helpers::{parse_index, with_embed};
+use crate::context::{DiscordContext, FnOutput};
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let text = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let text = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
     let index = match parse_index(args.get(1), "footer") {
-        Ok(i) => i, Err(e) => return e,
+        Ok(i) => i,
+        Err(e) => return e,
     };
     with_embed(ctx, index, |e| e.footer = Some(text));
     FnOutput::Empty

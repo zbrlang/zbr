@@ -22,9 +22,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current().block_on(async move {
-            UserId::new(uid).to_user(&http).await
-        })
+        tokio::runtime::Handle::current()
+            .block_on(async move { crate::ids::new::<UserId>(uid).to_user(&http).await })
     });
 
     match result {

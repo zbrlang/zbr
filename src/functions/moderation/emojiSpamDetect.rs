@@ -1,8 +1,8 @@
-use crate::context::{ DiscordContext, FnOutput };
-use regex::Regex;
+use crate::context::{DiscordContext, FnOutput};
 use once_cell::sync::Lazy;
+use regex::Regex;
 
-static CUSTOM_EMOJI_REGEX: Lazy<Regex> = Lazy::new(|| { Regex::new(r"<a?:\w+:\d+>").unwrap() });
+static CUSTOM_EMOJI_REGEX: Lazy<Regex> = Lazy::new(|| Regex::new(r"<a?:\w+:\d+>").unwrap());
 
 static UNICODE_EMOJI_REGEX: Lazy<Regex> = Lazy::new(|| {
     Regex::new(
@@ -20,16 +20,15 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let threshold: usize = match args.get(1) {
-        Some(s) if !s.is_empty() =>
-            match s.parse() {
-                Ok(n) if n > 0 => n,
-                _ => {
-                    return FnOutput::error(
-                        "emojiSpamDetect",
-                        crate::error_messages::expected_integer(2, "threshold", s)
-                    );
-                }
+        Some(s) if !s.is_empty() => match s.parse() {
+            Ok(n) if n > 0 => n,
+            _ => {
+                return FnOutput::error(
+                    "emojiSpamDetect",
+                    crate::error_messages::expected_integer(2, "threshold", s),
+                );
             }
+        },
         _ => 10,
     };
 
@@ -43,5 +42,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let total_emojis = custom_emoji_count + unicode_emoji_count;
 
-    FnOutput::Text((if total_emojis >= threshold { "true" } else { "false" }).to_string())
+    FnOutput::Text(
+        (if total_emojis >= threshold {
+            "true"
+        } else {
+            "false"
+        })
+        .to_string(),
+    )
 }

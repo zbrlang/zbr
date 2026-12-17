@@ -13,7 +13,7 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     for word in words.iter().skip(1) {
         result.push_str(&capitalize(word));
     }
-    
+
     FnOutput::Text(result)
 }
 

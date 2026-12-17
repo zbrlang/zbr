@@ -14,9 +14,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             match http.get_invite(code, false, false, None).await {
-                Ok(invite) => {
-                    serde_json::to_string(&invite).map_err(|e| e.to_string())
-                }
+                Ok(invite) => serde_json::to_string(&invite).map_err(|e| e.to_string()),
                 Err(e) => Err(format!("fetchInvite error: {}", e)),
             }
         })

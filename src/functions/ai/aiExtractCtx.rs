@@ -1,5 +1,5 @@
-use crate::context::{ DiscordContext, FnOutput };
-use super::helpers::{ detect_provider, gemini_chat, AiProvider };
+use super::helpers::{detect_provider, gemini_chat, AiProvider};
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZaiExtractCtx{apiKey;instruction}
 /// Extracts specific information from the current Discord context based on the instruction.
@@ -16,7 +16,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         _ => {
             return FnOutput::error(
                 "aiExtractCtx",
-                crate::error_messages::required(2, "instruction")
+                crate::error_messages::required(2, "instruction"),
             );
         }
     };
@@ -35,13 +35,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let prompt = format!(
         "{}\n\nExtract: {}\n\nProvide only the extracted information:",
-        context_str,
-        instruction
+        context_str, instruction
     );
 
     match detect_provider(&api_key) {
         Ok(AiProvider::Gemini) => {
-            match gemini_chat(&api_key, Some(system_prompt), &prompt, &model, Some(100), Some(0.0)) {
+            match gemini_chat(
+                &api_key,
+                Some(system_prompt),
+                &prompt,
+                &model,
+                Some(100),
+                Some(0.0),
+            ) {
                 Ok(text) => FnOutput::Text(text.trim().to_string()),
                 Err(e) => FnOutput::error("aiExtractCtx", e),
             }

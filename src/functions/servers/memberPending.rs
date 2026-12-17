@@ -10,7 +10,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
         Err(_) => {
-            return FnOutput::error("memberPending", crate::error_messages::expected_snowflake(1, "userID", &uid_str))
+            return FnOutput::error(
+                "memberPending",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
         }
     };
 
@@ -21,17 +24,29 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("memberPending", crate::error_messages::not_available("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "memberPending",
+                crate::error_messages::not_available("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            http.get_member(GuildId::new(gid), UserId::new(uid)).await
+            http.get_member(
+                crate::ids::new::<GuildId>(gid),
+                crate::ids::new::<UserId>(uid),
+            )
+            .await
         })
     });
 
     match result {
         Ok(member) => FnOutput::Text(member.pending.to_string()),
-        Err(_) => FnOutput::error("memberPending", crate::error_messages::not_found("member", &uid_str)),
+        Err(_) => FnOutput::error(
+            "memberPending",
+            crate::error_messages::not_found("member", &uid_str),
+        ),
     }
 }

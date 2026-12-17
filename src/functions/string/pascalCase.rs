@@ -5,11 +5,9 @@ use crate::context::{DiscordContext, FnOutput};
 pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     let text = &args[0];
     let words = get_words(text);
-    
-    let result = words.iter()
-        .map(|w| capitalize(w))
-        .collect::<String>();
-    
+
+    let result = words.iter().map(|w| capitalize(w)).collect::<String>();
+
     FnOutput::Text(result)
 }
 

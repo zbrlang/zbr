@@ -9,7 +9,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let index: Option<usize> = match args.get(0) {
         Some(s) if !s.is_empty() => match s.parse::<usize>() {
             Ok(n) if n >= 1 => Some(n),
-            _ => return FnOutput::error("getAttachments", format!("invalid index: '{}' (must be 1 or greater)", s)),
+            _ => {
+                return FnOutput::error(
+                    "getAttachments",
+                    format!("invalid index: '{}' (must be 1 or greater)", s),
+                )
+            }
         },
         _ => None,
     };
@@ -35,7 +40,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid).message(&http, MessageId::new(mid)).await
+            crate::ids::new::<ChannelId>(cid)
+                .message(&http, crate::ids::new::<MessageId>(mid))
+                .await
         })
     });
 
@@ -47,6 +54,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 None => FnOutput::Text(urls.join("\n")),
             }
         }
-        Err(_) => FnOutput::error("getAttachments", crate::error_messages::action_failed("fetch message")),
+        Err(_) => FnOutput::error(
+            "getAttachments",
+            crate::error_messages::action_failed("fetch message"),
+        ),
     }
 }

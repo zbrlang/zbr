@@ -20,13 +20,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let gid: u64 = match ctx.guild_id.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("userSelfDeafened", crate::error_messages::not_in_guild()),
+        Err(_) => {
+            return FnOutput::error("userSelfDeafened", crate::error_messages::not_in_guild())
+        }
     };
 
     let val = ctx
         .cache
-        .guild(GuildId::new(gid))
-        .and_then(|g| g.voice_states.get(&UserId::new(uid)).map(|vs| vs.self_deaf))
+        .guild(crate::ids::new::<GuildId>(gid))
+        .and_then(|g| {
+            g.voice_states
+                .get(&crate::ids::new::<UserId>(uid))
+                .map(|vs| vs.self_deaf)
+        })
         .unwrap_or(false);
 
     FnOutput::Text(val.to_string())

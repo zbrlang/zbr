@@ -7,7 +7,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         None => return FnOutput::error("resetUserVar", crate::error_messages::required(1, "name")),
     };
     let guild_id = ctx.guild_id.clone();
-    let bot_id   = ctx.bot_id.clone();
+    let bot_id = ctx.bot_id.clone();
     let db = match &ctx.db {
         Some(d) => d.clone(),
         None => return FnOutput::error("resetUserVar", "no database available"),

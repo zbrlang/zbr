@@ -14,7 +14,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     }
     let uid: u64 = match user_id_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("isModerator", crate::error_messages::expected_snowflake(1, "userID", &user_id_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "isModerator",
+                crate::error_messages::expected_snowflake(1, "userID", &user_id_str),
+            )
+        }
     };
     let gid: u64 = match ctx.guild_id.parse() {
         Ok(id) => id,
@@ -26,8 +31,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(gid)
-                .member(&http, UserId::new(uid))
+            let member = crate::ids::new::<GuildId>(gid)
+                .member(&http, crate::ids::new::<UserId>(uid))
                 .await
                 .map_err(|e| format!("failed to fetch member: {}", e))?;
             member_guild_permissions(&http, gid, &member).await
@@ -35,6 +40,9 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     });
     match result {
         Ok(perms) => FnOutput::Text(perms.contains(Permissions::MODERATE_MEMBERS).to_string()),
-        Err(_) => FnOutput::error("isModerator", crate::error_messages::not_found("user", &user_id_str)),
+        Err(_) => FnOutput::error(
+            "isModerator",
+            crate::error_messages::not_found("user", &user_id_str),
+        ),
     }
 }

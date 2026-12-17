@@ -1,5 +1,5 @@
-use crate::context::{DiscordContext, FnOutput};
 use super::helpers::with_json;
+use crate::context::{DiscordContext, FnOutput};
 
 /// ZjsonClear{}
 /// Clears the working JSON object for this execution.

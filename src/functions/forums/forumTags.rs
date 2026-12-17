@@ -9,15 +9,25 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let cid: u64 = match cid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("forumTags", crate::error_messages::expected_snowflake(1, "channelID", &cid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "forumTags",
+                crate::error_messages::expected_snowflake(1, "channelID", &cid_str),
+            )
+        }
     };
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("forumTags", crate::error_messages::action_failed("get HTTP client")),
+        None => {
+            return FnOutput::error(
+                "forumTags",
+                crate::error_messages::action_failed("get HTTP client"),
+            )
+        }
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            http.get_channel(ChannelId::new(cid))
+            http.get_channel(crate::ids::new::<ChannelId>(cid))
                 .await
                 .map_err(|e| format!("failed to fetch channel: {}", e))
         })
@@ -27,7 +37,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             let names: Vec<String> = gc.available_tags.iter().map(|t| t.name.clone()).collect();
             FnOutput::Text(names.join(" "))
         }
-        Ok(_) => FnOutput::error("forumTags", crate::error_messages::action_failed("get forum channel")),
+        Ok(_) => FnOutput::error(
+            "forumTags",
+            crate::error_messages::action_failed("get forum channel"),
+        ),
         Err(e) => FnOutput::error("forumTags", e),
     }
 }

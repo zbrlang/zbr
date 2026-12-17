@@ -4,7 +4,11 @@ use serenity::model::id::GuildId;
 /// ZroleID{}       — author's top role ID
 /// ZroleID{name}   — find role by name in the guild
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let query = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let query = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
@@ -25,12 +29,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
         let result = tokio::task::block_in_place(|| {
             tokio::runtime::Handle::current().block_on(async move {
-                let member = GuildId::new(guild_id)
+                let member = crate::ids::new::<GuildId>(guild_id)
                     .member(&http, author_id)
                     .await
                     .map_err(|e| format!("failed to fetch member: {}", e))?;
 
-                member.roles.first()
+                member
+                    .roles
+                    .first()
                     .map(|r| r.to_string())
                     .ok_or_else(|| "you have no roles".to_string())
             })
@@ -45,7 +51,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     // Find role by name
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let roles = GuildId::new(guild_id)
+            let roles = crate::ids::new::<GuildId>(guild_id)
                 .roles(&http)
                 .await
                 .map_err(|e| format!("failed to fetch roles: {}", e))?;

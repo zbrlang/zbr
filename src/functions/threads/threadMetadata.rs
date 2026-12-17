@@ -4,11 +4,20 @@ use serenity::model::id::ChannelId;
 /// ZthreadMetadata{threadID}
 /// Returns JSON with thread metadata: slowmode, creation date, owner ID, member count, archived, locked, flags.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
-    let cid_str = args.get(0).filter(|s| !s.is_empty()).cloned().unwrap_or_default();
+    let cid_str = args
+        .get(0)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_default();
 
     let cid: u64 = match cid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("threadMetadata", crate::error_messages::expected_snowflake(1, "thread ID", &cid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "threadMetadata",
+                crate::error_messages::expected_snowflake(1, "thread ID", &cid_str),
+            )
+        }
     };
 
     let http = match &ctx.http {
@@ -18,7 +27,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .to_channel(&http)
                 .await
                 .map_err(|e| format!("{}", e))

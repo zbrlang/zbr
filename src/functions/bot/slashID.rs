@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let name = args.get(0).cloned();
-    
+
     let query_name = match name {
         Some(n) => n,
         None => {
@@ -19,7 +19,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 }
             }
             if !is_slash {
-                return FnOutput::error("slashID", crate::error_messages::requires_set_first("command type to slash"));
+                return FnOutput::error(
+                    "slashID",
+                    crate::error_messages::requires_set_first("command type to slash"),
+                );
             }
             ctx.command_name.clone()
         }
@@ -56,6 +59,6 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     match id {
         Some(i) => FnOutput::Text(i),
-        None => FnOutput::Text(String::new())
+        None => FnOutput::Text(String::new()),
     }
 }

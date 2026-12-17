@@ -11,7 +11,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("undeafen", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "undeafen",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -27,14 +32,17 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let builder = EditMember::new().deafen(false);
-            GuildId::new(gid)
-                .edit_member(&http, UserId::new(uid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_member(&http, crate::ids::new::<UserId>(uid), builder)
                 .await
         })
     });
 
     match result {
         Ok(_) => FnOutput::Empty,
-        Err(_) => FnOutput::error("undeafen", crate::error_messages::action_failed("server-undeafen user")),
+        Err(_) => FnOutput::error(
+            "undeafen",
+            crate::error_messages::action_failed("server-undeafen user"),
+        ),
     }
 }

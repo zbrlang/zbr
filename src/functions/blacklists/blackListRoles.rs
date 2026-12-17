@@ -5,7 +5,10 @@ use serenity::model::id::{GuildId, UserId};
 /// Halts if the author has any role matching the provided names.
 pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     if args.is_empty() {
-        return FnOutput::error("blackListRoles", crate::error_messages::too_few_args(1, args.len()));
+        return FnOutput::error(
+            "blackListRoles",
+            crate::error_messages::too_few_args(1, args.len()),
+        );
     }
 
     let (role_names, error_msg) = split_last_as_error(&args);
@@ -32,12 +35,17 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let member = GuildId::new(guild_id).member(&http, UserId::new(user_id)).await
+            let member = crate::ids::new::<GuildId>(guild_id)
+                .member(&http, crate::ids::new::<UserId>(user_id))
+                .await
                 .map_err(|e| format!("failed to fetch member: {}", e))?;
-            let roles = GuildId::new(guild_id).roles(&http).await
+            let roles = crate::ids::new::<GuildId>(guild_id)
+                .roles(&http)
+                .await
                 .map_err(|e| format!("failed to fetch roles: {}", e))?;
             let has_role = member.roles.iter().any(|role_id| {
-                roles.get(role_id)
+                roles
+                    .get(role_id)
                     .map(|r| names_lower.contains(&r.name.to_lowercase()))
                     .unwrap_or(false)
             });
@@ -60,5 +68,8 @@ fn split_last_as_error(args: &[String]) -> (&[String], String) {
             }
         }
     }
-    (args, "You are blacklisted from using this command.".to_string())
+    (
+        args,
+        "You are blacklisted from using this command.".to_string(),
+    )
 }

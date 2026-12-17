@@ -6,18 +6,18 @@ pub mod md5;
 pub mod sha256;
 pub mod skus;
 
-pub mod snowflakeTimestamp;
-pub mod snowflakeAge;
 pub mod bulkBan;
+pub mod snowflakeAge;
+pub mod snowflakeTimestamp;
 
-pub mod uuid;
-pub mod hexToRgb;
-pub mod rgbToHex;
-pub mod hslToHex;
-pub mod hexToHsl;
-pub mod colorInvert;
-pub mod formatBytes;
 pub mod charCode;
-pub mod fromCharCode;
+pub mod colorInvert;
 pub mod entropy;
+pub mod formatBytes;
+pub mod fromCharCode;
+pub mod hexToHsl;
+pub mod hexToRgb;
+pub mod hslToHex;
+pub mod rgbToHex;
+pub mod uuid;
 pub mod validate;

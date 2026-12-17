@@ -11,7 +11,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let uid: u64 = match uid_str.parse() {
         Ok(id) => id,
-        Err(_) => return FnOutput::error("voiceKick", crate::error_messages::expected_snowflake(1, "userID", &uid_str)),
+        Err(_) => {
+            return FnOutput::error(
+                "voiceKick",
+                crate::error_messages::expected_snowflake(1, "userID", &uid_str),
+            )
+        }
     };
 
     let gid: u64 = match ctx.guild_id.parse() {
@@ -21,14 +26,19 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let http = match &ctx.http {
         Some(h) => h.clone(),
-        None => return FnOutput::error("voiceKick", crate::error_messages::requires_set_first("HTTP client")),
+        None => {
+            return FnOutput::error(
+                "voiceKick",
+                crate::error_messages::requires_set_first("HTTP client"),
+            )
+        }
     };
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let builder = EditMember::new().disconnect_member();
-            GuildId::new(gid)
-                .edit_member(&http, UserId::new(uid), builder)
+            crate::ids::new::<GuildId>(gid)
+                .edit_member(&http, crate::ids::new::<UserId>(uid), builder)
                 .await
         })
     });
@@ -37,7 +47,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         Ok(_) => FnOutput::Empty,
         Err(_) => FnOutput::error(
             "voiceKick",
-            crate::error_messages::action_failed_reason("disconnect user", "are they in a voice channel?"),
+            crate::error_messages::action_failed_reason(
+                "disconnect user",
+                "are they in a voice channel?",
+            ),
         ),
     }
 }

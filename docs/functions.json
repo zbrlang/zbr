@@ -28,6 +28,20 @@
     "example": "Zabs{-42}"
   },
   {
+    "name": "ZactionRow",
+    "description": "A Components V2 row that holds either 1 to 5 ZbuttonV2 buttons or a single select menu.",
+    "syntax": "ZactionRow{component;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "component",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZactionRow{ZbuttonV2{accept;Accept;success};ZbuttonV2{decline;Decline;danger}}"
+  },
+  {
     "name": "ZaddButton",
     "description": "Adds a button component to the bot's response.",
     "syntax": "ZaddButton{newRow?;customID;label?;style?;disabled?;emoji?}",
@@ -1508,6 +1522,43 @@
     "example": "ZbulkBan{123,456;7;Spamming}"
   },
   {
+    "name": "ZbuttonV2",
+    "description": "A button for ZactionRow or Zsection. Link buttons take a URL instead of a custom ID. Clicks run onInteraction like normal buttons.",
+    "syntax": "ZbuttonV2{customID;label?;style?;disabled?;emoji?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "customID",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": ""
+      },
+      {
+        "name": "style",
+        "type": "string",
+        "required": false,
+        "default": "secondary"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      },
+      {
+        "name": "emoji",
+        "type": "emoji",
+        "required": false
+      }
+    ],
+    "example": "ZbuttonV2{accept;Accept;success}"
+  },
+  {
     "name": "ZbyteCount",
     "description": "Returns the number of UTF-8 bytes in the text.",
     "syntax": "ZbyteCount{text}",
@@ -2145,6 +2196,25 @@
     "variadic": false,
     "arguments": [],
     "example": "ZcommandsCount{}"
+  },
+  {
+    "name": "Zcontainer",
+    "description": "A Components V2 container that groups components with an optional accent colour. Use none for no colour.",
+    "syntax": "Zcontainer{color;component;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "color",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "component",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zcontainer{#5865F2;ZtextDisplay{Welcome!};Zseparator}"
   },
   {
     "name": "Zcooldown",
@@ -3140,6 +3210,30 @@
     "example": "ZeditThread{123456789012345678;Updated Name;;;false;10}"
   },
   {
+    "name": "ZeditV2",
+    "description": "Replaces the components of an existing Components V2 message.",
+    "syntax": "ZeditV2{channelID;messageID;component;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "channelID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "messageID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "component",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZeditV2{123456789012345678;987654321012345678;ZtextDisplay{Updated}}"
+  },
+  {
     "name": "ZeditWebhookMessage",
     "description": "Edits a message sent by a webhook using the webhook token.",
     "syntax": "ZeditWebhookMessage{webhookID;webhookToken;messageID;content}",
@@ -3442,7 +3536,7 @@
   },
   {
     "name": "ZeventInvite",
-    "description": "Returns a shareable invite URL for the scheduled event.",
+    "description": "Returns a link to the scheduled event that members can share.",
     "syntax": "ZeventInvite{eventID}",
     "variadic": false,
     "arguments": [
@@ -3512,7 +3606,7 @@
   },
   {
     "name": "ZeventUpdateStatus",
-    "description": "Updates the status of a scheduled event.",
+    "description": "Starts, ends or cancels a scheduled event. Status is active, completed or canceled.",
     "syntax": "ZeventUpdateStatus{eventID;status}",
     "variadic": false,
     "arguments": [
@@ -3527,7 +3621,7 @@
         "required": true
       }
     ],
-    "example": "ZeventUpdateStatus{1234567890123456789;2}"
+    "example": "ZeventUpdateStatus{1234567890123456789;active}"
   },
   {
     "name": "ZexecutionTime",
@@ -5827,6 +5921,45 @@
     "example": "Zmd5{hello}"
   },
   {
+    "name": "ZmediaGallery",
+    "description": "A Components V2 gallery of 1 to 10 images made from ZmediaItem components.",
+    "syntax": "ZmediaGallery{item;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "item",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZmediaGallery{ZmediaItem{https://example.com/a.png};ZmediaItem{https://example.com/b.png}}"
+  },
+  {
+    "name": "ZmediaItem",
+    "description": "One image in a ZmediaGallery.",
+    "syntax": "ZmediaItem{url;description?;spoiler?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "url",
+        "type": "url",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "spoiler",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "example": "ZmediaItem{https://example.com/a.png;A picture}"
+  },
+  {
     "name": "ZmemberFlags",
     "description": "Returns true or false whether a guild member has the specified flag set. Supported flags: BYPASSES_VERIFICATION, DID_REJOIN, COMPLETED_ONBOARDING, STARTED_ONBOARDING.",
     "syntax": "ZmemberFlags{userID;flagName}",
@@ -5893,6 +6026,43 @@
       }
     ],
     "example": "ZmembersCount{online}"
+  },
+  {
+    "name": "ZmentionableSelectV2",
+    "description": "A Components V2 select menu for choosing users and roles. Put it alone in a ZactionRow.",
+    "syntax": "ZmentionableSelectV2{customID;placeholder?;minValues?;maxValues?;disabled?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "customID",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "minValues",
+        "type": "integer",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "maxValues",
+        "type": "integer",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "example": "ZactionRow{ZmentionableSelectV2{targets;Pick who}}"
   },
   {
     "name": "Zmentioned",
@@ -5992,7 +6162,7 @@
   },
   {
     "name": "ZmessageSnapshot",
-    "description": "Accesses snapshot data inside a forwarded message. Fields: content, author, attachments, embeds.",
+    "description": "Reads the first snapshot of a forwarded message. Fields: content, timestamp, attachments, embeds.",
     "syntax": "ZmessageSnapshot{messageID;fieldName}",
     "variadic": false,
     "arguments": [
@@ -6008,6 +6178,20 @@
       }
     ],
     "example": "ZmessageSnapshot{123456789012345678;content}"
+  },
+  {
+    "name": "ZmessageV2",
+    "description": "Makes the reply a Components V2 message built from the given components. It cannot be combined with normal text, embeds, ZaddButton or select menus.",
+    "syntax": "ZmessageV2{component;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "component",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZmessageV2{Zcontainer{#5865F2;ZtextDisplay{Hello Zusername}}}"
   },
   {
     "name": "Zmin",
@@ -6330,7 +6514,7 @@
   },
   {
     "name": "ZonboardingSetMode",
-    "description": "Sets the onboarding mode for the guild.",
+    "description": "Sets the onboarding mode of the server. Use default or advanced.",
     "syntax": "ZonboardingSetMode{mode}",
     "variadic": false,
     "arguments": [
@@ -6340,7 +6524,7 @@
         "required": true
       }
     ],
-    "example": "ZonboardingSetMode{1}"
+    "example": "ZonboardingSetMode{advanced}"
   },
   {
     "name": "ZonlyAdmin",
@@ -6857,8 +7041,8 @@
   },
   {
     "name": "ZpollAnswerDetails",
-    "description": "Returns JSON with answer text, emoji, and vote count for a specific answer in a poll.",
-    "syntax": "ZpollAnswerDetails{pollID;answerID}",
+    "description": "Returns JSON with the text, emoji and vote count of one answer in a poll.",
+    "syntax": "ZpollAnswerDetails{pollID;answerID;channelID?}",
     "variadic": false,
     "arguments": [
       {
@@ -6868,8 +7052,14 @@
       },
       {
         "name": "answerID",
-        "type": "snowflake",
+        "type": "integer",
         "required": true
+      },
+      {
+        "name": "channelID",
+        "type": "snowflake",
+        "required": false,
+        "default": "current channel"
       }
     ],
     "example": "ZpollAnswerDetails{1234567890123456789;1}"
@@ -6965,8 +7155,8 @@
   },
   {
     "name": "ZpollExpiration",
-    "description": "Gets or sets the poll's end timestamp.",
-    "syntax": "ZpollExpiration{pollID;endTime?}",
+    "description": "Returns the end timestamp of a poll message, or nothing if it has none.",
+    "syntax": "ZpollExpiration{pollID;channelID?}",
     "variadic": false,
     "arguments": [
       {
@@ -6975,12 +7165,13 @@
         "required": true
       },
       {
-        "name": "endTime",
-        "type": "integer",
-        "required": false
+        "name": "channelID",
+        "type": "snowflake",
+        "required": false,
+        "default": "current channel"
       }
     ],
-    "example": "ZpollExpiration{1234567890123456789;1721234567}"
+    "example": "ZpollExpiration{1234567890123456789}"
   },
   {
     "name": "ZpollGet",
@@ -7784,6 +7975,43 @@
     "example": "ZrolePosition{987654321012345678}"
   },
   {
+    "name": "ZroleSelectV2",
+    "description": "A Components V2 select menu for choosing roles. Put it alone in a ZactionRow.",
+    "syntax": "ZroleSelectV2{customID;placeholder?;minValues?;maxValues?;disabled?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "customID",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "minValues",
+        "type": "integer",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "maxValues",
+        "type": "integer",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "example": "ZactionRow{ZroleSelectV2{roles;Pick roles}}"
+  },
+  {
     "name": "Zroman",
     "description": "Executes the Zroman function.",
     "syntax": "Zroman{arg1}",
@@ -7852,12 +8080,313 @@
     "example": "ZrulesChannelID{}"
   },
   {
+    "name": "ZscheduleCancel",
+    "description": "Cancels a schedule by name.",
+    "syntax": "ZscheduleCancel{name}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZscheduleCancel{morning}"
+  },
+  {
+    "name": "ZscheduleCron",
+    "description": "Runs the onSchedule event on a cron pattern (minute hour day month weekday) in the current timezone. Saving a name that already exists replaces it. A server can have 25 schedules. The optional data text, up to 1000 characters, is read in onSchedule with ZscheduleData.",
+    "syntax": "ZscheduleCron{name;cron;channelID?;data?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "cron",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "channelID",
+        "type": "snowflake",
+        "required": false,
+        "default": "current channel"
+      },
+      {
+        "name": "data",
+        "type": "string",
+        "required": false,
+        "default": ""
+      }
+    ],
+    "example": "ZscheduleCron{morning;0 9 * * *;;daily post}"
+  },
+  {
+    "name": "ZscheduleData",
+    "description": "Returns the data saved with a schedule. Inside onSchedule, with no name, it returns the data of the schedule that fired.",
+    "syntax": "ZscheduleData{name?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZscheduleData"
+  },
+  {
+    "name": "ZscheduleEvery",
+    "description": "Runs the onSchedule event repeatedly on an interval. The shortest interval is 1 minute. The optional data text, up to 1000 characters, is read in onSchedule with ZscheduleData.",
+    "syntax": "ZscheduleEvery{name;duration;channelID?;data?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "duration",
+        "required": true
+      },
+      {
+        "name": "channelID",
+        "type": "snowflake",
+        "required": false,
+        "default": "current channel"
+      },
+      {
+        "name": "data",
+        "type": "string",
+        "required": false,
+        "default": ""
+      }
+    ],
+    "example": "ZscheduleEvery{hourly;1h;;check}"
+  },
+  {
+    "name": "ZscheduleExists",
+    "description": "Returns true if a schedule with this name exists in the server.",
+    "syntax": "ZscheduleExists{name}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZscheduleExists{morning}"
+  },
+  {
+    "name": "ZscheduleList",
+    "description": "Returns the names of all schedules in the server.",
+    "syntax": "ZscheduleList{separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ", "
+      }
+    ],
+    "example": "ZscheduleList{, }"
+  },
+  {
+    "name": "ZscheduleName",
+    "description": "Returns the name of the schedule that triggered the current onSchedule event.",
+    "syntax": "ZscheduleName",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZscheduleName"
+  },
+  {
+    "name": "ZscheduleNext",
+    "description": "Returns when a schedule runs next, as a Unix timestamp or formatted with a time format.",
+    "syntax": "ZscheduleNext{name;format?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZscheduleNext{morning;%Y-%m-%d %H:%M}"
+  },
+  {
+    "name": "ZscheduleOnce",
+    "description": "Runs the onSchedule event one time, after a duration or at a Unix timestamp. The optional data text, up to 1000 characters, is read in onSchedule with ZscheduleData.",
+    "syntax": "ZscheduleOnce{name;time;channelID?;data?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "time",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "channelID",
+        "type": "snowflake",
+        "required": false,
+        "default": "current channel"
+      },
+      {
+        "name": "data",
+        "type": "string",
+        "required": false,
+        "default": ""
+      }
+    ],
+    "example": "ZscheduleOnce{reminder;30m;;stand up}"
+  },
+  {
+    "name": "ZschedulePause",
+    "description": "Pauses a schedule so it stops running until it is resumed.",
+    "syntax": "ZschedulePause{name}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZschedulePause{morning}"
+  },
+  {
+    "name": "ZscheduleResume",
+    "description": "Resumes a paused schedule. Cron and interval schedules continue from the next time they are due. A paused one-time schedule whose time has passed runs right away.",
+    "syntax": "ZscheduleResume{name}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZscheduleResume{morning}"
+  },
+  {
     "name": "Zsecond",
     "description": "Returns the current second using the active timezone.",
     "syntax": "Zsecond{}",
     "variadic": false,
     "arguments": [],
     "example": "Zsecond{}"
+  },
+  {
+    "name": "Zsection",
+    "description": "A Components V2 section with 1 to 3 text displays and one accessory, either a ZthumbnailV2 or a ZbuttonV2, as the last argument.",
+    "syntax": "Zsection{text;...;accessory}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "accessory",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zsection{ZtextDisplay{Server info};ZthumbnailV2{https://example.com/icon.png}}"
+  },
+  {
+    "name": "ZselectOptionV2",
+    "description": "One option of a ZselectV2 menu.",
+    "syntax": "ZselectOptionV2{label;value;description?;default?;emoji?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "default",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      },
+      {
+        "name": "emoji",
+        "type": "emoji",
+        "required": false
+      }
+    ],
+    "example": "ZselectOptionV2{Red;red;The color red}"
+  },
+  {
+    "name": "ZselectV2",
+    "description": "A Components V2 string select menu with 1 to 25 ZselectOptionV2 options. Put it alone in a ZactionRow. The chosen values are read like a normal select menu.",
+    "syntax": "ZselectV2{customID;placeholder?;minValues?;maxValues?;disabled?;option;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "customID",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "minValues",
+        "type": "integer",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "maxValues",
+        "type": "integer",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      },
+      {
+        "name": "option",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZactionRow{ZselectV2{color;Pick a color;;;;ZselectOptionV2{Red;red};ZselectOptionV2{Blue;blue}}}"
   },
   {
     "name": "ZsendEmbed",
@@ -7912,6 +8441,31 @@
     "example": "ZsendMessage{123456789012345678;Hello World!;false}"
   },
   {
+    "name": "ZsendV2",
+    "description": "Sends a Components V2 message to a channel in this server. Returns the message ID when returnID is true.",
+    "syntax": "ZsendV2{channelID;returnID;component;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "channelID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "returnID",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      },
+      {
+        "name": "component",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZsendV2{123456789012345678;false;ZtextDisplay{Hello}}"
+  },
+  {
     "name": "ZsendWebhook",
     "description": "Sends the embed at the specified slot index via a Discord webhook URL, optionally returning the message ID.",
     "syntax": "ZsendWebhook{webhookURL;index?;returnID?}",
@@ -7936,6 +8490,27 @@
       }
     ],
     "example": "ZsendWebhook{https://discord.com/api/webhooks/123456789/token;1;true}"
+  },
+  {
+    "name": "Zseparator",
+    "description": "A Components V2 divider with spacing between components.",
+    "syntax": "Zseparator{divider?;spacing?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "divider",
+        "type": "boolean",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "spacing",
+        "type": "string",
+        "required": false,
+        "default": "small"
+      }
+    ],
+    "example": "Zseparator{true;large}"
   },
   {
     "name": "ZserverChannels",
@@ -9188,6 +9763,20 @@
     "example": "ZtemplateName{abc123}"
   },
   {
+    "name": "ZtextDisplay",
+    "description": "A Components V2 block of markdown text.",
+    "syntax": "ZtextDisplay{content}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "content",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZtextDisplay{## Rules}"
+  },
+  {
     "name": "ZtextSplit",
     "description": "Splits a string by a separator and stores the resulting elements for use with other split functions.",
     "syntax": "ZtextSplit{text?;separator?}",
@@ -9418,6 +10007,31 @@
     "example": "Zthumbnail{https://example.com/thumb.png;1}"
   },
   {
+    "name": "ZthumbnailV2",
+    "description": "A Components V2 thumbnail image, used as a section accessory.",
+    "syntax": "ZthumbnailV2{url;description?;spoiler?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "url",
+        "type": "url",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "spoiler",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "example": "ZthumbnailV2{https://example.com/icon.png;Server icon}"
+  },
+  {
     "name": "Ztime",
     "description": "Sets the active timezone for all subsequent date/time functions, or returns the current timezone name when called with no argument.",
     "syntax": "Ztime{timezone?}",
@@ -9644,17 +10258,17 @@
   },
   {
     "name": "Ztype",
-    "description": "Executes the Ztype function.",
-    "syntax": "Ztype{arg1}",
+    "description": "Returns the kind of a value: number, boolean, json, string or empty.",
+    "syntax": "Ztype{value}",
     "variadic": false,
     "arguments": [
       {
-        "name": "arg1",
+        "name": "value",
         "type": "string",
-        "required": true
+        "required": false
       }
     ],
-    "example": "Ztype{}"
+    "example": "Ztype{42}"
   },
   {
     "name": "Zunban",
@@ -10008,6 +10622,43 @@
       }
     ],
     "example": "ZuserRoles{123456789012345678;name;, }"
+  },
+  {
+    "name": "ZuserSelectV2",
+    "description": "A Components V2 select menu for choosing users. Put it alone in a ZactionRow.",
+    "syntax": "ZuserSelectV2{customID;placeholder?;minValues?;maxValues?;disabled?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "customID",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "minValues",
+        "type": "integer",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "maxValues",
+        "type": "integer",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "example": "ZactionRow{ZuserSelectV2{people;Pick members;1;3}}"
   },
   {
     "name": "ZuserSelfDeafened",
