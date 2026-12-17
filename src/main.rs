@@ -5,10 +5,14 @@ mod db;
 mod error_messages;
 mod executor;
 mod functions;
+mod ids;
 mod loader;
 mod parser;
 mod runtime;
+mod scheduler;
 mod types;
+mod v2;
+mod validate;
 
 use bot::Bot;
 use dotenv::dotenv;
@@ -30,6 +34,13 @@ async fn main() {
 
     dotenv().ok();
 
+    std::panic::set_hook(Box::new(|info| {
+        eprintln!(
+            "A function failed unexpectedly: {}",
+            info.to_string().replace('\n', " ")
+        );
+    }));
+
     if args.contains(&"--validate".to_string()) {
         println!("Validating commands...");
         let mut errors = false;
@@ -45,8 +56,17 @@ async fn main() {
         let mut registry = std::collections::HashMap::new();
         functions::register(&mut registry);
 
-        // This will print errors if loading fails
-        loader::load_commands("commands", &registry);
+        let commands = loader::load_commands("commands", &registry);
+        let problems = validate::check(&commands, &registry);
+        for error in &problems.errors {
+            println!("Error: {}", error);
+        }
+        for note in &problems.notes {
+            println!("Note: {}", note);
+        }
+        if !problems.errors.is_empty() {
+            errors = true;
+        }
 
         println!("Validation complete.");
         if errors {
@@ -123,7 +143,12 @@ async fn main() {
         | GatewayIntents::GUILD_VOICE_STATES
         | GatewayIntents::AUTO_MODERATION_CONFIGURATION
         | GatewayIntents::AUTO_MODERATION_EXECUTION
-        | GatewayIntents::GUILD_MESSAGE_POLLS;
+        | GatewayIntents::GUILD_MESSAGE_POLLS
+        | GatewayIntents::GUILD_INVITES
+        | GatewayIntents::GUILD_EMOJIS_AND_STICKERS
+        | GatewayIntents::GUILD_SCHEDULED_EVENTS
+        | GatewayIntents::GUILD_WEBHOOKS
+        | GatewayIntents::GUILD_MESSAGE_TYPING;
 
     let mut client = Client::builder(&token, intents)
         .event_handler(bot)
