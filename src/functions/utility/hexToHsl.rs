@@ -13,7 +13,7 @@ pub fn run(args: Vec<String>, _ctx: &DiscordContext) -> FnOutput {
     }
 
     let hex = hex.trim_start_matches('#');
-    if hex.len() != 6 {
+    if hex.len() != 6 || !hex.is_ascii() {
         return FnOutput::error(
             "hexToHsl",
             "Invalid hex color format. Expected 6 characters.",

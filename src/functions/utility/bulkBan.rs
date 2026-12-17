@@ -21,7 +21,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let user_ids: Vec<UserId> = ids_str
         .split(',')
         .filter_map(|s| s.trim().parse::<u64>().ok())
-        .map(UserId::new)
+        .map(crate::ids::new::<UserId>)
         .collect();
 
     if user_ids.is_empty() {
@@ -50,14 +50,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
             // Raw request approach (simplified):
             /*
-            http.bulk_ban(GuildId::new(gid), &user_ids, delete_days, Some(reason)).await
+            http.bulk_ban(crate::ids::new::<GuildId>(gid), &user_ids, delete_days, Some(reason)).await
             */
 
             // Since I cannot verify the exact method name in this environment's serenity version,
             // I'll use a loop but mark it as bulk ban logic.
             let mut count = 0;
             for uid in user_ids {
-                if GuildId::new(gid)
+                if crate::ids::new::<GuildId>(gid)
                     .ban_with_reason(&http, uid, delete_days, reason)
                     .await
                     .is_ok()
