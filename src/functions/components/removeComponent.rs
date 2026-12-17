@@ -54,8 +54,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let msg = ChannelId::new(cid)
-                .message(&http, MessageId::new(mid))
+            let msg = crate::ids::new::<ChannelId>(cid)
+                .message(&http, crate::ids::new::<MessageId>(mid))
                 .await
                 .map_err(|_| crate::error_messages::action_failed("find message"))?;
 
@@ -89,10 +89,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             }
 
             // Remove all components (Discord API limitation — can't remove individual components)
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .edit_message(
                     &http,
-                    MessageId::new(mid),
+                    crate::ids::new::<MessageId>(mid),
                     EditMessage::new().components(vec![]),
                 )
                 .await

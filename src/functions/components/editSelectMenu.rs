@@ -83,10 +83,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .edit_message(
                     &http,
-                    MessageId::new(mid),
+                    crate::ids::new::<MessageId>(mid),
                     EditMessage::new().components(vec![CreateActionRow::SelectMenu(menu)]),
                 )
                 .await
