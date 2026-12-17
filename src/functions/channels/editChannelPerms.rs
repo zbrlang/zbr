@@ -89,7 +89,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = ChannelId::new(cid)
+            let channel = crate::ids::new::<ChannelId>(cid)
                 .to_channel(&http)
                 .await
                 .map_err(|_| crate::error_messages::not_found("channel", &cid_str))?;
@@ -105,14 +105,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 .roles(&http)
                 .await
                 .unwrap_or_default();
-            if roles.contains_key(&RoleId::new(target_id)) {
+            if roles.contains_key(&crate::ids::new::<RoleId>(target_id)) {
                 is_role = true;
             }
 
             let kind = if is_role {
-                PermissionOverwriteType::Role(RoleId::new(target_id))
+                PermissionOverwriteType::Role(crate::ids::new::<RoleId>(target_id))
             } else {
-                PermissionOverwriteType::Member(UserId::new(target_id))
+                PermissionOverwriteType::Member(crate::ids::new::<UserId>(target_id))
             };
 
             let overwrite = PermissionOverwrite { allow, deny, kind };
@@ -120,7 +120,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             // To properly implement '/', we need to remove existing overwrites that are 'neutralized',
             // but setting the new overwrite just replaces the existing one for this user/role,
             // so sending just the new allow/deny effectively neutrals everything else!
-            ChannelId::new(cid)
+            crate::ids::new::<ChannelId>(cid)
                 .create_permission(&http, overwrite)
                 .await
                 .map_err(|e| e.to_string())

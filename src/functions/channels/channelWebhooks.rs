@@ -28,9 +28,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            ChannelId::new(cid).webhooks(&http).await.map_err(|e| {
-                crate::error_messages::action_failed_reason("fetch webhooks", &e.to_string())
-            })
+            crate::ids::new::<ChannelId>(cid)
+                .webhooks(&http)
+                .await
+                .map_err(|e| {
+                    crate::error_messages::action_failed_reason("fetch webhooks", &e.to_string())
+                })
         })
     });
     match result {

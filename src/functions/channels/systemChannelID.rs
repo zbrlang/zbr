@@ -13,8 +13,11 @@ pub fn run(_args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current()
-            .block_on(async move { GuildId::new(gid).to_partial_guild(&http).await })
+        tokio::runtime::Handle::current().block_on(async move {
+            crate::ids::new::<GuildId>(gid)
+                .to_partial_guild(&http)
+                .await
+        })
     });
 
     match result {

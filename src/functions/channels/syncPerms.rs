@@ -27,7 +27,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = ChannelId::new(cid)
+            let channel = crate::ids::new::<ChannelId>(cid)
                 .to_channel(&http)
                 .await
                 .map_err(|e| format!("failed to fetch channel: {}", e))?;
@@ -54,7 +54,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
                     let perms_map = serde_json::json!({"permission_overwrites": perms_json});
                     http.as_ref()
-                        .edit_channel(ChannelId::new(cid), &perms_map, None)
+                        .edit_channel(crate::ids::new::<ChannelId>(cid), &perms_map, None)
                         .await
                         .map_err(|e| format!("failed to sync permissions: {}", e))
                         .map(|_| ())

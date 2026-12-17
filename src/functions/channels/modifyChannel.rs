@@ -101,7 +101,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     )
                 }
             };
-            builder = builder.category(Some(ChannelId::new(cat_id)));
+            builder = builder.category(Some(crate::ids::new::<ChannelId>(cat_id)));
         }
     }
 
@@ -117,7 +117,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current()
-            .block_on(async move { ChannelId::new(cid).edit(&http, builder).await })
+            .block_on(async move { crate::ids::new::<ChannelId>(cid).edit(&http, builder).await })
     });
 
     match result {

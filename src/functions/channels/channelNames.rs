@@ -42,7 +42,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current()
-            .block_on(async move { GuildId::new(gid).channels(&http).await })
+            .block_on(async move { crate::ids::new::<GuildId>(gid).channels(&http).await })
     });
 
     match result {

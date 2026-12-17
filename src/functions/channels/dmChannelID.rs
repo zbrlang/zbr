@@ -32,7 +32,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let user = UserId::new(uid).to_user(&http).await?;
+            let user = crate::ids::new::<UserId>(uid).to_user(&http).await?;
             user.create_dm_channel(&http).await
         })
     });

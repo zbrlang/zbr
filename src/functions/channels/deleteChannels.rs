@@ -30,7 +30,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     }
                 };
 
-                if let Err(_) = ChannelId::new(cid).delete(&http).await {
+                if let Err(_) = crate::ids::new::<ChannelId>(cid).delete(&http).await {
                     return Err(crate::error_messages::not_found("channel", &arg));
                 }
             }

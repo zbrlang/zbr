@@ -56,7 +56,7 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channels = GuildId::new(gid)
+            let channels = crate::ids::new::<GuildId>(gid)
                 .channels(&http)
                 .await
                 .map_err(|e| e.to_string())?;
