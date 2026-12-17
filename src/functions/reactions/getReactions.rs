@@ -32,8 +32,14 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let reaction = parse_reaction_type(&emoji_str);
-            ChannelId::new(channel_id)
-                .reaction_users(&http, MessageId::new(message_id), reaction, None, None)
+            crate::ids::new::<ChannelId>(channel_id)
+                .reaction_users(
+                    &http,
+                    crate::ids::new::<MessageId>(message_id),
+                    reaction,
+                    None,
+                    None,
+                )
                 .await
                 .map(|users| {
                     users

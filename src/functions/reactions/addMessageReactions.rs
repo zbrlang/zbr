@@ -29,8 +29,8 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let emojis = args[2..].to_vec();
     tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let channel = ChannelId::new(channel_id);
-            let msg_id = MessageId::new(message_id);
+            let channel = crate::ids::new::<ChannelId>(channel_id);
+            let msg_id = crate::ids::new::<MessageId>(message_id);
             for emoji_str in &emojis {
                 if emoji_str.is_empty() {
                     continue;
