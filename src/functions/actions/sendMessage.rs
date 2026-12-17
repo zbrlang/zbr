@@ -48,7 +48,10 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
             let msg = CreateMessage::new().content(content);
-            match ChannelId::new(channel_id).send_message(&http, msg).await {
+            match crate::ids::new::<ChannelId>(channel_id)
+                .send_message(&http, msg)
+                .await
+            {
                 Ok(m) => Ok(if return_id {
                     m.id.to_string()
                 } else {

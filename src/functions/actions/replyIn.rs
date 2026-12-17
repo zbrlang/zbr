@@ -54,11 +54,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         tokio::time::sleep(std::time::Duration::from_secs(secs)).await;
 
         let cid = match channel_id_str.parse::<u64>().ok() {
-            Some(id) => ChannelId::new(id),
+            Some(id) => crate::ids::new::<ChannelId>(id),
             None => return,
         };
         let mid = match trigger_id.parse::<u64>().ok() {
-            Some(id) => MessageId::new(id),
+            Some(id) => crate::ids::new::<MessageId>(id),
             None => return,
         };
 
