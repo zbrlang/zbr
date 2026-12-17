@@ -1125,7 +1125,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     async fn components_v2_build_a_message() {
-        let line = "ZmessageV2{Zcontainer{#5865F2;Zsection{ZtextDisplay{## Hi};ZtextDisplay{second};ZthumbnailV2{https://example.com/a.png;alt}};Zseparator{false;large};ZmediaGallery{ZmediaItem{https://example.com/b.png;;true}};ZactionRow{ZbuttonV2{https://zbrlang.tech/rules;Rules;link;;1};ZbuttonV2{https://zbrlang.tech;Site;link}}};ZtextDisplay{bye}}";
+        let line = "ZmessageV2{Zcontainer{#5865F2;Zsection{ZtextDisplay{## Hi};ZtextDisplay{second};ZthumbnailV2{https://example.com/a.png;alt}};Zseparator{false;large};ZmediaGallery{ZmediaItem{https://example.com/b.png;;true}};ZactionRow{ZbuttonV2{https://zbrlang.org/rules;Rules;link;;1};ZbuttonV2{https://zbrlang.org;Site;link}}};ZtextDisplay{bye}}";
         let (text, stored) = components_v2(line).await;
         assert_eq!(text, "");
         let message = stored.expect("message stored");
@@ -1152,10 +1152,10 @@ mod tests {
         assert_eq!(container["components"][1]["divider"], false);
         assert_eq!(container["components"][2]["items"][0]["spoiler"], true);
         let buttons = container["components"][3]["components"].as_array().unwrap();
-        assert_eq!(buttons[0]["url"], "https://zbrlang.tech/rules");
+        assert_eq!(buttons[0]["url"], "https://zbrlang.org/rules");
         assert_eq!(buttons[0]["style"], 5);
         assert_eq!(buttons[0]["emoji"]["id"], "1");
-        assert_eq!(buttons[1]["url"], "https://zbrlang.tech");
+        assert_eq!(buttons[1]["url"], "https://zbrlang.org");
         assert_eq!(message[1]["content"], "bye");
     }
 
