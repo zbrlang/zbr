@@ -43,8 +43,11 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     };
 
     let result = tokio::task::block_in_place(|| {
-        tokio::runtime::Handle::current()
-            .block_on(async move { ChannelId::new(cid).pin(&http, MessageId::new(mid)).await })
+        tokio::runtime::Handle::current().block_on(async move {
+            crate::ids::new::<ChannelId>(cid)
+                .pin(&http, crate::ids::new::<MessageId>(mid))
+                .await
+        })
     });
 
     match result {

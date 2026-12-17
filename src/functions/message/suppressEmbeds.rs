@@ -55,8 +55,12 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                 flags |= serenity::model::channel::MessageFlags::SUPPRESS_EMBEDS;
             }
 
-            ChannelId::new(cid)
-                .edit_message(&http, MessageId::new(mid), EditMessage::new().flags(flags))
+            crate::ids::new::<ChannelId>(cid)
+                .edit_message(
+                    &http,
+                    crate::ids::new::<MessageId>(mid),
+                    EditMessage::new().flags(flags),
+                )
                 .await
         })
     });

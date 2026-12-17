@@ -65,13 +65,15 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
             // I'll check if it's available or if I should use a generic request.
             // Actually, many wrappers just use the 'snapshot' field in CreateMessage.
             use serenity::builder::CreateMessage;
-            use serenity::model::channel::{MessageReference, MessageReferenceKind};
+            use serenity::model::channel::MessageReference;
 
             // Using the tuple From implementation
-            let reference =
-                MessageReference::from((ChannelId::new(source_cid), MessageId::new(mid)));
+            let reference = MessageReference::from((
+                crate::ids::new::<ChannelId>(source_cid),
+                crate::ids::new::<MessageId>(mid),
+            ));
 
-            ChannelId::new(target_cid)
+            crate::ids::new::<ChannelId>(target_cid)
                 .send_message(&http, CreateMessage::new().reference_message(reference))
                 .await
         })
