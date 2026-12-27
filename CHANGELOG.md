@@ -2,6 +2,30 @@
 
 All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.org/docs/changelog) website.
 
+## v1.11.0 - Text & List Helpers, Leaderboards & Activities
+
+This release adds 68 functions: 47 text helpers, 15 list helpers, and new functions for leaderboards, activities, entitlements and JSON.
+
+### New Functions
+
+- **Leaderboards**: `Zleaderboard{varName;limit?;guildID?}` returns the top users for a user variable as a JSON array of `rank`, `userID` and `value`. `ZuserRank{varName;userID?;guildID?}` returns a user's place, or 0 if they have no numeric value. Both only count numeric values, and the limit goes up to 100.
+- **Activities**: `ZuserActivity{userID?;field?}` returns what a user is playing, watching or listening to. Fields are `name`, `type`, `details`, `state` and `url`. Custom statuses are still read with `ZuserStatus`.
+- **Monetization**: `ZhasEntitlement{userID?;skuID?}` returns whether a user has an active purchase or subscription for the bot, optionally for one SKU.
+- **JSON**: `ZjsonArrayUnique{key;...}` removes duplicate values from an array, keeping the first of each.
+- **Checks**: `ZisAlpha`, `ZisNumeric`, `ZisUpper`, `ZisLower`, `ZisPalindrome`, `ZisUUID` and `ZisValidURL{text;requireHTTPS?}` return `true` or `false`. `ZcontainsAny` and `ZcontainsAll` look for several words at once, ignoring capitals.
+- **Changing text**: `Zcapitalize`, `ZswapCase`, `ZleetSpeak`, `Zzalgo`, `Zrot13`, `ZremoveAccents`, `ZremoveEmojis`, `ZletterEmojis`, `Zslugify{text;separator?}`, `ZwrapText{text;width}`, `ZcenterText{text;width;fill?}` and `ZtruncateWords{text;count;suffix?}`.
+- **Discord text**: `ZescapeMarkdown`, `ZstripMarkdown`, `Zmention{id;type?}`, `ZextractID`, `ZparseEmoji` and `ZjumpLink{guildID;channelID;messageID}`.
+- **Finding things**: `ZextractURLs`, `ZcountURLs`, `ZfindNumbers`, `ZtextBetween{text;start;end}`, `ZnthWord{text;n}`, `ZcountOccurrences`, `ZvowelCount`, `Zsentences` and `Zacronym`.
+- **Comparing**: `Zlevenshtein{first;second}` returns the edit distance and `Zsimilarity{first;second}` returns a score from 0 to 100.
+- **Encoding**: `ZurlEncode`, `ZurlDecode`, `ZhtmlEscape`, `ZhtmlUnescape`, `ZescapeRegex`, `ZtextToBinary`, `ZbinaryToText`, `Zmorse` and `ZfromMorse`.
+- **Hashing**: `Zhash{algorithm;text;key?}` supports `md5`, `sha256`, `sha384` and `sha512`, and returns an HMAC when a key is given.
+- **Lists**: `ZlistSort{list;separator?;order?}`, `ZlistUnique`, `ZlistSlice{list;start;end?;separator?}`, `ZlistChunk`, `ZlistInsert`, `ZlistRemove`, `ZlistContains`, `ZlistIndexOf`, `ZlistSample`, `ZlistDifference`, `ZlistIntersection`, `ZlistSum`, `ZlistAverage`, `ZlistMin` and `ZlistMax`. The separator is a comma unless you pass another one.
+
+### Improvements
+
+- The README now lists Components V2, scheduling and the newer functions, shows the real function count, and explains `zbr --validate`.
+- The release workflow no longer cancels the other builds when one platform fails to upload.
+
 ## v1.10.0 - Components V2, Scheduling & New Triggers
 
 This release adds Components V2 messages, scheduled tasks and 22 new triggers. It also adds a command validator, a run-time limit and many fixes.

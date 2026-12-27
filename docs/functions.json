@@ -28,6 +28,20 @@
     "example": "Zabs{-42}"
   },
   {
+    "name": "Zacronym",
+    "description": "Returns the first letter of every word in capitals, such as PNG from Portable Network Graphics.",
+    "syntax": "Zacronym{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zacronym{Portable Network Graphics}"
+  },
+  {
     "name": "ZactionRow",
     "description": "A Components V2 row that holds either 1 to 5 ZbuttonV2 buttons or a single select menu.",
     "syntax": "ZactionRow{component;...}",
@@ -1311,6 +1325,20 @@
     "example": "ZbaseConvert{}"
   },
   {
+    "name": "ZbinaryToText",
+    "description": "Converts binary written as groups of 8 bits, such as 01001000 01101001, back into text.",
+    "syntax": "ZbinaryToText{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZbinaryToText{01001000 01101001}"
+  },
+  {
     "name": "ZbitWise",
     "description": "Executes the ZbitWise function.",
     "syntax": "ZbitWise{arg1;arg2;arg3}",
@@ -1601,6 +1629,20 @@
     "example": "ZcamelCase{}"
   },
   {
+    "name": "Zcapitalize",
+    "description": "Makes the first letter of the text a capital and leaves the rest as it is.",
+    "syntax": "Zcapitalize{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zcapitalize{hello world}"
+  },
+  {
     "name": "ZcapsDetect",
     "description": "Returns true if the ratio of uppercase letters in the message meets or exceeds the threshold. Best used inside an onMessage event.",
     "syntax": "ZcapsDetect{message?;threshold?}",
@@ -1713,6 +1755,31 @@
       }
     ],
     "example": "Zcensor{}"
+  },
+  {
+    "name": "ZcenterText",
+    "description": "Centers text inside a given width, padding both sides with a fill character.",
+    "syntax": "ZcenterText{text;width;fill?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "width",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "fill",
+        "type": "string",
+        "required": false,
+        "default": " "
+      }
+    ],
+    "example": "ZcenterText{menu;10;-}"
   },
   {
     "name": "ZchangeCooldownTime",
@@ -2217,6 +2284,44 @@
     "example": "Zcontainer{#5865F2;ZtextDisplay{Welcome!};Zseparator}"
   },
   {
+    "name": "ZcontainsAll",
+    "description": "Returns true if the text contains every one of the words, ignoring capitals.",
+    "syntax": "ZcontainsAll{text;word;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "word",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZcontainsAll{Hello World;hello;world}"
+  },
+  {
+    "name": "ZcontainsAny",
+    "description": "Returns true if the text contains at least one of the words, ignoring capitals.",
+    "syntax": "ZcontainsAny{text;word;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "word",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZcontainsAny{Hello World;bye;world}"
+  },
+  {
     "name": "Zcooldown",
     "description": "Applies a per-user per-server cooldown that blocks re-use of the current command until the duration expires.",
     "syntax": "Zcooldown{duration;errorMessage?}",
@@ -2234,6 +2339,39 @@
       }
     ],
     "example": "Zcooldown{5m;You are on cooldown!}"
+  },
+  {
+    "name": "ZcountOccurrences",
+    "description": "Counts how many times the search text appears in the text, without overlapping.",
+    "syntax": "ZcountOccurrences{text;search}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "search",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZcountOccurrences{banana;an}"
+  },
+  {
+    "name": "ZcountURLs",
+    "description": "Counts the http and https links in the text.",
+    "syntax": "ZcountURLs{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZcountURLs{see https://zbrlang.org}"
   },
   {
     "name": "ZcreateChannel",
@@ -3452,6 +3590,34 @@
     "example": "Zerror{You do not have permission to use this command.}"
   },
   {
+    "name": "ZescapeMarkdown",
+    "description": "Puts a backslash before Discord markdown characters so they show as plain text.",
+    "syntax": "ZescapeMarkdown{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZescapeMarkdown{*not bold*}"
+  },
+  {
+    "name": "ZescapeRegex",
+    "description": "Escapes characters that have a special meaning in a regular expression.",
+    "syntax": "ZescapeRegex{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZescapeRegex{a.b*c}"
+  },
+  {
     "name": "Zeval",
     "description": "Parses and executes a ZBR code string at runtime, returning the concatenated text output.",
     "syntax": "Zeval{code?}",
@@ -3651,6 +3817,40 @@
     "example": "Zextract{}"
   },
   {
+    "name": "ZextractID",
+    "description": "Pulls the first Discord ID out of a mention such as <@123> or <#123>. Returns nothing if there is none.",
+    "syntax": "ZextractID{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZextractID{<@123456789012345678>}"
+  },
+  {
+    "name": "ZextractURLs",
+    "description": "Lists the http and https links found in the text, in order, joined by the separator.",
+    "syntax": "ZextractURLs{text;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZextractURLs{visit https://zbrlang.org or http://example.com; | }"
+  },
+  {
     "name": "Zfactorial",
     "description": "Executes the Zfactorial function.",
     "syntax": "Zfactorial{arg1}",
@@ -3701,6 +3901,26 @@
       }
     ],
     "example": "Zfinancial{}"
+  },
+  {
+    "name": "ZfindNumbers",
+    "description": "Returns every number found in the text, joined by the separator.",
+    "syntax": "ZfindNumbers{text;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZfindNumbers{a1 b-2.5 c30;/}"
   },
   {
     "name": "Zfloor",
@@ -3962,6 +4182,20 @@
       }
     ],
     "example": "ZfromCharCode{}"
+  },
+  {
+    "name": "ZfromMorse",
+    "description": "Converts morse code back into lowercase text. Separate letters with spaces and words with a slash.",
+    "syntax": "ZfromMorse{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZfromMorse{... --- ...}"
   },
   {
     "name": "ZfromTimestamp",
@@ -4490,6 +4724,50 @@
     "example": "ZguildID{}"
   },
   {
+    "name": "ZhasEntitlement",
+    "description": "Returns true if a user has an active entitlement (purchase or subscription) for the bot, optionally for one SKU.",
+    "syntax": "ZhasEntitlement{userID?;skuID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": false,
+        "default": "author's ID"
+      },
+      {
+        "name": "skuID",
+        "type": "snowflake",
+        "required": false
+      }
+    ],
+    "example": "ZhasEntitlement{123456789012345678;987654321098765432}"
+  },
+  {
+    "name": "Zhash",
+    "description": "Returns the hash of the text in lowercase hex. Algorithms are md5, sha256, sha384 and sha512. With a key it returns an HMAC instead.",
+    "syntax": "Zhash{algorithm;text;key?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "algorithm",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "Zhash{sha256;hello}"
+  },
+  {
     "name": "ZhasPerm",
     "description": "Checks if a user has a specific permission in a channel (includes channel overwrites).",
     "syntax": "ZhasPerm{userID;channelID;permissionName}",
@@ -4635,6 +4913,34 @@
       }
     ],
     "example": "ZhslToHex{}"
+  },
+  {
+    "name": "ZhtmlEscape",
+    "description": "Escapes the characters & < > \" and ' so the text is safe inside HTML.",
+    "syntax": "ZhtmlEscape{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZhtmlEscape{<b>Tom & Jerry</b>}"
+  },
+  {
+    "name": "ZhtmlUnescape",
+    "description": "Turns HTML escapes such as &amp; &lt; &#65; and &#x41; back into the characters they stand for.",
+    "syntax": "ZhtmlUnescape{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZhtmlUnescape{&lt\\;b&gt\\;}"
   },
   {
     "name": "ZhttpAddHeader",
@@ -5004,6 +5310,20 @@
     "example": "ZisAdmin{123456789012345678}"
   },
   {
+    "name": "ZisAlpha",
+    "description": "Returns true if the text is not empty and contains only letters.",
+    "syntax": "ZisAlpha{text?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisAlpha{Hello}"
+  },
+  {
     "name": "ZisBanned",
     "description": "Returns true if the specified user is currently banned from the guild.",
     "syntax": "ZisBanned{userID;guildID?}",
@@ -5140,6 +5460,20 @@
     "example": "ZisInteger{42}"
   },
   {
+    "name": "ZisLower",
+    "description": "Returns true if the text has letters and none of them are capitals.",
+    "syntax": "ZisLower{text?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisLower{hello}"
+  },
+  {
     "name": "ZisMentionable",
     "description": "Returns true if the given role can be mentioned by all users, defaulting to the author's top role if no ID is provided.",
     "syntax": "ZisMentionable{roleID?}",
@@ -5238,6 +5572,20 @@
     "example": "ZisNumber{3.14}"
   },
   {
+    "name": "ZisNumeric",
+    "description": "Returns true if the text is not empty and contains only the digits 0 to 9.",
+    "syntax": "ZisNumeric{text?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisNumeric{12345}"
+  },
+  {
     "name": "ZisOdd",
     "description": "Executes the ZisOdd function.",
     "syntax": "ZisOdd{arg1}",
@@ -5250,6 +5598,20 @@
       }
     ],
     "example": "ZisOdd{}"
+  },
+  {
+    "name": "ZisPalindrome",
+    "description": "Returns true if the text reads the same backwards, ignoring capitals, spaces and punctuation.",
+    "syntax": "ZisPalindrome{text?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisPalindrome{A man, a plan, a canal: Panama}"
   },
   {
     "name": "ZisSlash",
@@ -5281,6 +5643,20 @@
     "example": "ZisTimedOut{123456789012345678;true}"
   },
   {
+    "name": "ZisUpper",
+    "description": "Returns true if the text has letters and all of them are capitals.",
+    "syntax": "ZisUpper{text?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisUpper{HELLO}"
+  },
+  {
     "name": "ZisUserDMEnabled",
     "description": "Returns true if a DM channel can be successfully opened with the command author or specified user, otherwise false.",
     "syntax": "ZisUserDMEnabled{userID?}",
@@ -5296,6 +5672,20 @@
     "example": "ZisUserDMEnabled{123456789012345678}"
   },
   {
+    "name": "ZisUUID",
+    "description": "Returns true if the text is a UUID of any version, written with dashes.",
+    "syntax": "ZisUUID{text?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisUUID{123e4567-e89b-12d3-a456-426614174000}"
+  },
+  {
     "name": "ZisValidHex",
     "description": "Returns true if the value is a valid six-digit hex color code, otherwise returns false.",
     "syntax": "ZisValidHex{value}",
@@ -5308,6 +5698,26 @@
       }
     ],
     "example": "ZisValidHex{#FF5733}"
+  },
+  {
+    "name": "ZisValidURL",
+    "description": "Returns true if the whole text is one http or https link to a domain or IP address. Set requireHTTPS to true to refuse plain http.",
+    "syntax": "ZisValidURL{text?;requireHTTPS?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "requireHTTPS",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "example": "ZisValidURL{https://zbrlang.org;true}"
   },
   {
     "name": "ZjoinSplitText",
@@ -5445,6 +5855,20 @@
       }
     ],
     "example": "ZjsonArraySort{scores}"
+  },
+  {
+    "name": "ZjsonArrayUnique",
+    "description": "Removes duplicate values from the array at the given key path, keeping the first of each.",
+    "syntax": "ZjsonArrayUnique{key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayUnique{tags}"
   },
   {
     "name": "ZjsonArrayUnshift",
@@ -5610,6 +6034,30 @@
     "example": "ZjsonUnset{user;email}"
   },
   {
+    "name": "ZjumpLink",
+    "description": "Builds a link that jumps to a message. Use @me as the server for direct messages.",
+    "syntax": "ZjumpLink{guildID;channelID;messageID}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "guildID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "channelID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "messageID",
+        "type": "snowflake",
+        "required": true
+      }
+    ],
+    "example": "ZjumpLink{123456789012345678;234567890123456789;345678901234567890}"
+  },
+  {
     "name": "ZkebabCase",
     "description": "Executes the ZkebabCase function.",
     "syntax": "ZkebabCase{arg1}",
@@ -5693,6 +6141,46 @@
     "example": "Zlcm{}"
   },
   {
+    "name": "Zleaderboard",
+    "description": "Returns the top users for a user variable as a JSON array of rank, userID and value objects, highest first. Only numeric values count. Limit is 1 to 100.",
+    "syntax": "Zleaderboard{varName;limit?;guildID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "varName",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false,
+        "default": "10"
+      },
+      {
+        "name": "guildID",
+        "type": "snowflake",
+        "required": false,
+        "default": "current server"
+      }
+    ],
+    "example": "Zleaderboard{xp;5}"
+  },
+  {
+    "name": "ZleetSpeak",
+    "description": "Converts text to leetspeak by swapping letters for look-alike numbers.",
+    "syntax": "ZleetSpeak{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZleetSpeak{Elite Test}"
+  },
+  {
     "name": "Zlerp",
     "description": "Executes the Zlerp function.",
     "syntax": "Zlerp{arg1;arg2;arg3}",
@@ -5715,6 +6203,39 @@
       }
     ],
     "example": "Zlerp{}"
+  },
+  {
+    "name": "ZletterEmojis",
+    "description": "Turns letters into regional indicator emoji and digits into keycap emoji.",
+    "syntax": "ZletterEmojis{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZletterEmojis{hi 5}"
+  },
+  {
+    "name": "Zlevenshtein",
+    "description": "Returns the edit distance between two texts: how many single-character changes turn one into the other.",
+    "syntax": "Zlevenshtein{first;second}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "first",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "second",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zlevenshtein{kitten;sitting}"
   },
   {
     "name": "ZlinesCount",
@@ -5757,6 +6278,181 @@
     "example": "ZlinkSpamDetect{ZuserID;3;60}"
   },
   {
+    "name": "ZlistAverage",
+    "description": "Returns the average of a list of numbers.",
+    "syntax": "ZlistAverage{list;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistAverage{1,2,3,4}"
+  },
+  {
+    "name": "ZlistChunk",
+    "description": "Splits a list into groups of a given size and returns them as a JSON array of arrays.",
+    "syntax": "ZlistChunk{list;size;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "size",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistChunk{a,b,c,d,e;2}"
+  },
+  {
+    "name": "ZlistContains",
+    "description": "Returns true if the list has the value as one of its items.",
+    "syntax": "ZlistContains{list;value;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistContains{a,b,c;b}"
+  },
+  {
+    "name": "ZlistDifference",
+    "description": "Returns the items of the first list that are not in the second one, in the same order and without duplicates.",
+    "syntax": "ZlistDifference{list1;list2;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list1",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "list2",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistDifference{a,b,c;b}"
+  },
+  {
+    "name": "ZlistIndexOf",
+    "description": "Returns the position of a value in a list, counting from 1, or -1 if it is not there.",
+    "syntax": "ZlistIndexOf{list;value;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistIndexOf{a,b,c;c}"
+  },
+  {
+    "name": "ZlistInsert",
+    "description": "Inserts a value into a list at a position, counting from 1.",
+    "syntax": "ZlistInsert{list;index;value;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "index",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistInsert{a,c;2;b}"
+  },
+  {
+    "name": "ZlistIntersection",
+    "description": "Returns the items that are in both lists, in the order of the first list and without duplicates.",
+    "syntax": "ZlistIntersection{list1;list2;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list1",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "list2",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistIntersection{a,b,c;c,a}"
+  },
+  {
     "name": "ZlistMath",
     "description": "Executes the ZlistMath function.",
     "syntax": "ZlistMath{arg1;arg2;arg3}",
@@ -5781,6 +6477,71 @@
     "example": "ZlistMath{}"
   },
   {
+    "name": "ZlistMax",
+    "description": "Returns the largest number in a list.",
+    "syntax": "ZlistMax{list;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistMax{4,2,9}"
+  },
+  {
+    "name": "ZlistMin",
+    "description": "Returns the smallest number in a list.",
+    "syntax": "ZlistMin{list;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistMin{4,2,9}"
+  },
+  {
+    "name": "ZlistRemove",
+    "description": "Removes every item equal to the value from a list.",
+    "syntax": "ZlistRemove{list;value;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistRemove{a,b,a,c;a}"
+  },
+  {
     "name": "ZlistReverse",
     "description": "Executes the ZlistReverse function.",
     "syntax": "ZlistReverse{arg1;arg2}",
@@ -5800,6 +6561,26 @@
     "example": "ZlistReverse{}"
   },
   {
+    "name": "ZlistSample",
+    "description": "Returns a random item from a list.",
+    "syntax": "ZlistSample{list?;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistSample{red,green,blue}"
+  },
+  {
     "name": "ZlistShuffle",
     "description": "Executes the ZlistShuffle function.",
     "syntax": "ZlistShuffle{arg1;arg2}",
@@ -5817,6 +6598,102 @@
       }
     ],
     "example": "ZlistShuffle{}"
+  },
+  {
+    "name": "ZlistSlice",
+    "description": "Returns part of a list from a start position to an end position, counting from 1. Without an end it runs to the last item.",
+    "syntax": "ZlistSlice{list;start;end?;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "start",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "end",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistSlice{a,b,c,d;2;3}"
+  },
+  {
+    "name": "ZlistSort",
+    "description": "Sorts a list. Numbers are sorted by value and other text by alphabet. The order is asc or desc.",
+    "syntax": "ZlistSort{list?;separator?;order?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "list",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      },
+      {
+        "name": "order",
+        "type": "string",
+        "required": false,
+        "default": "asc"
+      }
+    ],
+    "example": "ZlistSort{pear,apple,fig}"
+  },
+  {
+    "name": "ZlistSum",
+    "description": "Adds up the numbers in a text list, such as 1,2,3 giving 6.",
+    "syntax": "ZlistSum{text?;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistSum{1,2,3.5}"
+  },
+  {
+    "name": "ZlistUnique",
+    "description": "Removes duplicates from a text list and keeps the first of each.",
+    "syntax": "ZlistUnique{text?;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ","
+      }
+    ],
+    "example": "ZlistUnique{a,b,a,c,b}"
   },
   {
     "name": "ZlistVar",
@@ -6026,6 +6903,26 @@
       }
     ],
     "example": "ZmembersCount{online}"
+  },
+  {
+    "name": "Zmention",
+    "description": "Builds a mention for a user, role or channel from its ID.",
+    "syntax": "Zmention{id;type?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "id",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "default": "user"
+      }
+    ],
+    "example": "Zmention{123456789012345678;role}"
   },
   {
     "name": "ZmentionableSelectV2",
@@ -6335,6 +7232,20 @@
     "example": "Zmonth{}"
   },
   {
+    "name": "Zmorse",
+    "description": "Converts text to morse code. Letters are separated by spaces and words by a slash.",
+    "syntax": "Zmorse{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zmorse{SOS}"
+  },
+  {
     "name": "Zmulti",
     "description": "Returns the product of all provided numbers.",
     "syntax": "Zmulti{number;...}",
@@ -6445,6 +7356,25 @@
       }
     ],
     "example": "Znot{true}"
+  },
+  {
+    "name": "ZnthWord",
+    "description": "Returns one word of the text by position. Counting starts at 1 and a negative number counts from the end.",
+    "syntax": "ZnthWord{text;n}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "n",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZnthWord{one two three;2}"
   },
   {
     "name": "ZnumberSeparator",
@@ -6911,6 +7841,20 @@
       }
     ],
     "example": "ZparentID{1234567890123456789}"
+  },
+  {
+    "name": "ZparseEmoji",
+    "description": "Finds the first custom emoji in the text and returns its name, ID and whether it is animated as JSON.",
+    "syntax": "ZparseEmoji{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZparseEmoji{hi <:party:123456789012345678>}"
   },
   {
     "name": "ZpascalCase",
@@ -7523,6 +8467,20 @@
     "example": "ZrelativeTime{}"
   },
   {
+    "name": "ZremoveAccents",
+    "description": "Replaces accented letters with their plain versions, such as \u00e9 with e.",
+    "syntax": "ZremoveAccents{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZremoveAccents{Cr\u00e8me Br\u00fbl\u00e9e}"
+  },
+  {
     "name": "ZremoveAllComponents",
     "description": "Removes all components from a message, defaulting to the triggering message.",
     "syntax": "ZremoveAllComponents{messageID?}",
@@ -7582,6 +8540,20 @@
       }
     ],
     "example": "ZremoveEmoji{123456789012345678}"
+  },
+  {
+    "name": "ZremoveEmojis",
+    "description": "Removes unicode emoji and custom Discord emoji from the text.",
+    "syntax": "ZremoveEmojis{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZremoveEmojis{hello \ud83d\ude00}"
   },
   {
     "name": "ZremoveLinks",
@@ -8045,6 +9017,20 @@
     "example": "Zroot{}"
   },
   {
+    "name": "Zrot13",
+    "description": "Applies the ROT13 cipher, which shifts each letter 13 places. Running it twice gives the original text back.",
+    "syntax": "Zrot13{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zrot13{Hello}"
+  },
+  {
     "name": "Zround",
     "description": "Rounds a number to the specified number of decimal places, defaulting to zero decimal places.",
     "syntax": "Zround{value;decimals?}",
@@ -8490,6 +9476,20 @@
       }
     ],
     "example": "ZsendWebhook{https://discord.com/api/webhooks/123456789/token;1;true}"
+  },
+  {
+    "name": "Zsentences",
+    "description": "Counts the sentences in the text. A sentence ends with a full stop, question mark or exclamation mark.",
+    "syntax": "Zsentences{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zsentences{Hi there. How are you?}"
   },
   {
     "name": "Zseparator",
@@ -9000,6 +10000,25 @@
     "example": "Zsha256{hello}"
   },
   {
+    "name": "Zsimilarity",
+    "description": "Returns how similar two texts are, from 0 to 100.",
+    "syntax": "Zsimilarity{first;second}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "first",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "second",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zsimilarity{kitten;sitting}"
+  },
+  {
     "name": "Zskus",
     "description": "Returns the bot application's SKUs as a JSON array.",
     "syntax": "Zskus{}",
@@ -9049,6 +10068,26 @@
       }
     ],
     "example": "ZslowMode{1234567890123456789;30s}"
+  },
+  {
+    "name": "Zslugify",
+    "description": "Turns text into a lowercase, URL-friendly slug. Accents are simplified and other characters become separators.",
+    "syntax": "Zslugify{text;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": "-"
+      }
+    ],
+    "example": "Zslugify{Hello, World!}"
   },
   {
     "name": "ZsnakeCase",
@@ -9618,6 +10657,20 @@
     "example": "Zstop{}"
   },
   {
+    "name": "ZstripMarkdown",
+    "description": "Removes Discord markdown such as bold, italics, strikethrough, spoilers, code, headings, quotes and masked links.",
+    "syntax": "ZstripMarkdown{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZstripMarkdown{**bold** and _italic_}"
+  },
+  {
     "name": "Zsub",
     "description": "Subtracts each subsequent number from the first value and returns the result.",
     "syntax": "Zsub{value;number;...}",
@@ -9713,6 +10766,20 @@
     "example": "ZsuppressErrors{Something went wrong!}"
   },
   {
+    "name": "ZswapCase",
+    "description": "Swaps capitals to lowercase and lowercase to capitals.",
+    "syntax": "ZswapCase{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZswapCase{Hello World}"
+  },
+  {
     "name": "ZsyncPerms",
     "description": "Syncs a channel's permissions with its parent category.",
     "syntax": "ZsyncPerms{channelID}",
@@ -9763,6 +10830,30 @@
     "example": "ZtemplateName{abc123}"
   },
   {
+    "name": "ZtextBetween",
+    "description": "Returns the text found between the first start marker and the next end marker.",
+    "syntax": "ZtextBetween{text;start;end}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "start",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "end",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZtextBetween{key=[value];[;]}"
+  },
+  {
     "name": "ZtextDisplay",
     "description": "A Components V2 block of markdown text.",
     "syntax": "ZtextDisplay{content}",
@@ -9796,6 +10887,20 @@
       }
     ],
     "example": "ZtextSplit{apple,banana,cherry;,}"
+  },
+  {
+    "name": "ZtextToBinary",
+    "description": "Converts text to binary, 8 bits per byte, separated by spaces.",
+    "syntax": "ZtextToBinary{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZtextToBinary{Hi}"
   },
   {
     "name": "ZthreadAddMember",
@@ -10238,6 +11343,31 @@
     "example": "Ztruncate{}"
   },
   {
+    "name": "ZtruncateWords",
+    "description": "Cuts the text down to a number of words and adds a suffix if anything was removed.",
+    "syntax": "ZtruncateWords{text;count;suffix?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "count",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "suffix",
+        "type": "string",
+        "required": false,
+        "default": "..."
+      }
+    ],
+    "example": "ZtruncateWords{one two three four;2}"
+  },
+  {
     "name": "ZtryRun",
     "description": "Evaluates the code block and falls back to the fallback block if any error occurs.",
     "syntax": "ZtryRun{code;fallback?}",
@@ -10396,6 +11526,34 @@
     "example": "Zurl{encode;hello world}"
   },
   {
+    "name": "ZurlDecode",
+    "description": "Decodes percent-encoded text, such as %20 into a space.",
+    "syntax": "ZurlDecode{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZurlDecode{hello%20world}"
+  },
+  {
+    "name": "ZurlEncode",
+    "description": "Encodes text so it can be used safely inside a link, such as a space into %20.",
+    "syntax": "ZurlEncode{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZurlEncode{hello world}"
+  },
+  {
     "name": "ZuseChannel",
     "description": "Redirects all bot output for the current command execution to the specified channel.",
     "syntax": "ZuseChannel{channelID}",
@@ -10408,6 +11566,27 @@
       }
     ],
     "example": "ZuseChannel{123456789012345678}"
+  },
+  {
+    "name": "ZuserActivity",
+    "description": "Returns what a user is currently doing, such as the game they are playing or the music they are listening to. Field is name, type, details, state or url. Returns nothing when they have no activity. Custom statuses are read with ZuserStatus.",
+    "syntax": "ZuserActivity{userID?;field?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": false,
+        "default": "author's ID"
+      },
+      {
+        "name": "field",
+        "type": "string",
+        "required": false,
+        "default": "name"
+      }
+    ],
+    "example": "ZuserActivity{123456789012345678;type}"
   },
   {
     "name": "ZuserAvatar",
@@ -10566,6 +11745,32 @@
       }
     ],
     "example": "ZuserPerms{123456789012345678;5;, }"
+  },
+  {
+    "name": "ZuserRank",
+    "description": "Returns a user's place on the leaderboard for a user variable, starting at 1, or 0 when they have no numeric value for it.",
+    "syntax": "ZuserRank{varName;userID?;guildID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "varName",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": false,
+        "default": "author's ID"
+      },
+      {
+        "name": "guildID",
+        "type": "snowflake",
+        "required": false,
+        "default": "current server"
+      }
+    ],
+    "example": "ZuserRank{xp}"
   },
   {
     "name": "ZuserReacted",
@@ -11111,6 +12316,20 @@
     "example": "ZvoiceUserLimit{1234567890123456789}"
   },
   {
+    "name": "ZvowelCount",
+    "description": "Counts the vowels a, e, i, o and u in the text. Accented vowels count too.",
+    "syntax": "ZvowelCount{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZvowelCount{education}"
+  },
+  {
     "name": "ZwebhookCreate",
     "description": "Creates a webhook in the specified channel and returns its full URL.",
     "syntax": "ZwebhookCreate{channelID;name}",
@@ -11192,11 +12411,44 @@
     "example": "ZwordCount{}"
   },
   {
+    "name": "ZwrapText",
+    "description": "Wraps text onto new lines so none is longer than the width. Long words are split.",
+    "syntax": "ZwrapText{text;width}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "width",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZwrapText{the quick brown fox;10}"
+  },
+  {
     "name": "Zyear",
     "description": "Returns the current four-digit year using the active timezone.",
     "syntax": "Zyear{}",
     "variadic": false,
     "arguments": [],
     "example": "Zyear{}"
+  },
+  {
+    "name": "Zzalgo",
+    "description": "Makes text look glitchy by stacking random combining marks on every letter.",
+    "syntax": "Zzalgo{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zzalgo{Hello}"
   }
 ]

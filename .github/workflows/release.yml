@@ -12,6 +12,7 @@ jobs:
   build:
     name: Build ${{ matrix.asset_name }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest

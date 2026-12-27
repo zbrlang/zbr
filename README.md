@@ -138,8 +138,16 @@ Lines starting with `//` are comments.
 - **Servers**: ZserverModify, ZserverLockdown, ZeditWelcomeScreen, ZwelcomeScreen, ZboostCount, ZboostLevel
 - **Channels**: ZcreateChannel, ZdeleteChannels, ZmodifyChannel, ZsyncPerms, ZchannelExists, ZchannelName, ZslowMode
 - **Roles**: ZcreateRole, ZdeleteRole, ZmodifyRole, ZroleMembers, ZroleExists, ZhasRole
+- **Components V2**: ZmessageV2, Zcontainer, Zsection, ZtextDisplay, ZselectV2, ZbuttonV2, ZsendV2, ZeditV2
+- **Scheduling**: ZscheduleCron, ZscheduleEvery, ZscheduleOnce, ZschedulePause, ZscheduleResume, ZscheduleCancel
+- **Variables**: ZsetUserVar, ZgetUserVar, ZsetServerVar, Zleaderboard, ZuserRank
+- **Triggers**: 57 events such as onMessage, onMemberJoin, onSchedule, onPresenceUpdate and onEntitlementCreate
 
-...and **32+ more** — see the [full function reference](https://zbrlang.org/docs).
+...and **696 functions in total** — see the [full function reference](https://zbrlang.org/docs).
+
+## Checking your commands
+
+Run `zbr --validate` to check every command in your `commands/` folder without starting the bot. It reports unknown functions with a "did you mean" suggestion, wrong argument counts, and plain words such as `ping` that need a `Z` to run.
 
 ## Example commands
 
