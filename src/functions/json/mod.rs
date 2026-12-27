@@ -9,6 +9,7 @@ pub mod jsonArrayPop;
 pub mod jsonArrayReverse;
 pub mod jsonArrayShift;
 pub mod jsonArraySort;
+pub mod jsonArrayUnique;
 pub mod jsonArrayUnshift;
 pub mod jsonClear;
 pub mod jsonExists;
