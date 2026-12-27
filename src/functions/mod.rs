@@ -2637,6 +2637,558 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
         },
     );
     registry.insert(
+        "jsonArrayChunk".to_string(),
+        FnMeta {
+            func: json::jsonArrayChunk::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayContains".to_string(),
+        FnMeta {
+            func: json::jsonArrayContains::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayFilter".to_string(),
+        FnMeta {
+            func: json::jsonArrayFilter::run,
+            min_args: 3,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayFind".to_string(),
+        FnMeta {
+            func: json::jsonArrayFind::run,
+            min_args: 3,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayFindIndex".to_string(),
+        FnMeta {
+            func: json::jsonArrayFindIndex::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayFlatten".to_string(),
+        FnMeta {
+            func: json::jsonArrayFlatten::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayInsert".to_string(),
+        FnMeta {
+            func: json::jsonArrayInsert::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayMax".to_string(),
+        FnMeta {
+            func: json::jsonArrayMax::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayMin".to_string(),
+        FnMeta {
+            func: json::jsonArrayMin::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArraySum".to_string(),
+        FnMeta {
+            func: json::jsonArraySum::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayRandom".to_string(),
+        FnMeta {
+            func: json::jsonArrayRandom::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayRemove".to_string(),
+        FnMeta {
+            func: json::jsonArrayRemove::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayShuffle".to_string(),
+        FnMeta {
+            func: json::jsonArrayShuffle::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArraySlice".to_string(),
+        FnMeta {
+            func: json::jsonArraySlice::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayUpdate".to_string(),
+        FnMeta {
+            func: json::jsonArrayUpdate::run,
+            min_args: 3,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonArrayUpsert".to_string(),
+        FnMeta {
+            func: json::jsonArrayUpsert::run,
+            min_args: 3,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonKeys".to_string(),
+        FnMeta {
+            func: json::jsonKeys::run,
+            min_args: 0,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonValues".to_string(),
+        FnMeta {
+            func: json::jsonValues::run,
+            min_args: 0,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonLength".to_string(),
+        FnMeta {
+            func: json::jsonLength::run,
+            min_args: 0,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonType".to_string(),
+        FnMeta {
+            func: json::jsonType::run,
+            min_args: 0,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "jsonValidate".to_string(),
+        FnMeta {
+            func: json::jsonValidate::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "jsonQuery".to_string(),
+        FnMeta {
+            func: json::jsonQuery::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "average".to_string(),
+        FnMeta {
+            func: math::average::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "median".to_string(),
+        FnMeta {
+            func: math::median::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "variance".to_string(),
+        FnMeta {
+            func: math::variance::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "stddev".to_string(),
+        FnMeta {
+            func: math::stddev::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "sine".to_string(),
+        FnMeta {
+            func: math::sine::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "cosine".to_string(),
+        FnMeta {
+            func: math::cosine::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "tangent".to_string(),
+        FnMeta {
+            func: math::tangent::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "degrees".to_string(),
+        FnMeta {
+            func: math::degrees::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "radians".to_string(),
+        FnMeta {
+            func: math::radians::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "exp".to_string(),
+        FnMeta {
+            func: math::exp::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "log10".to_string(),
+        FnMeta {
+            func: math::log10::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "logarithm".to_string(),
+        FnMeta {
+            func: math::logarithm::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "mathConstant".to_string(),
+        FnMeta {
+            func: math::mathConstant::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "sign".to_string(),
+        FnMeta {
+            func: math::sign::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "fibonacci".to_string(),
+        FnMeta {
+            func: math::fibonacci::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "combinations".to_string(),
+        FnMeta {
+            func: math::combinations::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "permutations".to_string(),
+        FnMeta {
+            func: math::permutations::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "digitSum".to_string(),
+        FnMeta {
+            func: math::digitSum::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "distance2D".to_string(),
+        FnMeta {
+            func: math::distance2D::run,
+            min_args: 4,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "formatExponential".to_string(),
+        FnMeta {
+            func: math::formatExponential::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "toBinary".to_string(),
+        FnMeta {
+            func: math::toBinary::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "fromBinary".to_string(),
+        FnMeta {
+            func: math::fromBinary::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isPrime".to_string(),
+        FnMeta {
+            func: math::isPrime::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "mapRange".to_string(),
+        FnMeta {
+            func: math::mapRange::run,
+            min_args: 5,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "numberToWords".to_string(),
+        FnMeta {
+            func: math::numberToWords::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "randomNormal".to_string(),
+        FnMeta {
+            func: math::randomNormal::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "unitConvert".to_string(),
+        FnMeta {
+            func: math::unitConvert::run,
+            min_args: 3,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "currencyFormat".to_string(),
+        FnMeta {
+            func: math::currencyFormat::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "addTime".to_string(),
+        FnMeta {
+            func: time::addTime::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "subtractTime".to_string(),
+        FnMeta {
+            func: time::subtractTime::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "ageFrom".to_string(),
+        FnMeta {
+            func: time::ageFrom::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "calendarWeek".to_string(),
+        FnMeta {
+            func: time::calendarWeek::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "weekday".to_string(),
+        FnMeta {
+            func: time::weekday::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "countdownText".to_string(),
+        FnMeta {
+            func: time::countdownText::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "daysInMonth".to_string(),
+        FnMeta {
+            func: time::daysInMonth::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "discordTimestamp".to_string(),
+        FnMeta {
+            func: time::discordTimestamp::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "startOfDay".to_string(),
+        FnMeta {
+            func: time::startOfDay::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "endOfDay".to_string(),
+        FnMeta {
+            func: time::endOfDay::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "startOfWeek".to_string(),
+        FnMeta {
+            func: time::startOfWeek::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "isLeapYear".to_string(),
+        FnMeta {
+            func: time::isLeapYear::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isWeekend".to_string(),
+        FnMeta {
+            func: time::isWeekend::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "parseDate".to_string(),
+        FnMeta {
+            func: time::parseDate::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "parseDuration".to_string(),
+        FnMeta {
+            func: time::parseDuration::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "timeUntil".to_string(),
+        FnMeta {
+            func: time::timeUntil::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "timezoneConvert".to_string(),
+        FnMeta {
+            func: time::timezoneConvert::run,
+            min_args: 3,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "timezoneOffset".to_string(),
+        FnMeta {
+            func: time::timezoneOffset::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "toOrdinal".to_string(),
+        FnMeta {
+            func: time::toOrdinal::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
         "userStatus".to_string(),
         FnMeta {
             func: users::userStatus::run,
