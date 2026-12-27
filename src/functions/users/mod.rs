@@ -6,6 +6,7 @@ pub mod isBooster;
 pub mod isBot;
 pub mod isModerator;
 pub mod isUserDMEnabled;
+pub mod userActivity;
 pub mod userAvatar;
 pub mod userBadge;
 pub mod userBanner;
