@@ -196,3 +196,73 @@ pub fn levenshtein(a: &[char], b: &[char]) -> usize {
     }
     previous[b.len()]
 }
+
+pub fn num(args: &[String], i: usize, name: &str) -> Result<f64, String> {
+    let raw = match args.get(i) {
+        Some(s) if !s.trim().is_empty() => s.trim(),
+        _ => return Err(crate::error_messages::required(i + 1, name)),
+    };
+    match raw.parse::<f64>() {
+        Ok(v) if v.is_finite() => Ok(v),
+        _ => Err(crate::error_messages::expected_number(i + 1, name, raw)),
+    }
+}
+
+pub fn nums_from(args: &[String], from: usize, name: &str) -> Result<Vec<f64>, String> {
+    let mut out = Vec::new();
+    for (i, s) in args.iter().enumerate().skip(from) {
+        if s.trim().is_empty() {
+            continue;
+        }
+        out.push(num(args, i, name)?);
+    }
+    if out.is_empty() {
+        return Err(crate::error_messages::required(from + 1, name));
+    }
+    Ok(out)
+}
+
+pub fn keys_from(args: &[String], from: usize) -> Vec<String> {
+    args.iter()
+        .skip(from)
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .collect()
+}
+
+pub fn show(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::String(s) => s.clone(),
+        serde_json::Value::Null => String::new(),
+        other => other.to_string(),
+    }
+}
+
+#[macro_export]
+macro_rules! tryf {
+    ($name:expr, $e:expr) => {
+        match $e {
+            Ok(v) => v,
+            Err(m) => return $crate::context::FnOutput::error($name, m),
+        }
+    };
+}
+
+pub fn tz_arg(
+    args: &[String],
+    i: usize,
+    ctx: &crate::context::DiscordContext,
+) -> Result<chrono_tz::Tz, String> {
+    match args.get(i) {
+        Some(s) if !s.trim().is_empty() => s.trim().parse::<chrono_tz::Tz>().map_err(|_| {
+            format!(
+                "unknown timezone \"{}\", use a name like Asia/Tokyo or UTC",
+                s.trim()
+            )
+        }),
+        _ => {
+            let now = crate::functions::time::helpers::now(ctx);
+            Ok(now.timezone())
+        }
+    }
+}
