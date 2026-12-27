@@ -1018,6 +1018,75 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    async fn slugify_makes_url_friendly_text() {
+        assert_eq!(
+            run("Zslugify{Hello, World! It's Ünïcode}"),
+            "hello-world-it-s-unicode"
+        );
+        assert_eq!(run("Zslugify{  A  B  ;_}"), "a_b");
+        assert_eq!(run("Zslugify{日本語}"), "");
+        assert!(run("Zslugify{}").starts_with("error:"));
+        assert!(run("Zslugify{a;toolongsep}").starts_with("error:"));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn json_arrays_can_drop_duplicates() {
+        let context = ctx();
+        let go = |line: &str| run_in(context.clone(), line);
+        assert_eq!(
+            go("ZjsonParse{{\"a\":[1,2,2,\"x\",\"x\",3,1],\"b\":5}}"),
+            ""
+        );
+        assert_eq!(go("ZjsonArrayUnique{a}"), "");
+        assert_eq!(go("ZjsonGet{a}"), "[1,2,\"x\",3]");
+        assert!(go("ZjsonArrayUnique{b}").starts_with("error:"));
+        assert!(go("ZjsonArrayUnique{missing}").starts_with("error:"));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn leaderboard_ranks_numeric_values() {
+        let path =
+            std::env::temp_dir().join(format!("zbr-leaderboard-test-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        std::env::set_var("DATABASE_URL", format!("sqlite:{}", path.display()));
+        let mut context = ctx();
+        context.db = Some(Arc::new(crate::db::connect().await));
+        let go = |line: &str| run_in(context.clone(), line);
+
+        for (user, xp) in [
+            ("10", "50"),
+            ("11", "120"),
+            ("12", "75"),
+            ("13", "not a number"),
+        ] {
+            assert_eq!(go(&format!("ZsetUserVar{{xp;{xp};{user}}}")), "");
+        }
+        let top = go("Zleaderboard{xp;2}");
+        assert_eq!(
+            top,
+            r#"[{"rank":1,"userID":"11","value":120},{"rank":2,"userID":"12","value":75}]"#
+        );
+        assert_eq!(go("ZuserRank{xp;10}"), "3");
+        assert_eq!(go("ZuserRank{xp;13}"), "0");
+        assert_eq!(go("ZuserRank{xp;999}"), "0");
+        assert_eq!(go("Zleaderboard{nothing}"), "[]");
+        assert!(go("Zleaderboard{xp;0}").starts_with("error:"));
+        assert!(go("Zleaderboard{xp;101}").starts_with("error:"));
+        assert!(go("Zleaderboard{xp;many}").starts_with("error:"));
+        assert!(go("Zleaderboard{}").starts_with("error:"));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn user_activity_and_entitlement_check_their_input() {
+        assert!(run("ZuserActivity{abc}").starts_with("error:"));
+        assert!(run("ZuserActivity{1;color}").starts_with("error:"));
+        assert_eq!(run("ZuserActivity{1;state}"), "");
+        assert!(run("ZhasEntitlement{abc}").starts_with("error:"));
+        assert!(run("ZhasEntitlement{1;abc}").starts_with("error:"));
+        assert!(run("ZhasEntitlement{1}").starts_with("error:"));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
     async fn bad_input_gives_an_error_instead_of_a_panic() {
         for line in [
             "ZserverName{0}",
@@ -1254,5 +1323,203 @@ mod tests {
         assert_eq!(run("Zgcd{12;18}"), "6");
         assert_eq!(run("Zlcm{4;6}"), "12");
         assert_eq!(run("ZtimeDiff{10;4}"), "6");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn text_and_list_helpers_work() {
+        let cases: Vec<(&str, &str)> = vec![
+            ("Zacronym{Portable Network Graphics}", "PNG"),
+            ("Zacronym{}", "ERR"),
+            ("ZbinaryToText{01001000 01101001}", "Hi"),
+            ("ZbinaryToText{0100}", "ERR"),
+            ("ZbinaryToText{abcdefgh}", "ERR"),
+            ("Zcapitalize{hello world}", "Hello world"),
+            ("Zcapitalize{}", "ERR"),
+            ("ZcenterText{ab;6;*}", "**ab**"),
+            ("ZcenterText{abc;6;-}", "-abc--"),
+            ("ZcenterText{abc;2}", "abc"),
+            ("ZcenterText{abc;0}", "ERR"),
+            ("ZcontainsAll{Hello World;hello;WORLD}", "true"),
+            ("ZcontainsAll{Hello;hello;bye}", "false"),
+            ("ZcontainsAll{Hello}", "ERR"),
+            ("ZcontainsAny{Hello;bye;ELL}", "true"),
+            ("ZcontainsAny{Hello;bye}", "false"),
+            ("ZcontainsAny{Hello}", "ERR"),
+            ("ZcountOccurrences{banana;an}", "2"),
+            ("ZcountOccurrences{banana;x}", "0"),
+            ("ZcountOccurrences{banana}", "ERR"),
+            ("ZcountURLs{see https://a.com and http://b.org/x.}", "2"),
+            ("ZcountURLs{nothing}", "0"),
+            ("ZescapeMarkdown{*hi* _there_}", "\\*hi\\* \\_there\\_"),
+            ("ZescapeMarkdown{# title}", "\\# title"),
+            ("ZescapeMarkdown{a-b}", "a-b"),
+            ("ZescapeRegex{a.b*c}", "a\\.b\\*c"),
+            ("ZextractID{<@123456789012345678>}", "123456789012345678"),
+            ("ZextractID{<@&987654321098765432>}", "987654321098765432"),
+            ("ZextractID{hello}", ""),
+            ("ZextractURLs{a https://x.io b http://y.dev/z.;|}", "https://x.io|http://y.dev/z"),
+            ("ZextractURLs{https://x.io http://y.dev}", "https://x.io,http://y.dev"),
+            ("ZextractURLs{none}", ""),
+            ("ZfindNumbers{a1 b-2.5 c30;/}", "1/-2.5/30"),
+            ("ZfindNumbers{none}", ""),
+            ("Zmorse{SOS}", "... --- ..."),
+            ("Zmorse{hi you}", ".... .. / -.-- --- ..-"),
+            ("ZfromMorse{... --- ...}", "sos"),
+            ("ZfromMorse{.... .. / -.-- --- ..-}", "hi you"),
+            ("ZfromMorse{......}", "?"),
+            ("Zhash{md5;abc}", "900150983cd24fb0d6963f7d28e17f72"),
+            ("Zhash{sha256;abc}", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
+            ("Zhash{sha512;abc}", "PRE:ddaf35a193617aba"),
+            ("Zhash{sha256;The quick brown fox jumps over the lazy dog;key}", "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"),
+            ("Zhash{md5;The quick brown fox jumps over the lazy dog;key}", "80070713463e7749b90c2dc24911e275"),
+            ("Zhash{sha1;abc}", "ERR"),
+            ("Zhash{md5}", "ERR"),
+            ("ZhtmlEscape{<a href=\"x\">Tom & 'Jerry'</a>}", "&lt;a href=&quot;x&quot;&gt;Tom &amp; &#39;Jerry&#39;&lt;/a&gt;"),
+            ("ZhtmlUnescape{&lt\\;b&gt\\; &amp\\; &#65\\; &#x42\\; &nope\\;}", "<b> & A B &nope;"),
+            ("ZisAlpha{Hello}", "true"),
+            ("ZisAlpha{Hi5}", "false"),
+            ("ZisAlpha{}", "false"),
+            ("ZisLower{hello1}", "true"),
+            ("ZisLower{Hello}", "false"),
+            ("ZisLower{123}", "false"),
+            ("ZisUpper{HELLO 1}", "true"),
+            ("ZisUpper{Hello}", "false"),
+            ("ZisUpper{123}", "false"),
+            ("ZisNumeric{12345}", "true"),
+            ("ZisNumeric{12.5}", "false"),
+            ("ZisNumeric{}", "false"),
+            ("ZisPalindrome{A man, a plan, a canal: Panama}", "true"),
+            ("ZisPalindrome{hello}", "false"),
+            ("ZisPalindrome{}", "false"),
+            ("ZisUUID{123e4567-e89b-12d3-a456-426614174000}", "true"),
+            ("ZisUUID{nope}", "false"),
+            ("ZisUUID{123e4567e89b12d3a456426614174000}", "false"),
+            ("ZisValidURL{https://example.com/a?b=1}", "true"),
+            ("ZisValidURL{http://example.com;true}", "false"),
+            ("ZisValidURL{example.com}", "false"),
+            ("ZisValidURL{https://localhost}", "false"),
+            ("ZisValidURL{http://127.0.0.1:8080}", "true"),
+            ("ZisValidURL{https://a b.com}", "false"),
+            ("ZisValidURL{}", "false"),
+            ("ZjumpLink{1;2;3}", "https://discord.com/channels/1/2/3"),
+            ("ZjumpLink{@me;2;3}", "https://discord.com/channels/@me/2/3"),
+            ("ZjumpLink{x;2;3}", "ERR"),
+            ("ZjumpLink{1;2}", "ERR"),
+            ("ZleetSpeak{Elite Test}", "3l173 7357"),
+            ("ZletterEmojis{ab}", "🇦 🇧"),
+            ("ZletterEmojis{5}", "5️⃣"),
+            ("Zlevenshtein{kitten;sitting}", "3"),
+            ("Zlevenshtein{same;same}", "0"),
+            ("Zlevenshtein{a}", "ERR"),
+            ("Zmention{123456789012345678}", "<@123456789012345678>"),
+            ("Zmention{123456789012345678;role}", "<@&123456789012345678>"),
+            ("Zmention{123456789012345678;channel}", "<#123456789012345678>"),
+            ("Zmention{abc}", "ERR"),
+            ("Zmention{1;thing}", "ERR"),
+            ("ZnthWord{one two three;2}", "two"),
+            ("ZnthWord{one two three;-1}", "three"),
+            ("ZnthWord{one two three;9}", ""),
+            ("ZnthWord{one two three;-9}", ""),
+            ("ZnthWord{one;0}", "ERR"),
+            ("ZparseEmoji{hi <a:party:123456789012345678>}", "PRE:{"),
+            ("ZparseEmoji{plain}", ""),
+            ("ZremoveAccents{Crème Brûlée à la façon}", "Creme Brulee a la facon"),
+            ("ZremoveEmojis{hi 😀 there <:x:123456789012345678>!}", "hi  there !"),
+            ("Zrot13{Hello}", "Uryyb"),
+            ("Zrot13{Uryyb}", "Hello"),
+            ("Zsentences{Hi there. How are you? Fine!}", "3"),
+            ("Zsentences{no end}", "1"),
+            ("Zsentences{}", "ERR"),
+            ("Zsimilarity{kitten;sitting}", "57.14"),
+            ("Zsimilarity{same;same}", "100"),
+            ("Zsimilarity{a;b}", "0"),
+            ("ZstripMarkdown{**bold** _it_ ~~x~~ ||s|| `c` [link](https://a.b)}", "bold it x s c link"),
+            ("ZstripMarkdown{snake_case_name}", "snake_case_name"),
+            ("ZstripMarkdown{> quote}", "quote"),
+            ("ZswapCase{Hello World}", "hELLO wORLD"),
+            ("ZtextBetween{a [b] c;[;]}", "b"),
+            ("ZtextBetween{a [b c;[;]}", ""),
+            ("ZtextBetween{abc;x;y}", ""),
+            ("ZtextBetween{abc;a}", "ERR"),
+            ("ZtextToBinary{Hi}", "01001000 01101001"),
+            ("ZtruncateWords{one two three four;2}", "one two..."),
+            ("ZtruncateWords{one two three four;2;~}", "one two~"),
+            ("ZtruncateWords{one two three four;10}", "one two three four"),
+            ("ZtruncateWords{one;0}", "ERR"),
+            ("ZurlDecode{a%20b%26c%2F%C3%A9}", "a b&c/é"),
+            ("ZurlDecode{100%}", "100%"),
+            ("ZurlDecode{%zz}", "%zz"),
+            ("ZurlEncode{a b&c/é}", "a%20b%26c%2F%C3%A9"),
+            ("ZurlEncode{safe-text_1.~}", "safe-text_1.~"),
+            ("ZvowelCount{Education é}", "6"),
+            ("ZvowelCount{rhythm}", "0"),
+            ("ZwrapText{the quick brown fox;10}", "the quick\nbrown fox"),
+            ("ZwrapText{abcdefghij;4}", "abcd\nefgh\nij"),
+            ("ZwrapText{a;1}", "ERR"),
+            ("Zzalgo{hi}", "PRE:h"),
+            ("Zzalgo{}", "ERR"),
+            ("ZlistAverage{1,2,3,4}", "2.5"),
+            ("ZlistAverage{1|2|6;|}", "3"),
+            ("ZlistAverage{a,b}", "ERR"),
+            ("ZlistAverage{}", "ERR"),
+            ("ZlistSum{1,2,3.5}", "6.5"),
+            ("ZlistSum{}", "0"),
+            ("ZlistSum{1,x}", "ERR"),
+            ("ZlistMin{4,2,9}", "2"),
+            ("ZlistMin{}", "ERR"),
+            ("ZlistMax{4,2,9}", "9"),
+            ("ZlistMax{}", "ERR"),
+            ("ZlistChunk{a,b,c,d,e;2}", "[[\"a\",\"b\"],[\"c\",\"d\"],[\"e\"]]"),
+            ("ZlistChunk{a,b;0}", "ERR"),
+            ("ZlistChunk{;2}", "[]"),
+            ("ZlistContains{a,b,c;b}", "true"),
+            ("ZlistContains{a,b,c;d}", "false"),
+            ("ZlistContains{a,b,c}", "ERR"),
+            ("ZlistIndexOf{a,b,c;c}", "3"),
+            ("ZlistIndexOf{a,b,c;z}", "-1"),
+            ("ZlistInsert{a,c;2;b}", "a,b,c"),
+            ("ZlistInsert{a,c;3;d}", "a,c,d"),
+            ("ZlistInsert{a,c;9;x}", "ERR"),
+            ("ZlistInsert{;1;x}", "x"),
+            ("ZlistRemove{a,b,a,c;a}", "b,c"),
+            ("ZlistRemove{a;a}", ""),
+            ("ZlistSample{x}", "x"),
+            ("ZlistSample{}", ""),
+            ("ZlistSample{a,b}", "ONEOF:a|b"),
+            ("ZlistSlice{a,b,c,d;2;3}", "b,c"),
+            ("ZlistSlice{a,b,c,d;3}", "c,d"),
+            ("ZlistSlice{a,b;5}", ""),
+            ("ZlistSlice{a,b;2;1}", ""),
+            ("ZlistSlice{a,b;0}", "ERR"),
+            ("ZlistSort{pear,Apple,fig}", "Apple,fig,pear"),
+            ("ZlistSort{10,9,100;,;desc}", "100,10,9"),
+            ("ZlistSort{10,9,100}", "9,10,100"),
+            ("ZlistSort{a;,;up}", "ERR"),
+            ("ZlistSort{}", ""),
+            ("ZlistUnique{a,b,a,c,b}", "a,b,c"),
+            ("ZlistUnique{}", ""),
+            ("ZlistUnique{a|b|a;|}", "a|b"),
+            ("ZlistDifference{a,b,c,b;b}", "a,c"),
+            ("ZlistDifference{a;a}", ""),
+            ("ZlistIntersection{a,b,c,a;a,c,d}", "a,c"),
+            ("ZlistIntersection{a;b}", ""),
+        ];
+        let mut failures = Vec::new();
+        for (line, want) in cases {
+            let got = run(line);
+            let good = if want == "ERR" {
+                got.starts_with("error:")
+            } else if let Some(prefix) = want.strip_prefix("PRE:") {
+                got.starts_with(prefix)
+            } else if let Some(options) = want.strip_prefix("ONEOF:") {
+                options.split('|').any(|option| option == got)
+            } else {
+                got == want
+            };
+            if !good {
+                failures.push(format!("{line} => {got:?} (wanted {want:?})"));
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
 }
