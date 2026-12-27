@@ -1,6 +1,7 @@
 #![allow(non_snake_case)]
 
 pub mod actions;
+pub mod argtools;
 pub mod audit;
 pub mod blacklists;
 pub mod bot;
@@ -2089,6 +2090,550 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
             func: users::displayName::run,
             min_args: 0,
             max_args: 2,
+        },
+    );
+    registry.insert(
+        "userActivity".to_string(),
+        FnMeta {
+            func: users::userActivity::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "slugify".to_string(),
+        FnMeta {
+            func: string::slugify::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "jsonArrayUnique".to_string(),
+        FnMeta {
+            func: json::jsonArrayUnique::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "leaderboard".to_string(),
+        FnMeta {
+            func: variables::leaderboard::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "userRank".to_string(),
+        FnMeta {
+            func: variables::userRank::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "hasEntitlement".to_string(),
+        FnMeta {
+            func: utility::hasEntitlement::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "acronym".to_string(),
+        FnMeta {
+            func: string::acronym::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "binaryToText".to_string(),
+        FnMeta {
+            func: string::binaryToText::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "capitalize".to_string(),
+        FnMeta {
+            func: string::capitalize::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "centerText".to_string(),
+        FnMeta {
+            func: string::centerText::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "containsAll".to_string(),
+        FnMeta {
+            func: string::containsAll::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "containsAny".to_string(),
+        FnMeta {
+            func: string::containsAny::run,
+            min_args: 2,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "countOccurrences".to_string(),
+        FnMeta {
+            func: string::countOccurrences::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "countURLs".to_string(),
+        FnMeta {
+            func: string::countURLs::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "escapeMarkdown".to_string(),
+        FnMeta {
+            func: string::escapeMarkdown::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "escapeRegex".to_string(),
+        FnMeta {
+            func: string::escapeRegex::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "extractID".to_string(),
+        FnMeta {
+            func: string::extractID::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "extractURLs".to_string(),
+        FnMeta {
+            func: string::extractURLs::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "findNumbers".to_string(),
+        FnMeta {
+            func: string::findNumbers::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "morse".to_string(),
+        FnMeta {
+            func: string::morse::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "fromMorse".to_string(),
+        FnMeta {
+            func: string::fromMorse::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "hash".to_string(),
+        FnMeta {
+            func: string::hash::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "htmlEscape".to_string(),
+        FnMeta {
+            func: string::htmlEscape::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "htmlUnescape".to_string(),
+        FnMeta {
+            func: string::htmlUnescape::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isAlpha".to_string(),
+        FnMeta {
+            func: string::isAlpha::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isLower".to_string(),
+        FnMeta {
+            func: string::isLower::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isUpper".to_string(),
+        FnMeta {
+            func: string::isUpper::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isNumeric".to_string(),
+        FnMeta {
+            func: string::isNumeric::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isPalindrome".to_string(),
+        FnMeta {
+            func: string::isPalindrome::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isUUID".to_string(),
+        FnMeta {
+            func: string::isUUID::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isValidURL".to_string(),
+        FnMeta {
+            func: string::isValidURL::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "jumpLink".to_string(),
+        FnMeta {
+            func: string::jumpLink::run,
+            min_args: 3,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "leetSpeak".to_string(),
+        FnMeta {
+            func: string::leetSpeak::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "letterEmojis".to_string(),
+        FnMeta {
+            func: string::letterEmojis::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "levenshtein".to_string(),
+        FnMeta {
+            func: string::levenshtein::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "mention".to_string(),
+        FnMeta {
+            func: string::mention::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "nthWord".to_string(),
+        FnMeta {
+            func: string::nthWord::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "parseEmoji".to_string(),
+        FnMeta {
+            func: string::parseEmoji::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "removeAccents".to_string(),
+        FnMeta {
+            func: string::removeAccents::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "removeEmojis".to_string(),
+        FnMeta {
+            func: string::removeEmojis::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "rot13".to_string(),
+        FnMeta {
+            func: string::rot13::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "sentences".to_string(),
+        FnMeta {
+            func: string::sentences::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "similarity".to_string(),
+        FnMeta {
+            func: string::similarity::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "stripMarkdown".to_string(),
+        FnMeta {
+            func: string::stripMarkdown::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "swapCase".to_string(),
+        FnMeta {
+            func: string::swapCase::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "textBetween".to_string(),
+        FnMeta {
+            func: string::textBetween::run,
+            min_args: 3,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "textToBinary".to_string(),
+        FnMeta {
+            func: string::textToBinary::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "truncateWords".to_string(),
+        FnMeta {
+            func: string::truncateWords::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "urlDecode".to_string(),
+        FnMeta {
+            func: string::urlDecode::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "urlEncode".to_string(),
+        FnMeta {
+            func: string::urlEncode::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "vowelCount".to_string(),
+        FnMeta {
+            func: string::vowelCount::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "wrapText".to_string(),
+        FnMeta {
+            func: string::wrapText::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "zalgo".to_string(),
+        FnMeta {
+            func: string::zalgo::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "listAverage".to_string(),
+        FnMeta {
+            func: textsplit::listAverage::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "listSum".to_string(),
+        FnMeta {
+            func: textsplit::listSum::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "listMin".to_string(),
+        FnMeta {
+            func: textsplit::listMin::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "listMax".to_string(),
+        FnMeta {
+            func: textsplit::listMax::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "listChunk".to_string(),
+        FnMeta {
+            func: textsplit::listChunk::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "listContains".to_string(),
+        FnMeta {
+            func: textsplit::listContains::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "listIndexOf".to_string(),
+        FnMeta {
+            func: textsplit::listIndexOf::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "listInsert".to_string(),
+        FnMeta {
+            func: textsplit::listInsert::run,
+            min_args: 3,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "listRemove".to_string(),
+        FnMeta {
+            func: textsplit::listRemove::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "listSample".to_string(),
+        FnMeta {
+            func: textsplit::listSample::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "listSlice".to_string(),
+        FnMeta {
+            func: textsplit::listSlice::run,
+            min_args: 2,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "listSort".to_string(),
+        FnMeta {
+            func: textsplit::listSort::run,
+            min_args: 0,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "listUnique".to_string(),
+        FnMeta {
+            func: textsplit::listUnique::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "listDifference".to_string(),
+        FnMeta {
+            func: textsplit::listDifference::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "listIntersection".to_string(),
+        FnMeta {
+            func: textsplit::listIntersection::run,
+            min_args: 2,
+            max_args: 3,
         },
     );
     registry.insert(
