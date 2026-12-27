@@ -143,7 +143,7 @@ Lines starting with `//` are comments.
 - **Variables**: ZsetUserVar, ZgetUserVar, ZsetServerVar, Zleaderboard, ZuserRank
 - **Triggers**: 57 events such as onMessage, onMemberJoin, onSchedule, onPresenceUpdate and onEntitlementCreate
 
-...and **696 functions in total** — see the [full function reference](https://zbrlang.org/docs).
+...and **765 functions in total** — see the [full function reference](https://zbrlang.org/docs).
 
 ## Checking your commands
 

@@ -2,6 +2,22 @@
 
 All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.org/docs/changelog) website.
 
+## v1.12.0 - JSON, Math & Time Helpers
+
+This release adds 69 functions for working with JSON arrays, doing maths and handling dates and times.
+
+### New Functions
+
+- **JSON arrays**: `ZjsonArrayFilter{field;operator;value;key;...}`, `ZjsonArrayFind`, `ZjsonArrayFindIndex`, `ZjsonArrayUpdate`, `ZjsonArrayUpsert` and `ZjsonArrayRemove` work on arrays of objects. `ZjsonArraySlice`, `ZjsonArrayChunk`, `ZjsonArrayFlatten`, `ZjsonArrayInsert`, `ZjsonArrayShuffle`, `ZjsonArrayContains`, `ZjsonArrayRandom`, `ZjsonArrayMin`, `ZjsonArrayMax` and `ZjsonArraySum` cover the rest.
+- **JSON objects**: `ZjsonKeys`, `ZjsonValues`, `ZjsonLength`, `ZjsonType`, `ZjsonValidate{text}` and `ZjsonQuery{path}`, which reads paths like `users[0].name`.
+- **Statistics**: `Zaverage`, `Zmedian`, `Zvariance` and `Zstddev` take any number of values.
+- **Trigonometry and logs**: `Zsine`, `Zcosine` and `Ztangent` accept radians or degrees. `Zdegrees`, `Zradians`, `Zexp`, `Zlog10`, `Zlogarithm{number;base?}` and `ZmathConstant{name;decimals?}` for pi, e, tau, phi and sqrt2.
+- **Numbers**: `Zsign`, `Zfibonacci`, `ZisPrime`, `ZdigitSum`, `Zcombinations`, `Zpermutations`, `Zdistance2D`, `ZmapRange`, `ZrandomNormal`, `ZtoBinary`, `ZfromBinary`, `ZformatExponential`, `ZnumberToWords` and `ZcurrencyFormat{number;symbol?;decimals?}`.
+- **Units**: `ZunitConvert{value;from;to}` converts length, mass, volume, time, speed, data and temperature.
+- **Time maths**: `ZaddTime` and `ZsubtractTime` take durations like `1h30m`. `ZparseDuration{duration;unit?}` understands `2 days` and `3:50`. `ZparseDate{date;format?;timezone?}` turns text into a timestamp.
+- **Time of day**: `ZstartOfDay`, `ZendOfDay`, `ZstartOfWeek`, `ZtimezoneConvert{datetime;from;to;format?}`, `ZtimezoneOffset`, `ZdaysInMonth`, `ZisLeapYear`, `ZisWeekend`, `ZcalendarWeek` and `Zweekday`.
+- **Discord time**: `ZdiscordTimestamp{timestamp;style?}` makes the `<t:...>` text that shows in each reader's own time zone. `ZcountdownText`, `ZtimeUntil`, `ZageFrom` and `ZtoOrdinal` format what is left.
+
 ## v1.11.0 - Text & List Helpers, Leaderboards & Activities
 
 This release adds 68 functions: 47 text helpers, 15 list helpers, and new functions for leaderboards, activities, entitlements and JSON.

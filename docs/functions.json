@@ -350,6 +350,25 @@
     "example": "ZaddTextInput{name_field;Your Name;short;1;100;true;Enter your name}"
   },
   {
+    "name": "ZaddTime",
+    "description": "Adds a duration such as 1h30m or 2d to a Unix timestamp and returns the new timestamp.",
+    "syntax": "ZaddTime{timestamp;duration}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZaddTime{1700000000;2d}"
+  },
+  {
     "name": "ZaddUserSelect",
     "description": "Adds a user select menu component to the bot's response.",
     "syntax": "ZaddUserSelect{menuID;min?;max?;placeholder?}",
@@ -402,6 +421,20 @@
       }
     ],
     "example": "ZafkTimeout{}"
+  },
+  {
+    "name": "ZageFrom",
+    "description": "Returns how many full years have passed since a Unix timestamp.",
+    "syntax": "ZageFrom{timestamp}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZageFrom{946684800}"
   },
   {
     "name": "Zalias",
@@ -996,6 +1029,20 @@
     "variadic": false,
     "arguments": [],
     "example": "ZautomodRules{}"
+  },
+  {
+    "name": "Zaverage",
+    "description": "Returns the average of the numbers.",
+    "syntax": "Zaverage{number;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zaverage{4;8;15}"
   },
   {
     "name": "Zawait",
@@ -1613,6 +1660,14 @@
       }
     ],
     "example": "Zcalculate{(2 + 3) * 4 ** 2}"
+  },
+  {
+    "name": "ZcalendarWeek",
+    "description": "Returns the current ISO 8601 week number, from 1 to 53, in the time zone set with Ztime.",
+    "syntax": "ZcalendarWeek",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZcalendarWeek"
   },
   {
     "name": "ZcamelCase",
@@ -2241,6 +2296,25 @@
     "example": "ZcolorRole{987654321012345678;#3498DB}"
   },
   {
+    "name": "Zcombinations",
+    "description": "Returns how many ways r items can be chosen from n, when the order does not matter.",
+    "syntax": "Zcombinations{n;r}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "n",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "r",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "Zcombinations{5;2}"
+  },
+  {
     "name": "ZcommandName",
     "description": "Returns the name of the currently executing command, falling back to the trigger string if no command name is set.",
     "syntax": "ZcommandName{}",
@@ -2339,6 +2413,40 @@
       }
     ],
     "example": "Zcooldown{5m;You are on cooldown!}"
+  },
+  {
+    "name": "Zcosine",
+    "description": "Returns the cosine of an angle. The unit is radians or degrees.",
+    "syntax": "Zcosine{angle;unit?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "angle",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "default": "radians"
+      }
+    ],
+    "example": "Zcosine{0}"
+  },
+  {
+    "name": "ZcountdownText",
+    "description": "Returns the time left until a Unix timestamp in words, such as 2d 3h. Returns 0s if it has passed.",
+    "syntax": "ZcountdownText{timestamp}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZcountdownText{1900000000}"
   },
   {
     "name": "ZcountOccurrences",
@@ -2636,6 +2744,32 @@
     "example": "ZcropText{This is a long sentence;15;...}"
   },
   {
+    "name": "ZcurrencyFormat",
+    "description": "Formats a number as money with thousands separators, such as $1,234.50.",
+    "syntax": "ZcurrencyFormat{number;symbol?;decimals?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "symbol",
+        "type": "string",
+        "required": false,
+        "default": "$"
+      },
+      {
+        "name": "decimals",
+        "type": "integer",
+        "required": false,
+        "default": "2"
+      }
+    ],
+    "example": "ZcurrencyFormat{1234.5;\u20ac;2}"
+  },
+  {
     "name": "ZcurrentShard",
     "description": "Returns the shard ID the current guild is on.",
     "syntax": "ZcurrentShard{}",
@@ -2682,6 +2816,25 @@
     "example": "Zday{}"
   },
   {
+    "name": "ZdaysInMonth",
+    "description": "Returns how many days a month has. Without arguments it uses the current month and year.",
+    "syntax": "ZdaysInMonth{month?;year?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "month",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "year",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZdaysInMonth{2;2024}"
+  },
+  {
     "name": "Zdeafen",
     "description": "Server-deafens the specified user so they cannot hear any audio in voice channels.",
     "syntax": "Zdeafen{userID}",
@@ -2716,6 +2869,20 @@
     "variadic": false,
     "arguments": [],
     "example": "Zdefer{}"
+  },
+  {
+    "name": "Zdegrees",
+    "description": "Converts radians to degrees.",
+    "syntax": "Zdegrees{radians}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "radians",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zdegrees{3.14159}"
   },
   {
     "name": "Zdelay",
@@ -2931,6 +3098,40 @@
     "example": "Zdice{}"
   },
   {
+    "name": "ZdigitSum",
+    "description": "Returns the sum of the digits of a whole number.",
+    "syntax": "ZdigitSum{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZdigitSum{1234}"
+  },
+  {
+    "name": "ZdiscordTimestamp",
+    "description": "Returns Discord's time text for a Unix timestamp, which shows in the reader's own time zone. Styles: t, T, d, D, f, F and R for relative.",
+    "syntax": "ZdiscordTimestamp{timestamp;style?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "style",
+        "type": "string",
+        "required": false,
+        "default": "f"
+      }
+    ],
+    "example": "ZdiscordTimestamp{1700000000;R}"
+  },
+  {
     "name": "ZdisplayName",
     "description": "Returns the display name of the command author or specified user; use server for the guild nickname or global for the Discord global name.",
     "syntax": "ZdisplayName{userID?;type?}",
@@ -2950,6 +3151,35 @@
       }
     ],
     "example": "ZdisplayName{123456789012345678;global}"
+  },
+  {
+    "name": "Zdistance2D",
+    "description": "Returns the straight-line distance between two points.",
+    "syntax": "Zdistance2D{x1;y1;x2;y2}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "x1",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "y1",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "x2",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "y2",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zdistance2D{0;0;3;4}"
   },
   {
     "name": "Zdiv",
@@ -3526,6 +3756,25 @@
     "example": "Zenabled{true;This feature is not available right now.}"
   },
   {
+    "name": "ZendOfDay",
+    "description": "Returns the Unix timestamp of the last second of the day. It uses the current time and the Ztime zone unless you pass them.",
+    "syntax": "ZendOfDay{timestamp?;timezone?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "timezone",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZendOfDay{1700000000;UTC}"
+  },
+  {
     "name": "ZendsWith",
     "description": "Returns true if the text ends with the specified suffix.",
     "syntax": "ZendsWith{text;suffix}",
@@ -3798,6 +4047,20 @@
     "example": "ZexecutionTime{}"
   },
   {
+    "name": "Zexp",
+    "description": "Returns e raised to a power.",
+    "syntax": "Zexp{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zexp{1}"
+  },
+  {
     "name": "Zextract",
     "description": "Executes the Zextract function.",
     "syntax": "Zextract{arg1;arg2}",
@@ -3877,6 +4140,20 @@
       }
     ],
     "example": "ZfetchInvite{}"
+  },
+  {
+    "name": "Zfibonacci",
+    "description": "Returns the nth Fibonacci number, where 0 gives 0 and 1 gives 1. Works up to 180.",
+    "syntax": "Zfibonacci{n}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "n",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "Zfibonacci{10}"
   },
   {
     "name": "Zfinancial",
@@ -3994,6 +4271,25 @@
       }
     ],
     "example": "ZforJson{items;ZloopIndex{}: ZloopValue{}}"
+  },
+  {
+    "name": "ZformatExponential",
+    "description": "Writes a number given in exponent form, such as 9.8e3, in full. With digits it writes it in exponent form with that many decimals.",
+    "syntax": "ZformatExponential{number;digits?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "digits",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZformatExponential{9.8e3}"
   },
   {
     "name": "ZforSplit",
@@ -4168,6 +4464,20 @@
       }
     ],
     "example": "ZforwardMessage{123456789012345678;987654321098765432}"
+  },
+  {
+    "name": "ZfromBinary",
+    "description": "Converts binary to a number.",
+    "syntax": "ZfromBinary{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZfromBinary{1010}"
   },
   {
     "name": "ZfromCharCode",
@@ -5460,6 +5770,20 @@
     "example": "ZisInteger{42}"
   },
   {
+    "name": "ZisLeapYear",
+    "description": "Returns true if a year is a leap year. Without a year it uses the current one.",
+    "syntax": "ZisLeapYear{year?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "year",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZisLeapYear{2024}"
+  },
+  {
     "name": "ZisLower",
     "description": "Returns true if the text has letters and none of them are capitals.",
     "syntax": "ZisLower{text?}",
@@ -5614,6 +5938,20 @@
     "example": "ZisPalindrome{A man, a plan, a canal: Panama}"
   },
   {
+    "name": "ZisPrime",
+    "description": "Checks if a whole number is prime.",
+    "syntax": "ZisPrime{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZisPrime{97}"
+  },
+  {
     "name": "ZisSlash",
     "description": "Returns true if the current command was triggered as a slash command, otherwise returns false.",
     "syntax": "ZisSlash{}",
@@ -5720,6 +6058,25 @@
     "example": "ZisValidURL{https://zbrlang.org;true}"
   },
   {
+    "name": "ZisWeekend",
+    "description": "Returns true if the day is a Saturday or Sunday. It uses the current time and the Ztime zone unless you pass them.",
+    "syntax": "ZisWeekend{timestamp?;timezone?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "timezone",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisWeekend{1700345600;UTC}"
+  },
+  {
     "name": "ZjoinSplitText",
     "description": "Joins all elements in the current split text into a single string using the given separator.",
     "syntax": "ZjoinSplitText{separator?}",
@@ -5768,6 +6125,44 @@
     "example": "ZjsonArrayAppend{users;Alice}"
   },
   {
+    "name": "ZjsonArrayChunk",
+    "description": "Splits the array into groups of a given size, so [1,2,3] with size 2 becomes [[1,2],[3]].",
+    "syntax": "ZjsonArrayChunk{size;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "size",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayChunk{2;items}"
+  },
+  {
+    "name": "ZjsonArrayContains",
+    "description": "Returns true if the array holds the value.",
+    "syntax": "ZjsonArrayContains{value;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayContains{admin;roles}"
+  },
+  {
     "name": "ZjsonArrayCount",
     "description": "Returns the number of elements in the array at the specified key path in the working JSON object.",
     "syntax": "ZjsonArrayCount{key;...}",
@@ -5780,6 +6175,102 @@
       }
     ],
     "example": "ZjsonArrayCount{users}"
+  },
+  {
+    "name": "ZjsonArrayFilter",
+    "description": "Returns every object in the array whose field matches, as a JSON array. Operators are ==, !=, >, <, >=, <= and contains.",
+    "syntax": "ZjsonArrayFilter{field;operator;value?;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "field",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "operator",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayFilter{level;>=;5;users}"
+  },
+  {
+    "name": "ZjsonArrayFind",
+    "description": "Finds the first object in the array whose field equals the value and returns one of its other fields.",
+    "syntax": "ZjsonArrayFind{field;value?;resultField;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "field",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "resultField",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayFind{id;2;name;users}"
+  },
+  {
+    "name": "ZjsonArrayFindIndex",
+    "description": "Returns the position of the first object whose field equals the value, counting from 0, or -1 if there is none.",
+    "syntax": "ZjsonArrayFindIndex{field;value?;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "field",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayFindIndex{id;2;users}"
+  },
+  {
+    "name": "ZjsonArrayFlatten",
+    "description": "Flattens one level of nested arrays, so [[1,2],[3]] becomes [1,2,3].",
+    "syntax": "ZjsonArrayFlatten{key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayFlatten{items}"
   },
   {
     "name": "ZjsonArrayIndex",
@@ -5801,6 +6292,58 @@
     "example": "ZjsonArrayIndex{users;Alice}"
   },
   {
+    "name": "ZjsonArrayInsert",
+    "description": "Inserts a value into the array at a position, counting from 0. The other items move along.",
+    "syntax": "ZjsonArrayInsert{index;value?;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "index",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayInsert{1;new;items}"
+  },
+  {
+    "name": "ZjsonArrayMax",
+    "description": "Returns the largest number in the array.",
+    "syntax": "ZjsonArrayMax{key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayMax{scores}"
+  },
+  {
+    "name": "ZjsonArrayMin",
+    "description": "Returns the smallest number in the array.",
+    "syntax": "ZjsonArrayMin{key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayMin{scores}"
+  },
+  {
     "name": "ZjsonArrayPop",
     "description": "Removes and returns the last element of the array at the specified key path in the working JSON object.",
     "syntax": "ZjsonArrayPop{key;...}",
@@ -5813,6 +6356,44 @@
       }
     ],
     "example": "ZjsonArrayPop{users}"
+  },
+  {
+    "name": "ZjsonArrayRandom",
+    "description": "Returns a random item from the array.",
+    "syntax": "ZjsonArrayRandom{key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayRandom{winners}"
+  },
+  {
+    "name": "ZjsonArrayRemove",
+    "description": "Removes the first object in the array whose field equals the value.",
+    "syntax": "ZjsonArrayRemove{field;value?;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "field",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayRemove{id;2;users}"
   },
   {
     "name": "ZjsonArrayReverse",
@@ -5843,6 +6424,44 @@
     "example": "ZjsonArrayShift{users}"
   },
   {
+    "name": "ZjsonArrayShuffle",
+    "description": "Puts the items of the array in a random order.",
+    "syntax": "ZjsonArrayShuffle{key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayShuffle{players}"
+  },
+  {
+    "name": "ZjsonArraySlice",
+    "description": "Keeps only part of the array, from a start position up to but not including the end, counting from 0. Leave the end empty to keep everything after the start.",
+    "syntax": "ZjsonArraySlice{start;end?;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "start",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "end",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArraySlice{0;3;items}"
+  },
+  {
     "name": "ZjsonArraySort",
     "description": "Sorts the array at the specified key path in ascending order, comparing numbers numerically and other values lexicographically.",
     "syntax": "ZjsonArraySort{key;...}",
@@ -5855,6 +6474,20 @@
       }
     ],
     "example": "ZjsonArraySort{scores}"
+  },
+  {
+    "name": "ZjsonArraySum",
+    "description": "Adds up the numbers in the array.",
+    "syntax": "ZjsonArraySum{key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArraySum{scores}"
   },
   {
     "name": "ZjsonArrayUnique",
@@ -5888,6 +6521,69 @@
       }
     ],
     "example": "ZjsonArrayUnshift{users;Alice}"
+  },
+  {
+    "name": "ZjsonArrayUpdate",
+    "description": "Finds the first object whose field equals the value and sets another of its fields to a new value.",
+    "syntax": "ZjsonArrayUpdate{field;value?;setField;newValue?;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "field",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "setField",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "newValue",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayUpdate{id;2;coins;50;users}"
+  },
+  {
+    "name": "ZjsonArrayUpsert",
+    "description": "Replaces the first object whose field equals the value with the given JSON object, or adds it to the end if none matches.",
+    "syntax": "ZjsonArrayUpsert{field;value?;json;key;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "field",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "json",
+        "type": "json",
+        "required": true
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonArrayUpsert{id;2;{\"id\":2,\"coins\":10};users}"
   },
   {
     "name": "ZjsonClear",
@@ -5945,6 +6641,34 @@
     "example": "ZjsonJoinArray{names;, }"
   },
   {
+    "name": "ZjsonKeys",
+    "description": "Returns the keys of the JSON object, sorted alphabetically, as a JSON array. With no key it reads the whole object.",
+    "syntax": "ZjsonKeys{key?;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZjsonKeys{settings}"
+  },
+  {
+    "name": "ZjsonLength",
+    "description": "Returns how many items an array or object has, or how many characters a text has.",
+    "syntax": "ZjsonLength{key?;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZjsonLength{items}"
+  },
+  {
     "name": "ZjsonMerge",
     "description": "Deep-merges a JSON string into the value at the specified key path in the working JSON object. Objects are merged recursively; scalars and arrays overwrite.",
     "syntax": "ZjsonMerge{target;sourceJson}",
@@ -5993,6 +6717,20 @@
     "example": "ZjsonPretty{4}"
   },
   {
+    "name": "ZjsonQuery",
+    "description": "Reads a value from the working JSON object using a path such as users[0].name.",
+    "syntax": "ZjsonQuery{path}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonQuery{users[0].name}"
+  },
+  {
     "name": "ZjsonSet",
     "description": "Sets a value at the specified key path in the working JSON object, automatically inferring the value type.",
     "syntax": "ZjsonSet{key;...;value}",
@@ -6020,6 +6758,20 @@
     "example": "ZjsonStringify{}"
   },
   {
+    "name": "ZjsonType",
+    "description": "Returns the type of a JSON value: object, array, string, number, boolean or null. Returns none if the key does not exist.",
+    "syntax": "ZjsonType{key?;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZjsonType{settings}"
+  },
+  {
     "name": "ZjsonUnset",
     "description": "Removes the key at the specified path from the working JSON object.",
     "syntax": "ZjsonUnset{key;...}",
@@ -6032,6 +6784,34 @@
       }
     ],
     "example": "ZjsonUnset{user;email}"
+  },
+  {
+    "name": "ZjsonValidate",
+    "description": "Returns true if the text is valid JSON.",
+    "syntax": "ZjsonValidate{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZjsonValidate{{\"a\":1}}"
+  },
+  {
+    "name": "ZjsonValues",
+    "description": "Returns the values of the JSON object, in key order, as a JSON array.",
+    "syntax": "ZjsonValues{key?;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZjsonValues{settings}"
   },
   {
     "name": "ZjumpLink",
@@ -6711,6 +7491,39 @@
     "example": "ZlistVar{, }"
   },
   {
+    "name": "Zlog10",
+    "description": "Returns the base 10 logarithm of a positive number.",
+    "syntax": "Zlog10{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zlog10{1000}"
+  },
+  {
+    "name": "Zlogarithm",
+    "description": "Returns the logarithm of a positive number. Without a base it is the natural logarithm.",
+    "syntax": "Zlogarithm{number;base?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "base",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "example": "Zlogarithm{8;2}"
+  },
+  {
     "name": "ZloopIndex",
     "description": "Returns the current 1-based iteration index of the active loop, or 0 if called outside a loop.",
     "syntax": "ZloopIndex{}",
@@ -6768,6 +7581,59 @@
       }
     ],
     "example": "ZlowestRoleWithPerms{manageMessages}"
+  },
+  {
+    "name": "ZmapRange",
+    "description": "Re-scales a number from one range to another.",
+    "syntax": "ZmapRange{value;inMin;inMax;outMin;outMax}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "inMin",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "inMax",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "outMin",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "outMax",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "ZmapRange{5;0;10;0;100}"
+  },
+  {
+    "name": "ZmathConstant",
+    "description": "Returns a math constant: pi, e, tau, phi or sqrt2. Decimals cuts it to a number of decimal places.",
+    "syntax": "ZmathConstant{name;decimals?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "decimals",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZmathConstant{pi;4}"
   },
   {
     "name": "Zmax",
@@ -6835,6 +7701,20 @@
       }
     ],
     "example": "ZmediaItem{https://example.com/a.png;A picture}"
+  },
+  {
+    "name": "Zmedian",
+    "description": "Returns the middle value of the numbers. With an even count it is the average of the two middle ones.",
+    "syntax": "Zmedian{number;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zmedian{3;1;2}"
   },
   {
     "name": "ZmemberFlags",
@@ -7397,6 +8277,20 @@
     "example": "ZnumberSeparator{1000000}"
   },
   {
+    "name": "ZnumberToWords",
+    "description": "Writes a whole number in English words.",
+    "syntax": "ZnumberToWords{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZnumberToWords{1234}"
+  },
+  {
     "name": "ZonboardingDefaultChannels",
     "description": "Returns a comma-separated list of channel IDs members are auto-opted into via onboarding.",
     "syntax": "ZonboardingDefaultChannels{}",
@@ -7843,6 +8737,50 @@
     "example": "ZparentID{1234567890123456789}"
   },
   {
+    "name": "ZparseDate",
+    "description": "Turns a date written as text into a Unix timestamp. Without a format it understands 2024-01-31, 2024-01-31 18:30 and 2024-01-31T18:30:00Z.",
+    "syntax": "ZparseDate{date;format?;timezone?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "date",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "timezone",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZparseDate{2024-01-31 18:30;;UTC}"
+  },
+  {
+    "name": "ZparseDuration",
+    "description": "Turns a duration written as text, such as 1h30m, 2 days or 3:50, into a number of seconds or another unit. The unit is seconds, minutes, hours, days or weeks.",
+    "syntax": "ZparseDuration{duration;unit?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "duration",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "default": "seconds"
+      }
+    ],
+    "example": "ZparseDuration{1h30m;minutes}"
+  },
+  {
     "name": "ZparseEmoji",
     "description": "Finds the first custom emoji in the text and returns its name, ID and whether it is animated as JSON.",
     "syntax": "ZparseEmoji{text}",
@@ -7907,6 +8845,25 @@
       }
     ],
     "example": "ZpermNames{8}"
+  },
+  {
+    "name": "Zpermutations",
+    "description": "Returns how many ways r items can be picked from n, when the order matters.",
+    "syntax": "Zpermutations{n;r}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "n",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "r",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "Zpermutations{5;2}"
   },
   {
     "name": "ZpinList",
@@ -8211,6 +9168,20 @@
     "example": "ZpublishMessage{123456789012345678;987654321098765432}"
   },
   {
+    "name": "Zradians",
+    "description": "Converts degrees to radians.",
+    "syntax": "Zradians{degrees}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "degrees",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zradians{180}"
+  },
+  {
     "name": "ZraidDetect",
     "description": "Returns true if the number of member joins in the guild within the time window meets or exceeds the threshold. Best used inside an onMemberJoin event.",
     "syntax": "ZraidDetect{joinCount;windowSeconds?}",
@@ -8294,6 +9265,25 @@
     "variadic": false,
     "arguments": [],
     "example": "ZrandomMention{}"
+  },
+  {
+    "name": "ZrandomNormal",
+    "description": "Returns a random number that follows a bell curve around the mean.",
+    "syntax": "ZrandomNormal{mean;deviation}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "mean",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "deviation",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "ZrandomNormal{100;15}"
   },
   {
     "name": "ZrandomRoleID",
@@ -10000,6 +10990,20 @@
     "example": "Zsha256{hello}"
   },
   {
+    "name": "Zsign",
+    "description": "Returns -1 for negative numbers, 0 for zero and 1 for positive numbers.",
+    "syntax": "Zsign{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zsign{-5}"
+  },
+  {
     "name": "Zsimilarity",
     "description": "Returns how similar two texts are, from 0 to 100.",
     "syntax": "Zsimilarity{first;second}",
@@ -10017,6 +11021,26 @@
       }
     ],
     "example": "Zsimilarity{kitten;sitting}"
+  },
+  {
+    "name": "Zsine",
+    "description": "Returns the sine of an angle. The unit is radians or degrees.",
+    "syntax": "Zsine{angle;unit?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "angle",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "default": "radians"
+      }
+    ],
+    "example": "Zsine{90;degrees}"
   },
   {
     "name": "Zskus",
@@ -10449,6 +11473,44 @@
     "example": "ZstageTopic{987654321012345678}"
   },
   {
+    "name": "ZstartOfDay",
+    "description": "Returns the Unix timestamp of the start of the day. It uses the current time and the Ztime zone unless you pass them.",
+    "syntax": "ZstartOfDay{timestamp?;timezone?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "timezone",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZstartOfDay{1700000000;UTC}"
+  },
+  {
+    "name": "ZstartOfWeek",
+    "description": "Returns the Unix timestamp of the start of the week, which begins on Monday. It uses the current time and the Ztime zone unless you pass them.",
+    "syntax": "ZstartOfWeek{timestamp?;timezone?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "timezone",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZstartOfWeek{1700000000;UTC}"
+  },
+  {
     "name": "ZstartThread",
     "description": "Creates a new thread in the specified channel, optionally attaching it to an existing message, and returns the thread ID if requested.",
     "syntax": "ZstartThread{name;channelID;messageID?;archiveDuration?;returnID?;private?}",
@@ -10508,6 +11570,20 @@
       }
     ],
     "example": "ZstartsWith{Hello World;Hello}"
+  },
+  {
+    "name": "Zstddev",
+    "description": "Returns the population standard deviation of the numbers.",
+    "syntax": "Zstddev{number;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zstddev{2;4;4;4;5;5;7;9}"
   },
   {
     "name": "ZstickerCount",
@@ -10714,6 +11790,25 @@
     "example": "Zsubstring{Hello World;7;5}"
   },
   {
+    "name": "ZsubtractTime",
+    "description": "Subtracts a duration such as 1h30m or 2d from a Unix timestamp and returns the new timestamp.",
+    "syntax": "ZsubtractTime{timestamp;duration}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZsubtractTime{1700000000;2d}"
+  },
+  {
     "name": "Zsum",
     "description": "Returns the sum of all provided numbers.",
     "syntax": "Zsum{number;...}",
@@ -10814,6 +11909,26 @@
     "variadic": false,
     "arguments": [],
     "example": "ZsystemChannelID{}"
+  },
+  {
+    "name": "Ztangent",
+    "description": "Returns the tangent of an angle. The unit is radians or degrees.",
+    "syntax": "Ztangent{angle;unit?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "angle",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "default": "radians"
+      }
+    ],
+    "example": "Ztangent{45;degrees}"
   },
   {
     "name": "ZtemplateName",
@@ -11234,6 +12349,64 @@
     "example": "Ztimestamp{1}"
   },
   {
+    "name": "ZtimeUntil",
+    "description": "Returns how many seconds are left until a Unix timestamp, or 0 if it has passed.",
+    "syntax": "ZtimeUntil{timestamp}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timestamp",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZtimeUntil{1900000000}"
+  },
+  {
+    "name": "ZtimezoneConvert",
+    "description": "Converts a date and time written in one time zone, such as 2024-01-31 18:30, into another time zone.",
+    "syntax": "ZtimezoneConvert{datetime;from;to;format?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "datetime",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "from",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "required": false,
+        "default": "%Y-%m-%d %H:%M:%S"
+      }
+    ],
+    "example": "ZtimezoneConvert{2024-01-31 18:30;UTC;Asia/Tokyo}"
+  },
+  {
+    "name": "ZtimezoneOffset",
+    "description": "Returns a time zone's current offset from UTC, such as +09:00.",
+    "syntax": "ZtimezoneOffset{timezone}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "timezone",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZtimezoneOffset{Asia/Tokyo}"
+  },
+  {
     "name": "Ztitle",
     "description": "Sets the title text on the specified embed slot.",
     "syntax": "Ztitle{text;index?}",
@@ -11286,6 +12459,34 @@
       }
     ],
     "example": "Ztitlecase{hello world}"
+  },
+  {
+    "name": "ZtoBinary",
+    "description": "Converts a whole number to binary.",
+    "syntax": "ZtoBinary{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZtoBinary{10}"
+  },
+  {
+    "name": "ZtoOrdinal",
+    "description": "Adds an English ordinal ending to a whole number, such as 1st, 2nd, 3rd and 11th.",
+    "syntax": "ZtoOrdinal{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZtoOrdinal{21}"
   },
   {
     "name": "ZtotalShards",
@@ -11427,6 +12628,30 @@
       }
     ],
     "example": "Zundeafen{123456789012345678}"
+  },
+  {
+    "name": "ZunitConvert",
+    "description": "Converts between units of length, mass, volume, time, speed, data and temperature, such as km to mi, lb to kg or c to f.",
+    "syntax": "ZunitConvert{value;from;to}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "from",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZunitConvert{10;km;mi}"
   },
   {
     "name": "Zunmute",
@@ -12086,6 +13311,20 @@
     "example": "ZvarExists{maintenance_mode}"
   },
   {
+    "name": "Zvariance",
+    "description": "Returns the population variance of the numbers.",
+    "syntax": "Zvariance{number;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "Zvariance{2;4;4;4;5;5;7;9}"
+  },
+  {
     "name": "ZvoiceBitrate",
     "description": "Returns the bitrate in kbps of the specified voice channel, defaulting to the author's current voice channel.",
     "syntax": "ZvoiceBitrate{channelID?}",
@@ -12361,6 +13600,14 @@
       }
     ],
     "example": "ZwebhookDelete{https://discord.com/api/webhooks/123456789/abcdeftoken}"
+  },
+  {
+    "name": "Zweekday",
+    "description": "Returns the current day of the week, such as Monday, in the time zone set with Ztime.",
+    "syntax": "Zweekday",
+    "variadic": false,
+    "arguments": [],
+    "example": "Zweekday"
   },
   {
     "name": "ZweightedRandom",

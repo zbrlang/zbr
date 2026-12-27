@@ -1,5 +1,6 @@
 #![allow(non_snake_case)]
 
+pub mod arrayutil;
 pub mod helpers;
 pub mod jsonArray;
 pub mod jsonArrayAppend;
@@ -21,3 +22,25 @@ pub mod jsonPretty;
 pub mod jsonSet;
 pub mod jsonStringify;
 pub mod jsonUnset;
+pub mod jsonArrayChunk;
+pub mod jsonArrayContains;
+pub mod jsonArrayFilter;
+pub mod jsonArrayFind;
+pub mod jsonArrayFindIndex;
+pub mod jsonArrayFlatten;
+pub mod jsonArrayInsert;
+pub mod jsonArrayMax;
+pub mod jsonArrayMin;
+pub mod jsonArraySum;
+pub mod jsonArrayRandom;
+pub mod jsonArrayRemove;
+pub mod jsonArrayShuffle;
+pub mod jsonArraySlice;
+pub mod jsonArrayUpdate;
+pub mod jsonArrayUpsert;
+pub mod jsonKeys;
+pub mod jsonValues;
+pub mod jsonLength;
+pub mod jsonType;
+pub mod jsonValidate;
+pub mod jsonQuery;
