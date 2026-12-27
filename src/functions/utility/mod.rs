@@ -15,6 +15,7 @@ pub mod colorInvert;
 pub mod entropy;
 pub mod formatBytes;
 pub mod fromCharCode;
+pub mod hasEntitlement;
 pub mod hexToHsl;
 pub mod hexToRgb;
 pub mod hslToHex;
