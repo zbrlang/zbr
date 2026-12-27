@@ -201,6 +201,41 @@ pub async fn get_user_var(
     .unwrap_or_default()
 }
 
+pub async fn ranked_user_vars(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+) -> Vec<(String, f64)> {
+    let rows = sqlx::query_as::<_, (String, String)>(
+        "SELECT user_id, value FROM user_vars WHERE bot_id=? AND guild_id=? AND name=?",
+    )
+    .bind(bot_id)
+    .bind(guild_id)
+    .bind(name)
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default();
+
+    let mut ranked: Vec<(String, f64)> = rows
+        .into_iter()
+        .filter_map(|(user, value)| {
+            value
+                .trim()
+                .parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .map(|v| (user, v))
+        })
+        .collect();
+    ranked.sort_by(|a, b| {
+        b.1.partial_cmp(&a.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| a.0.cmp(&b.0))
+    });
+    ranked
+}
+
 pub async fn set_user_var(
     pool: &SqlitePool,
     bot_id: &str,
