@@ -3,5 +3,10 @@
   "version": "1.12.0",
   "os": ["win32"],
   "cpu": ["arm64"],
-  "files": ["zbr-windows-arm64.exe"]
+  "files": ["zbr-windows-arm64.exe"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zbrlang/zbr",
+    "directory": "packages/zbr-windows-arm64"
+  }
 }
