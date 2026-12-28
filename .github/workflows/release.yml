@@ -105,6 +105,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
 
     steps:
       - name: Checkout
@@ -113,8 +114,11 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm
+        run: npm install -g npm@latest
 
       - name: Extract version from tag
         id: tag_version
@@ -134,18 +138,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Diagnose npm auth
-        continue-on-error: true
-        run: |
-          echo "token identity:"
-          npm whoami --registry=https://registry.npmjs.org || echo "  REJECTED - token expired, revoked or truncated"
-          echo "access to main package:"
-          npm access get status @zbrlang/zbr --registry=https://registry.npmjs.org || echo "  NO ACCESS - token scope may not cover @zbrlang"
-          echo "access to platform package:"
-          npm access get status @zbrlang/zbr-darwin-arm64 --registry=https://registry.npmjs.org || echo "  NO ACCESS - token scope may not cover @zbrlang"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
       - name: Update versions and publish platform packages
         run: |
           VERSION=${{ steps.tag_version.outputs.VERSION }}
@@ -155,8 +147,6 @@ jobs:
             npm publish --access public
             cd ../..
           done
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Update main package version and publish
         run: |
@@ -169,8 +159,6 @@ jobs:
           npm pkg set optionalDependencies.@zbrlang/zbr-windows-x64=$VERSION
           npm pkg set optionalDependencies.@zbrlang/zbr-windows-arm64=$VERSION
           npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   rebuild_hf_space:
     name: Rebuild HF Space
