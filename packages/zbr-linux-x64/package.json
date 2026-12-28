@@ -3,5 +3,10 @@
   "version": "1.12.0",
   "os": ["linux"],
   "cpu": ["x64"],
-  "files": ["zbr-linux-x64"]
+  "files": ["zbr-linux-x64"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zbrlang/zbr",
+    "directory": "packages/zbr-linux-x64"
+  }
 }
