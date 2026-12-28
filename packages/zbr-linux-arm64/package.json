@@ -3,5 +3,10 @@
   "version": "1.12.0",
   "os": ["linux", "android"],
   "cpu": ["arm64"],
-  "files": ["zbr-linux-arm64"]
+  "files": ["zbr-linux-arm64"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zbrlang/zbr",
+    "directory": "packages/zbr-linux-arm64"
+  }
 }
