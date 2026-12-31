@@ -225,3 +225,23 @@ pub fn gemini_vision(
         .map(|s| s.to_string())
         .ok_or_else(|| "no text in Gemini response".to_string())
 }
+
+pub fn ask(
+    api_key: &str,
+    system_prompt: &str,
+    prompt: &str,
+    model: &str,
+    max_tokens: u32,
+    temperature: f64,
+) -> Result<String, String> {
+    match detect_provider(api_key)? {
+        AiProvider::Gemini => gemini_chat(
+            api_key,
+            Some(system_prompt),
+            prompt,
+            model,
+            Some(max_tokens),
+            Some(temperature),
+        ),
+    }
+}
