@@ -69,6 +69,7 @@ pub struct Runtime {
     pub context: DiscordContext,
     pub should_reply: bool,
     pub call_depth: usize,
+    pub loop_depth: usize,
     pub started: std::time::Instant,
 }
 
@@ -82,6 +83,7 @@ impl Runtime {
             context,
             should_reply: false,
             call_depth: 0,
+            loop_depth: 0,
             started: std::time::Instant::now(),
         }
     }
@@ -215,6 +217,9 @@ impl Runtime {
                             return Ok(FnOutput::UserError(e));
                         }
                     }
+                    if self.loop_signal_set() {
+                        break;
+                    }
                 }
                 Ok(FnOutput::Text(result))
             }
@@ -262,6 +267,18 @@ impl Runtime {
 
                 if name == "forJson" {
                     return self.evaluate_for_json(args);
+                }
+
+                if name == "forRange" {
+                    return self.evaluate_for_range(args);
+                }
+
+                if name == "whileLoop" {
+                    return self.evaluate_while_loop(args);
+                }
+
+                if name == "switch" {
+                    return self.evaluate_switch(args);
                 }
 
                 if name == "async" {
@@ -520,6 +537,13 @@ impl Runtime {
     /// Runs code N times. ZloopIndex{} returns the current 1-based iteration.
     /// NOTE: nested loops clobber __loop_index/__loop_value of the outer loop.
     fn evaluate_repeat(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
+        self.enter_loop();
+        let result = self.evaluate_repeat_inner(args);
+        self.leave_loop();
+        result
+    }
+
+    fn evaluate_repeat_inner(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
         if args.len() < 2 {
             return Err("Zrepeat - N and code are required".to_string());
         }
@@ -582,6 +606,9 @@ impl Runtime {
                     return Ok(e);
                 }
             }
+            if self.take_loop_signal().as_deref() == Some("break") {
+                break;
+            }
         }
 
         Ok(if output.is_empty() {
@@ -595,6 +622,13 @@ impl Runtime {
     /// Iterates over the current split_text. ZloopIndex{} = position (1-based), ZloopValue{} = element.
     /// NOTE: nested loops clobber __loop_index/__loop_value of the outer loop.
     fn evaluate_for_split(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
+        self.enter_loop();
+        let result = self.evaluate_for_split_inner(args);
+        self.leave_loop();
+        result
+    }
+
+    fn evaluate_for_split_inner(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
         if args.is_empty() {
             return Err("ZforSplit - code is required".to_string());
         }
@@ -641,6 +675,9 @@ impl Runtime {
                     return Ok(e);
                 }
             }
+            if self.take_loop_signal().as_deref() == Some("break") {
+                break;
+            }
         }
 
         Ok(if output.is_empty() {
@@ -655,6 +692,13 @@ impl Runtime {
     /// ZloopIndex{} = position (1-based), ZloopValue{} = serialized element.
     /// NOTE: nested loops clobber __loop_index/__loop_value of the outer loop.
     fn evaluate_for_json(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
+        self.enter_loop();
+        let result = self.evaluate_for_json_inner(args);
+        self.leave_loop();
+        result
+    }
+
+    fn evaluate_for_json_inner(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
         if args.len() < 2 {
             return Ok(FnOutput::error(
                 "forJson",
@@ -762,6 +806,9 @@ impl Runtime {
                     return Ok(e);
                 }
             }
+            if self.take_loop_signal().as_deref() == Some("break") {
+                break;
+            }
         }
 
         Ok(if output.is_empty() {
@@ -769,6 +816,241 @@ impl Runtime {
         } else {
             FnOutput::Text(output.join("\n"))
         })
+    }
+
+    fn enter_loop(&mut self) {
+        self.loop_depth += 1;
+        self.take_loop_signal();
+    }
+
+    fn leave_loop(&mut self) {
+        self.loop_depth = self.loop_depth.saturating_sub(1);
+        self.take_loop_signal();
+    }
+
+    fn loop_signal_set(&self) -> bool {
+        if self.loop_depth == 0 {
+            return false;
+        }
+        tokio::task::block_in_place(|| {
+            tokio::runtime::Handle::current().block_on(async {
+                self.context
+                    .temp_vars
+                    .lock()
+                    .await
+                    .contains_key("__loop_signal")
+            })
+        })
+    }
+
+    fn take_loop_signal(&mut self) -> Option<String> {
+        tokio::task::block_in_place(|| {
+            tokio::runtime::Handle::current()
+                .block_on(async { self.context.temp_vars.lock().await.remove("__loop_signal") })
+        })
+    }
+
+    fn set_loop_vars(&mut self, index: usize, value: String) {
+        tokio::task::block_in_place(|| {
+            tokio::runtime::Handle::current().block_on(async {
+                let mut vars = self.context.temp_vars.lock().await;
+                vars.insert("__loop_index".to_string(), index.to_string());
+                vars.insert("__loop_value".to_string(), value);
+            })
+        });
+    }
+
+    fn eval_to_text(&mut self, node: Node) -> Result<Result<String, FnOutput>, String> {
+        Ok(match self.evaluate_inner(node)? {
+            FnOutput::Text(t) => Ok(t),
+            FnOutput::Empty => Ok(String::new()),
+            other => Err(other),
+        })
+    }
+
+    fn evaluate_for_range(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
+        self.enter_loop();
+        let result = self.evaluate_for_range_inner(args);
+        self.leave_loop();
+        result
+    }
+
+    fn evaluate_for_range_inner(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
+        if args.len() < 3 {
+            return Ok(FnOutput::error(
+                "forRange",
+                "start, end and code are required",
+            ));
+        }
+        let mut nodes = args.into_iter();
+        let start_node = nodes.next().unwrap_or(Node::StringLiteral(String::new()));
+        let end_node = nodes.next().unwrap_or(Node::StringLiteral(String::new()));
+        let body = nodes.next().unwrap_or(Node::StringLiteral(String::new()));
+        let start_text = match self.eval_to_text(start_node)? {
+            Ok(t) => t,
+            Err(o) => return Ok(o),
+        };
+        let end_text = match self.eval_to_text(end_node)? {
+            Ok(t) => t,
+            Err(o) => return Ok(o),
+        };
+        let start: i64 = match start_text.trim().parse() {
+            Ok(v) => v,
+            Err(_) => {
+                return Ok(FnOutput::error(
+                    "forRange",
+                    crate::error_messages::expected_integer(1, "start", &start_text),
+                ))
+            }
+        };
+        let end: i64 = match end_text.trim().parse() {
+            Ok(v) => v,
+            Err(_) => {
+                return Ok(FnOutput::error(
+                    "forRange",
+                    crate::error_messages::expected_integer(2, "end", &end_text),
+                ))
+            }
+        };
+        let steps = start.abs_diff(end).saturating_add(1);
+        if steps > 1000 {
+            return Ok(FnOutput::error(
+                "forRange",
+                "maximum loop iterations (1000) exceeded",
+            ));
+        }
+        let mut output: Vec<String> = Vec::new();
+        let mut current = start;
+        for i in 0..steps {
+            self.set_loop_vars(i as usize + 1, current.to_string());
+            match self.evaluate_inner(body.clone())? {
+                FnOutput::Text(t) => {
+                    if !t.is_empty() {
+                        output.push(t);
+                    }
+                }
+                FnOutput::Empty => {}
+                other => return Ok(other),
+            }
+            if self.take_loop_signal().as_deref() == Some("break") {
+                break;
+            }
+            current += if end >= start { 1 } else { -1 };
+        }
+        Ok(if output.is_empty() {
+            FnOutput::Empty
+        } else {
+            FnOutput::Text(output.join("\n"))
+        })
+    }
+
+    fn evaluate_while_loop(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
+        self.enter_loop();
+        let result = self.evaluate_while_loop_inner(args);
+        self.leave_loop();
+        result
+    }
+
+    fn evaluate_while_loop_inner(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
+        if args.len() < 2 {
+            return Ok(FnOutput::error(
+                "whileLoop",
+                "condition and code are required",
+            ));
+        }
+        let mut nodes = args.into_iter();
+        let condition = nodes.next().unwrap_or(Node::StringLiteral(String::new()));
+        let body = nodes.next().unwrap_or(Node::StringLiteral(String::new()));
+        let max_node = nodes.next();
+        let max: usize = match max_node {
+            None => 100,
+            Some(node) => {
+                let text = match self.eval_to_text(node)? {
+                    Ok(t) => t,
+                    Err(o) => return Ok(o),
+                };
+                if text.trim().is_empty() {
+                    100
+                } else {
+                    match text.trim().parse::<usize>() {
+                        Ok(n) if (1..=1000).contains(&n) => n,
+                        _ => {
+                            return Ok(FnOutput::error(
+                                "whileLoop",
+                                crate::error_messages::out_of_range(
+                                    3,
+                                    "max",
+                                    1,
+                                    1000,
+                                    text.trim().parse::<i64>().unwrap_or(0),
+                                ),
+                            ))
+                        }
+                    }
+                }
+            }
+        };
+        let mut output: Vec<String> = Vec::new();
+        for i in 0..max {
+            self.set_loop_vars(i + 1, (i + 1).to_string());
+            let condition_text = match self.eval_to_text(condition.clone())? {
+                Ok(t) => t,
+                Err(o) => return Ok(o),
+            };
+            let holds = crate::functions::control::helpers::eval_condition(&condition_text)
+                .map_err(|e| format!("ZwhileLoop - {}", e))?;
+            if !holds {
+                break;
+            }
+            match self.evaluate_inner(body.clone())? {
+                FnOutput::Text(t) => {
+                    if !t.is_empty() {
+                        output.push(t);
+                    }
+                }
+                FnOutput::Empty => {}
+                other => return Ok(other),
+            }
+            if self.take_loop_signal().as_deref() == Some("break") {
+                break;
+            }
+        }
+        Ok(if output.is_empty() {
+            FnOutput::Empty
+        } else {
+            FnOutput::Text(output.join("\n"))
+        })
+    }
+
+    fn evaluate_switch(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
+        if args.len() < 3 {
+            return Ok(FnOutput::error(
+                "switch",
+                crate::error_messages::too_few_args(3, args.len()),
+            ));
+        }
+        let mut nodes = args.into_iter();
+        let value_node = nodes.next().unwrap_or(Node::StringLiteral(String::new()));
+        let value = match self.eval_to_text(value_node)? {
+            Ok(t) => t,
+            Err(o) => return Ok(o),
+        };
+        let rest: Vec<Node> = nodes.collect();
+        let mut index = 0;
+        while index + 1 < rest.len() {
+            let case = match self.eval_to_text(rest[index].clone())? {
+                Ok(t) => t,
+                Err(o) => return Ok(o),
+            };
+            if case == value {
+                return self.evaluate_inner(rest[index + 1].clone());
+            }
+            index += 2;
+        }
+        if index < rest.len() {
+            return self.evaluate_inner(rest[index].clone());
+        }
+        Ok(FnOutput::Empty)
     }
 
     fn evaluate_async(&mut self, args: Vec<Node>) -> Result<FnOutput, String> {
@@ -1745,6 +2027,182 @@ mod tests {
             ("ZtoOrdinal{21}", "21st"),
             ("ZtoOrdinal{112}", "112th"),
             ("ZtoOrdinal{x}", "ERR"),
+        ];
+        let mut failures = Vec::new();
+        for (line, want) in cases {
+            let context = ctx();
+            let mut got = String::new();
+            for part in line.split('\n') {
+                got = run_in(context.clone(), part);
+            }
+            let good = if want == "OK" {
+                !got.starts_with("error:")
+            } else if want == "ERR" {
+                got.starts_with("error:")
+            } else if let Some(prefix) = want.strip_prefix("PRE:") {
+                got.starts_with(prefix)
+            } else if let Some(options) = want.strip_prefix("ONEOF:") {
+                options.split('|').any(|option| option == got)
+            } else {
+                got == want
+            };
+            if !good {
+                failures.push(format!("{line} => {got:?} (wanted {want:?})"));
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn flow_and_tools_helpers_work() {
+        let cases: Vec<(&str, &str)> = vec![
+            ("Zcoalesce{;;b;c}", "b"),
+            ("Zcoalesce{a;b}", "a"),
+            ("Zcoalesce{;}", ""),
+            ("ZisEmpty{}", "true"),
+            ("ZisEmpty{ }", "true"),
+            ("ZisEmpty{a}", "false"),
+            ("ZisEmail{hello@example.com}", "true"),
+            ("ZisEmail{a.b+c@sub.example.org}", "true"),
+            ("ZisEmail{hello@}", "false"),
+            ("ZisEmail{hello}", "false"),
+            ("ZisEmail{a b@c.com}", "false"),
+            ("ZisSnowflake{123456789012345678}", "true"),
+            ("ZisSnowflake{123}", "false"),
+            ("ZisSnowflake{abcdefghijklmnopqr}", "false"),
+            ("ZisSnowflake{}", "false"),
+            ("Zswitch{b;a;1;b;2;3}", "2"),
+            ("Zswitch{z;a;1;b;2;3}", "3"),
+            ("Zswitch{z;a;1}", ""),
+            ("Zswitch{a;a;ok;b;ZjsonGet{}}", "ok"),
+            ("Zswitch{a}", "ERR"),
+            ("ZforRange{1;3;ZloopValue{}}", "1\n2\n3"),
+            ("ZforRange{3;1;ZloopValue{}}", "3\n2\n1"),
+            ("ZforRange{1;5;ZloopValue{}Zif{ZloopValue{}==3;ZbreakLoop{}}}", "1\n2\n3"),
+            ("ZforRange{1;4;Zif{ZloopValue{}==2;ZcontinueLoop{}}ZloopValue{}}", "1\n3\n4"),
+            ("ZforRange{1;5000;x}", "ERR"),
+            ("ZforRange{a;3;x}", "ERR"),
+            ("ZforRange{1;3}", "ERR"),
+            ("ZwhileLoop{ZloopIndex{}<=3;ZloopIndex{}}", "1\n2\n3"),
+            ("ZwhileLoop{1==1;x;2}", "x\nx"),
+            ("ZwhileLoop{1==2;x}", ""),
+            ("ZwhileLoop{1==1;x;0}", "ERR"),
+            ("Zarg{1}", "héllo"),
+            ("Zarg{0}", "ERR"),
+            ("Zarg{-1}", "😀"),
+            ("Zarg{3}", ""),
+            ("ZargsFrom{3}", ""),
+            ("Zarg{x}", "ERR"),
+            ("ZargsFrom{1}", "héllo 😀"),
+            ("ZargsFrom{0}", "ERR"),
+            ("ZlastArg", "😀"),
+            ("ZcommandPrefix", "!cmd"),
+            ("ZhttpBasicAuth{u;p}\nZhttpGetHeader{Authorization}", "Basic dTpw"),
+            ("ZhttpBasicAuth{u}", "ERR"),
+            ("ZhttpBearer{abc}\nZhttpGetHeader{Authorization}", "Bearer abc"),
+            ("ZhttpBearer{}", "ERR"),
+            ("ZhttpBody", ""),
+            ("ZhttpGetAllHeaders", ""),
+            ("ZhttpLatency", "0"),
+            ("ZhttpQuery{page;2}", ""),
+            ("ZhttpQuery{}", "ERR"),
+            ("ZhttpFormField{name;Ada}", ""),
+            ("ZhttpFormField{}", "ERR"),
+            ("ZhttpRetry{2}", ""),
+            ("ZhttpRetry{9}", "ERR"),
+            ("ZhttpRetry{x}", "ERR"),
+            ("ZhttpTimeout{10}", ""),
+            ("ZhttpTimeout{0}", "ERR"),
+            ("ZhttpTimeout{99}", "ERR"),
+            ("ZhexToInt{#ff0000}", "16711680"),
+            ("ZhexToInt{00f}", "255"),
+            ("ZhexToInt{zz}", "ERR"),
+            ("ZintToHex{16711680}", "#ff0000"),
+            ("ZintToHex{-1}", "ERR"),
+            ("ZintToHex{16777216}", "ERR"),
+            ("ZhslToRgb{0;100;50}", "255, 0, 0"),
+            ("ZhslToRgb{0;0;100}", "255, 255, 255"),
+            ("ZhslToRgb{x;0;0}", "ERR"),
+            ("ZrgbToHsl{255;0;0}", "0, 100, 50"),
+            ("ZrgbToHsl{0;0;0}", "0, 0, 0"),
+            ("ZrgbToHsl{256;0;0}", "ERR"),
+            ("ZcolorBlend{#000000;#ffffff}", "#808080"),
+            ("ZcolorBlend{#000000;#ffffff;0}", "#000000"),
+            ("ZcolorBlend{#000000;#ffffff;1}", "#ffffff"),
+            ("ZcolorBlend{nope;#ffffff}", "ERR"),
+            ("ZcolorLighten{#000000;50}", "#808080"),
+            ("ZcolorLighten{#123456;0}", "#123456"),
+            ("ZcolorLighten{x;50}", "ERR"),
+            ("ZcolorDarken{#ffffff;50}", "#808080"),
+            ("ZcolorDarken{#123456;0}", "#123456"),
+            ("ZcolorDarken{x;50}", "ERR"),
+            ("ZcolorContrast{#000000;#ffffff}", "21"),
+            ("ZcolorContrast{#336699;#336699}", "1"),
+            ("ZcolorContrast{x;#fff}", "ERR"),
+            ("ZisLightColor{#ffffff}", "true"),
+            ("ZisLightColor{#000000}", "false"),
+            ("ZisLightColor{x}", "ERR"),
+            ("ZcolorName{#ff0000}", "red"),
+            ("ZcolorName{#fe0101}", "red"),
+            ("ZcolorName{#000}", "black"),
+            ("ZcolorName{x}", "ERR"),
+            ("Zcrc32{123456789}", "cbf43926"),
+            ("Zcrc32{abc}", "352441c2"),
+            ("Zcrc32{}", "ERR"),
+            ("Zsha1{abc}", "a9993e364706816aba3e25717850c26c9cd0d89d"),
+            ("Zsha1{The quick brown fox jumps over the lazy dog}", "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12"),
+            ("Zsha1{}", "ERR"),
+            ("Zsha512{abc}", "PRE:ddaf35a193617aba"),
+            ("Zsha512{}", "ERR"),
+            ("ZcharCount{Znanoid{}}", "21"),
+            ("ZcharCount{Znanoid{8}}", "8"),
+            ("Znanoid{0}", "ERR"),
+            ("ZcharCount{ZrandomHex{8}}", "8"),
+            ("ZrandomHex{0}", "ERR"),
+            ("ZcharCount{ZrandomPassword{12}}", "12"),
+            ("ZcharCount{ZrandomPassword{4;false}}", "4"),
+            ("ZrandomPassword{3}", "ERR"),
+            ("ZprogressBar{5;10;10;#;-}", "#####-----"),
+            ("ZprogressBar{5;10}", "█████░░░░░"),
+            ("ZprogressBar{20;10;4;#;-}", "####"),
+            ("ZprogressBar{1;0}", "ERR"),
+            ("ZparsePermissions{8}", "Administrator"),
+            ("ZparsePermissions{3072}", "ViewChannel, SendMessages"),
+            ("ZparsePermissions{3072;|}", "ViewChannel|SendMessages"),
+            ("ZparsePermissions{0}", ""),
+            ("ZparsePermissions{x}", "ERR"),
+            ("ZfindGuild{nothing here}", ""),
+            ("ZfindGuild{}", "ERR"),
+            ("Ztitle{Hi}\nZclearEmbed\nZembedToJson", "{}"),
+            ("ZclearEmbed{11}", "ERR"),
+            ("ZembedFieldCount", "0"),
+            ("ZaddField{a;b}\nZaddField{c;d}\nZembedFieldCount", "2"),
+            ("ZembedFieldCount{0}", "ERR"),
+            ("ZembedLength", "0"),
+            ("Ztitle{Hi}\nZaddField{a;bc}\nZembedLength", "5"),
+            ("ZaddField{a;b}\nZaddField{c;d}\nZremoveField{1}\nZembedFieldCount", "1"),
+            ("ZremoveField{1}", "ERR"),
+            ("ZremoveField{0}", "ERR"),
+            ("ZaddField{a;b}\nZeditField{1;x;y;true}\nZembedToJson", "{\"fields\":[{\"inline\":true,\"name\":\"x\",\"value\":\"y\"}]}"),
+            ("ZeditField{1;x;y}", "ERR"),
+            ("ZembedToJson", "{}"),
+            ("Ztitle{Hi}\nZdescription{There}\nZembedToJson", "{\"description\":\"There\",\"title\":\"Hi\"}"),
+            ("ZembedFromJson{{\"title\":\"Hi\",\"color\":255,\"fields\":[{\"name\":\"a\",\"value\":\"b\"}]}}\nZembedToJson", "{\"color\":255,\"fields\":[{\"inline\":false,\"name\":\"a\",\"value\":\"b\"}],\"title\":\"Hi\"}"),
+            ("ZembedFromJson{{\"color\":\"red\"}}", "ERR"),
+            ("ZembedFromJson{{\"fields\":[{\"name\":\"a\"}]}}", "ERR"),
+            ("ZembedFromJson{nope}", "ERR"),
+            ("ZembedFromJson{[1]}", "ERR"),
+            ("ZaiSummarize{notakey;hello}", "ERR"),
+            ("ZaiSummarize{AIza}", "ERR"),
+            ("ZaiSummarize{AIza;x;0}", "ERR"),
+            ("ZaiTranslate{notakey;hello;French}", "ERR"),
+            ("ZaiTranslate{AIza;hello}", "ERR"),
+            ("ZaiRewrite{notakey;hello;formal}", "ERR"),
+            ("ZaiRewrite{AIza;hello}", "ERR"),
+            ("ZaiSentiment{notakey;hello}", "ERR"),
+            ("ZaiSentiment{AIza}", "ERR"),
+            ("ZaiModerate{notakey;hello}", "ERR"),
+            ("ZaiModerate{AIza}", "ERR"),
         ];
         let mut failures = Vec::new();
         for (line, want) in cases {

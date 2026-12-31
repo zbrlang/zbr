@@ -437,6 +437,142 @@
     "example": "ZageFrom{946684800}"
   },
   {
+    "name": "ZaiModerate",
+    "description": "Rates how harmful a message is from 0 for harmless to 100 for severe, using AI. Needs a Gemini API key.",
+    "syntax": "ZaiModerate{apiKey;text;model?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "apiKey",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZaiModerate{AIza...;some message}"
+  },
+  {
+    "name": "ZaiRewrite",
+    "description": "Rewrites a text in a style, such as formal, friendly or pirate, with AI. Needs a Gemini API key.",
+    "syntax": "ZaiRewrite{apiKey;text;style;model?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "apiKey",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "style",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZaiRewrite{AIza...;hey whats up;formal}"
+  },
+  {
+    "name": "ZaiSentiment",
+    "description": "Returns positive, neutral or negative for the feeling of a text, using AI. Needs a Gemini API key.",
+    "syntax": "ZaiSentiment{apiKey;text;model?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "apiKey",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZaiSentiment{AIza...;I love this bot}"
+  },
+  {
+    "name": "ZaiSummarize",
+    "description": "Summarizes a text with AI in a number of sentences. Needs a Gemini API key.",
+    "syntax": "ZaiSummarize{apiKey;text;sentences?;model?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "apiKey",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "sentences",
+        "type": "integer",
+        "required": false,
+        "default": "3"
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZaiSummarize{AIza...;A long message to shorten}"
+  },
+  {
+    "name": "ZaiTranslate",
+    "description": "Translates a text into a language with AI. Needs a Gemini API key.",
+    "syntax": "ZaiTranslate{apiKey;text;language;model?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "apiKey",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZaiTranslate{AIza...;Good morning;Spanish}"
+  },
+  {
     "name": "Zalias",
     "description": "Creates a runtime alias for a ZBR function. The alias can be called using Z+alias_name+{} syntax.",
     "syntax": "Zalias{function;alias_name}",
@@ -535,6 +671,20 @@
     "example": "ZappEmojis{}"
   },
   {
+    "name": "Zarg",
+    "description": "Returns one word of the message after the command, counting from 1. A negative number counts from the end.",
+    "syntax": "Zarg{index}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "index",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "Zarg{1}"
+  },
+  {
     "name": "ZargCount",
     "description": "Returns the number of space-separated words in the text.",
     "syntax": "ZargCount{text}",
@@ -571,6 +721,20 @@
       }
     ],
     "example": "ZargsCheck{1;3;Please provide between 1 and 3 arguments.}"
+  },
+  {
+    "name": "ZargsFrom",
+    "description": "Returns the message after the command, starting from a word counted from 1.",
+    "syntax": "ZargsFrom{index}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "index",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZargsFrom{2}"
   },
   {
     "name": "Zasync",
@@ -1572,6 +1736,14 @@
     "example": "ZbotTyping{}"
   },
   {
+    "name": "ZbreakLoop",
+    "description": "Stops the loop it is in after the current round. Use it inside Zrepeat, ZforSplit, ZforJson, ZforRange or ZwhileLoop.",
+    "syntax": "ZbreakLoop",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZbreakLoop"
+  },
+  {
     "name": "ZbulkBan",
     "description": "Bans multiple users in one call. Returns the count of successfully banned users.",
     "syntax": "ZbulkBan{userIDs;deleteDays?;reason?}",
@@ -2211,6 +2383,20 @@
     "example": "Zclear{10;123456789012345678;false}"
   },
   {
+    "name": "ZclearEmbed",
+    "description": "Clears everything that was added to an embed so you can start it again.",
+    "syntax": "ZclearEmbed{index?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "index",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZclearEmbed"
+  },
+  {
     "name": "ZclearReactions",
     "description": "Removes a specific emoji reaction from a message, or clears all reactions when !all is passed as the emoji.",
     "syntax": "ZclearReactions{channelID;messageID;emoji}",
@@ -2235,6 +2421,20 @@
     "example": "ZclearReactions{123456789012345678;987654321098765432;\ud83d\udc4d}"
   },
   {
+    "name": "Zcoalesce",
+    "description": "Returns the first value that is not empty. Returns nothing if they are all empty.",
+    "syntax": "Zcoalesce{value;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zcoalesce{;;fallback}"
+  },
+  {
     "name": "Zcolor",
     "description": "Sets the accent color of the specified embed slot using a hex color code.",
     "syntax": "Zcolor{hex;index?}",
@@ -2255,6 +2455,69 @@
     "example": "Zcolor{#FF5733;1}"
   },
   {
+    "name": "ZcolorBlend",
+    "description": "Blends two colors. The ratio is how much of the second color to use, from 0 to 1.",
+    "syntax": "ZcolorBlend{first;second;ratio?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "first",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "second",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "ratio",
+        "type": "number",
+        "required": false,
+        "default": "0.5"
+      }
+    ],
+    "example": "ZcolorBlend{#ff0000;#0000ff;0.5}"
+  },
+  {
+    "name": "ZcolorContrast",
+    "description": "Returns the contrast ratio between two colors, from 1 to 21. A ratio of 4.5 or more is easy to read.",
+    "syntax": "ZcolorContrast{first;second}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "first",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "second",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZcolorContrast{#000000;#ffffff}"
+  },
+  {
+    "name": "ZcolorDarken",
+    "description": "Makes a color darker by moving its lightness a percentage of the way to black.",
+    "syntax": "ZcolorDarken{color;percent}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "color",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "percent",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "ZcolorDarken{#336699;20}"
+  },
+  {
     "name": "ZcolorInvert",
     "description": "Executes the ZcolorInvert function.",
     "syntax": "ZcolorInvert{arg1}",
@@ -2267,6 +2530,39 @@
       }
     ],
     "example": "ZcolorInvert{}"
+  },
+  {
+    "name": "ZcolorLighten",
+    "description": "Makes a color lighter by moving its lightness a percentage of the way to white.",
+    "syntax": "ZcolorLighten{color;percent}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "color",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "percent",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "ZcolorLighten{#336699;20}"
+  },
+  {
+    "name": "ZcolorName",
+    "description": "Returns the name of the closest basic color, such as red, navy or orange.",
+    "syntax": "ZcolorName{color}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "color",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZcolorName{#ff0000}"
   },
   {
     "name": "ZcolorRandom",
@@ -2321,6 +2617,14 @@
     "variadic": false,
     "arguments": [],
     "example": "ZcommandName{}"
+  },
+  {
+    "name": "ZcommandPrefix",
+    "description": "Returns the trigger text that started the command, such as !ping. It is empty for slash commands.",
+    "syntax": "ZcommandPrefix",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZcommandPrefix"
   },
   {
     "name": "ZcommandTrigger",
@@ -2394,6 +2698,14 @@
       }
     ],
     "example": "ZcontainsAny{Hello World;bye;world}"
+  },
+  {
+    "name": "ZcontinueLoop",
+    "description": "Skips the rest of the current round and moves on to the next one in the loop.",
+    "syntax": "ZcontinueLoop",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZcontinueLoop"
   },
   {
     "name": "Zcooldown",
@@ -2480,6 +2792,20 @@
       }
     ],
     "example": "ZcountURLs{see https://zbrlang.org}"
+  },
+  {
+    "name": "Zcrc32",
+    "description": "Returns the CRC32 checksum of the text as 8 hex digits.",
+    "syntax": "Zcrc32{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zcrc32{hello}"
   },
   {
     "name": "ZcreateChannel",
@@ -3385,6 +3711,40 @@
     "example": "ZeditEvent{1234567890123456789;Updated Event Name}"
   },
   {
+    "name": "ZeditField",
+    "description": "Changes the name and value of an embed field, counting fields from 1. Leave inline empty to keep it as it was.",
+    "syntax": "ZeditField{field;name;value;inline?;index?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "field",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "inline",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "index",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZeditField{1;New name;New value}"
+  },
+  {
     "name": "ZeditForumTag",
     "description": "Edits the name or moderation flag of an existing forum tag by its ID.",
     "syntax": "ZeditForumTag{channelID;tagID;name?;moderated?}",
@@ -3677,6 +4037,67 @@
       }
     ],
     "example": "ZeffectivePerms{123456789012345678;987654321098765432}"
+  },
+  {
+    "name": "ZembedFieldCount",
+    "description": "Returns how many fields an embed has.",
+    "syntax": "ZembedFieldCount{index?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "index",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZembedFieldCount"
+  },
+  {
+    "name": "ZembedFromJson",
+    "description": "Fills an embed from a JSON object in the shape Discord uses, replacing what was there. A timestamp of true uses the current time.",
+    "syntax": "ZembedFromJson{json;index?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "json",
+        "type": "json",
+        "required": true
+      },
+      {
+        "name": "index",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZembedFromJson{{\"title\":\"Hello\",\"color\":16711680}}"
+  },
+  {
+    "name": "ZembedLength",
+    "description": "Returns the total number of characters in an embed. Discord allows at most 6000.",
+    "syntax": "ZembedLength{index?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "index",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZembedLength"
+  },
+  {
+    "name": "ZembedToJson",
+    "description": "Returns an embed as JSON in the same shape Discord uses.",
+    "syntax": "ZembedToJson{index?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "index",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZembedToJson"
   },
   {
     "name": "ZemojiExists",
@@ -4180,6 +4601,26 @@
     "example": "Zfinancial{}"
   },
   {
+    "name": "ZfindGuild",
+    "description": "Returns the ID of a server the bot is in, found by its ID or its name. Returns nothing if it is not found, or the current server if the fallback is true.",
+    "syntax": "ZfindGuild{guildIDNameInviteLink;fallbackToCurrentGuildID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "guildIDNameInviteLink",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "fallbackToCurrentGuildID",
+        "type": "boolean",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "example": "ZfindGuild{My Server}"
+  },
+  {
     "name": "ZfindNumbers",
     "description": "Returns every number found in the text, joined by the separator.",
     "syntax": "ZfindNumbers{text;separator?}",
@@ -4290,6 +4731,30 @@
       }
     ],
     "example": "ZformatExponential{9.8e3}"
+  },
+  {
+    "name": "ZforRange",
+    "description": "Runs the code once for every whole number from start to end, counting down if end is lower. ZloopValue gives the current number and ZloopIndex the round. Limited to 1000 rounds.",
+    "syntax": "ZforRange{start;end;code}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "start",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "end",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZforRange{1;5;ZloopValue}"
   },
   {
     "name": "ZforSplit",
@@ -5150,6 +5615,20 @@
     "example": "ZhexToHsl{}"
   },
   {
+    "name": "ZhexToInt",
+    "description": "Converts a hex color such as #ff0000 into the whole number Discord uses for embed colors.",
+    "syntax": "ZhexToInt{hex}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "hex",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZhexToInt{#ff0000}"
+  },
+  {
     "name": "ZhexToRgb",
     "description": "Executes the ZhexToRgb function.",
     "syntax": "ZhexToRgb{arg1}",
@@ -5225,6 +5704,30 @@
     "example": "ZhslToHex{}"
   },
   {
+    "name": "ZhslToRgb",
+    "description": "Converts a color from hue (0 to 360), saturation and lightness (0 to 100) into red, green and blue.",
+    "syntax": "ZhslToRgb{h;s;l}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "h",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "s",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "l",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "ZhslToRgb{0;100;50}"
+  },
+  {
     "name": "ZhtmlEscape",
     "description": "Escapes the characters & < > \" and ' so the text is safe inside HTML.",
     "syntax": "ZhtmlEscape{text}",
@@ -5272,6 +5775,47 @@
     "example": "ZhttpAddHeader{Authorization;Bearer mytoken123}"
   },
   {
+    "name": "ZhttpBasicAuth",
+    "description": "Adds a basic authorization header to the next HTTP requests.",
+    "syntax": "ZhttpBasicAuth{user;password}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "user",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "password",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZhttpBasicAuth{user;password}"
+  },
+  {
+    "name": "ZhttpBearer",
+    "description": "Adds a bearer token authorization header to the next HTTP requests.",
+    "syntax": "ZhttpBearer{token}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "token",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZhttpBearer{my-token}"
+  },
+  {
+    "name": "ZhttpBody",
+    "description": "Returns the raw body of the last HTTP response.",
+    "syntax": "ZhttpBody",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZhttpBody"
+  },
+  {
     "name": "ZhttpDelete",
     "description": "Sends an HTTP DELETE request to the specified URL with an optional request body and stores the response.",
     "syntax": "ZhttpDelete{url;body?}",
@@ -5291,6 +5835,25 @@
     "example": "ZhttpDelete{https://api.example.com/users/1}"
   },
   {
+    "name": "ZhttpFormField",
+    "description": "Adds a form field to the next HTTP request body, sent as a normal web form.",
+    "syntax": "ZhttpFormField{name;value?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZhttpFormField{name;Ada}"
+  },
+  {
     "name": "ZhttpGet",
     "description": "Sends an HTTP GET request to the specified URL and stores the response for access via ZhttpStatus and ZhttpResult.",
     "syntax": "ZhttpGet{url}",
@@ -5303,6 +5866,14 @@
       }
     ],
     "example": "ZhttpGet{https://api.example.com/users/1}"
+  },
+  {
+    "name": "ZhttpGetAllHeaders",
+    "description": "Returns every header of the last HTTP response as Name: value, one per line.",
+    "syntax": "ZhttpGetAllHeaders",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZhttpGetAllHeaders"
   },
   {
     "name": "ZhttpGetHeader",
@@ -5331,6 +5902,14 @@
       }
     ],
     "example": "ZhttpHead{https://api.example.com/users/1}"
+  },
+  {
+    "name": "ZhttpLatency",
+    "description": "Returns how many milliseconds the last HTTP request took.",
+    "syntax": "ZhttpLatency",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZhttpLatency"
   },
   {
     "name": "ZhttpOptions",
@@ -5404,6 +5983,25 @@
     "example": "ZhttpPut{https://api.example.com/users/1;{\"name\":\"Alice\"}}"
   },
   {
+    "name": "ZhttpQuery",
+    "description": "Adds a query parameter to the next HTTP request, such as ?page=2. The name and value are encoded for you.",
+    "syntax": "ZhttpQuery{name;value?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZhttpQuery{page;2}"
+  },
+  {
     "name": "ZhttpRemoveHeader",
     "description": "Removes a custom HTTP header previously set via ZhttpAddHeader so it is no longer sent with subsequent requests.",
     "syntax": "ZhttpRemoveHeader{name}",
@@ -5432,12 +6030,40 @@
     "example": "ZhttpResult{user;id}"
   },
   {
+    "name": "ZhttpRetry",
+    "description": "Retries the next HTTP requests up to this many times when they fail or the server answers with an error. Use 0 to turn it off.",
+    "syntax": "ZhttpRetry{count}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "count",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZhttpRetry{2}"
+  },
+  {
     "name": "ZhttpStatus",
     "description": "Returns the HTTP status code of the last HTTP request made in the current execution.",
     "syntax": "ZhttpStatus{}",
     "variadic": false,
     "arguments": [],
     "example": "ZhttpStatus{}"
+  },
+  {
+    "name": "ZhttpTimeout",
+    "description": "Sets how many seconds the next HTTP requests may take before they give up.",
+    "syntax": "ZhttpTimeout{seconds}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "seconds",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZhttpTimeout{10}"
   },
   {
     "name": "Zhypot",
@@ -5586,6 +6212,20 @@
     "example": "ZinputValue{name_field}"
   },
   {
+    "name": "ZintToHex",
+    "description": "Converts a color number into a hex color such as #ff0000.",
+    "syntax": "ZintToHex{number}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "number",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZintToHex{16711680}"
+  },
+  {
     "name": "ZinviteInfo",
     "description": "Returns a specific field of a Discord invite by its code, where type is one of uses, channel, creationDate, inviter, or isTemporary.",
     "syntax": "ZinviteInfo{code;type}",
@@ -5698,6 +6338,20 @@
     "example": "ZisBot{123456789012345678}"
   },
   {
+    "name": "ZisEmail",
+    "description": "Returns true if the value looks like an email address.",
+    "syntax": "ZisEmail{value?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisEmail{hello@example.com}"
+  },
+  {
     "name": "ZisEmojiAnimated",
     "description": "Returns true if the custom emoji with the given ID is animated, or false if it is static.",
     "syntax": "ZisEmojiAnimated{id}",
@@ -5710,6 +6364,20 @@
       }
     ],
     "example": "ZisEmojiAnimated{123456789012345678}"
+  },
+  {
+    "name": "ZisEmpty",
+    "description": "Returns true if the value is empty or only spaces.",
+    "syntax": "ZisEmpty{value?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisEmpty{ }"
   },
   {
     "name": "ZisEven",
@@ -5782,6 +6450,20 @@
       }
     ],
     "example": "ZisLeapYear{2024}"
+  },
+  {
+    "name": "ZisLightColor",
+    "description": "Returns true if a color is light, so dark text is easy to read on it.",
+    "syntax": "ZisLightColor{color}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "color",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZisLightColor{#ffffff}"
   },
   {
     "name": "ZisLower",
@@ -5958,6 +6640,20 @@
     "variadic": false,
     "arguments": [],
     "example": "ZisSlash{}"
+  },
+  {
+    "name": "ZisSnowflake",
+    "description": "Returns true if the value looks like a Discord ID: 17 to 20 digits.",
+    "syntax": "ZisSnowflake{value?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "ZisSnowflake{123456789012345678}"
   },
   {
     "name": "ZisTimedOut",
@@ -6870,6 +7566,14 @@
       }
     ],
     "example": "Zkick{123456789012345678;Rule violation}"
+  },
+  {
+    "name": "ZlastArg",
+    "description": "Returns the last word of the message.",
+    "syntax": "ZlastArg",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZlastArg"
   },
   {
     "name": "ZlastMessageID",
@@ -8154,6 +8858,21 @@
     "example": "Zmute{123456789012345678}"
   },
   {
+    "name": "Znanoid",
+    "description": "Returns a short random ID made of letters, numbers, - and _.",
+    "syntax": "Znanoid{length?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "length",
+        "type": "integer",
+        "required": false,
+        "default": "21"
+      }
+    ],
+    "example": "Znanoid{12}"
+  },
+  {
     "name": "ZnewAccountDetect",
     "description": "Returns true if the account age of the specified user is less than the minimum age in days, calculated from their Discord snowflake ID. Best used inside an onMemberJoin event.",
     "syntax": "ZnewAccountDetect{userID;minAgeDays?}",
@@ -8795,6 +9514,26 @@
     "example": "ZparseEmoji{hi <:party:123456789012345678>}"
   },
   {
+    "name": "ZparsePermissions",
+    "description": "Returns the names of the permissions inside a Discord permission number.",
+    "syntax": "ZparsePermissions{permissionInteger;separator?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "permissionInteger",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "required": false,
+        "default": ", "
+      }
+    ],
+    "example": "ZparsePermissions{3072}"
+  },
+  {
     "name": "ZpascalCase",
     "description": "Executes the ZpascalCase function.",
     "syntax": "ZpascalCase{arg1}",
@@ -9149,6 +9888,43 @@
     "example": "Zpow{2;10}"
   },
   {
+    "name": "ZprogressBar",
+    "description": "Draws a text progress bar showing current out of max.",
+    "syntax": "ZprogressBar{current;max;length?;filled?;empty?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "current",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "length",
+        "type": "integer",
+        "required": false,
+        "default": "10"
+      },
+      {
+        "name": "filled",
+        "type": "string",
+        "required": false,
+        "default": "\u2588"
+      },
+      {
+        "name": "empty",
+        "type": "string",
+        "required": false,
+        "default": "\u2591"
+      }
+    ],
+    "example": "ZprogressBar{7;10;10}"
+  },
+  {
     "name": "ZpublishMessage",
     "description": "Crossposts a message from an announcement channel to all subscribed channels.",
     "syntax": "ZpublishMessage{channelID?;messageID}",
@@ -9259,6 +10035,21 @@
     "example": "ZrandomGuildID{}"
   },
   {
+    "name": "ZrandomHex",
+    "description": "Returns random hexadecimal text of a given length.",
+    "syntax": "ZrandomHex{length?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "length",
+        "type": "integer",
+        "required": false,
+        "default": "16"
+      }
+    ],
+    "example": "ZrandomHex{8}"
+  },
+  {
     "name": "ZrandomMention",
     "description": "Returns a formatted mention string for a randomly selected member in the current server.",
     "syntax": "ZrandomMention{}",
@@ -9284,6 +10075,27 @@
       }
     ],
     "example": "ZrandomNormal{100;15}"
+  },
+  {
+    "name": "ZrandomPassword",
+    "description": "Returns a random password with lowercase and uppercase letters, numbers and, unless symbols is false, symbols.",
+    "syntax": "ZrandomPassword{length?;symbols?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "length",
+        "type": "integer",
+        "required": false,
+        "default": "16"
+      },
+      {
+        "name": "symbols",
+        "type": "boolean",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "example": "ZrandomPassword{20}"
   },
   {
     "name": "ZrandomRoleID",
@@ -9546,6 +10358,25 @@
     "example": "ZremoveEmojis{hello \ud83d\ude00}"
   },
   {
+    "name": "ZremoveField",
+    "description": "Removes a field from an embed, counting fields from 1.",
+    "syntax": "ZremoveField{field;index?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "field",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "index",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "example": "ZremoveField{1}"
+  },
+  {
     "name": "ZremoveLinks",
     "description": "Removes all whitespace-delimited tokens beginning with http:// or https:// from the text.",
     "syntax": "ZremoveLinks{text}",
@@ -9766,6 +10597,30 @@
       }
     ],
     "example": "ZrgbToHex{}"
+  },
+  {
+    "name": "ZrgbToHsl",
+    "description": "Converts red, green and blue (0 to 255) into hue, saturation and lightness.",
+    "syntax": "ZrgbToHsl{r;g;b}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "r",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "g",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "b",
+        "type": "integer",
+        "required": true
+      }
+    ],
+    "example": "ZrgbToHsl{255;0;0}"
   },
   {
     "name": "ZroleColor",
@@ -10976,6 +11831,20 @@
     "example": "ZsetVar{maintenance_mode;true}"
   },
   {
+    "name": "Zsha1",
+    "description": "Returns the SHA-1 hash of the text in lowercase hex. SHA-1 is old, so use sha256 for anything that must stay secure.",
+    "syntax": "Zsha1{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zsha1{hello}"
+  },
+  {
     "name": "Zsha256",
     "description": "Returns the SHA-256 hash of the input text as a hex string.",
     "syntax": "Zsha256{text}",
@@ -10988,6 +11857,20 @@
       }
     ],
     "example": "Zsha256{hello}"
+  },
+  {
+    "name": "Zsha512",
+    "description": "Returns the SHA-512 hash of the text in lowercase hex.",
+    "syntax": "Zsha512{text}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "Zsha512{hello}"
   },
   {
     "name": "Zsign",
@@ -11873,6 +12756,35 @@
       }
     ],
     "example": "ZswapCase{Hello World}"
+  },
+  {
+    "name": "Zswitch",
+    "description": "Picks a result by matching the value against cases, in order. The last extra argument is used when nothing matches. Only the chosen result runs.",
+    "syntax": "Zswitch{value;case;result;default?;...}",
+    "variadic": true,
+    "arguments": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "case",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "result",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "default",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "example": "Zswitch{ZuserTag;owner;Hello boss;Hi there}"
   },
   {
     "name": "ZsyncPerms",
@@ -13642,6 +14554,31 @@
       }
     ],
     "example": "ZwelcomeScreen{123456789012345678}"
+  },
+  {
+    "name": "ZwhileLoop",
+    "description": "Repeats the code while the condition holds. The condition is checked again every round, and ZloopIndex gives the round number. It stops after max rounds, which is 100 unless set and 1000 at most.",
+    "syntax": "ZwhileLoop{condition;code;max?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "condition",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "max",
+        "type": "integer",
+        "required": false,
+        "default": "100"
+      }
+    ],
+    "example": "ZwhileLoop{ZloopIndex{}<=3;ZloopIndex{}}"
   },
   {
     "name": "ZwordCount",

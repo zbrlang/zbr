@@ -11,3 +11,7 @@ pub mod isValidHex;
 pub mod not;
 pub mod onlyIf;
 pub mod zif;
+pub mod coalesce;
+pub mod isEmpty;
+pub mod isEmail;
+pub mod isSnowflake;

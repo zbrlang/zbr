@@ -83,9 +83,45 @@ pub fn do_request(
         tokio::runtime::Handle::current().block_on(async { ctx.http_headers.lock().await.clone() })
     });
 
+    let (query, form, timeout_secs, retries) = tokio::task::block_in_place(|| {
+        tokio::runtime::Handle::current().block_on(async {
+            let mut vars = ctx.temp_vars.lock().await;
+            (
+                vars.remove("__http_query"),
+                vars.remove("__http_form"),
+                vars.get("__http_timeout").and_then(|v| v.parse::<u64>().ok()),
+                vars.get("__http_retry")
+                    .and_then(|v| v.parse::<u32>().ok())
+                    .unwrap_or(0),
+            )
+        })
+    });
+
     let method = method.to_uppercase();
-    let url = url.to_string();
-    let body = body.map(|s| s.to_string());
+    let url = match (query, Url::parse(url)) {
+        (Some(q), Ok(mut parsed)) => {
+            let existing = parsed.query().unwrap_or("").to_string();
+            let joined = if existing.is_empty() {
+                q
+            } else {
+                format!("{}&{}", existing, q)
+            };
+            parsed.set_query(Some(&joined));
+            parsed.to_string()
+        }
+        _ => url.to_string(),
+    };
+    let body = match (body, form) {
+        (Some(b), _) if !b.is_empty() => Some(b.to_string()),
+        (_, Some(f)) => {
+            headers
+                .entry("Content-Type".to_string())
+                .or_insert_with(|| "application/x-www-form-urlencoded".to_string());
+            Some(f)
+        }
+        (b, None) => b.map(|s| s.to_string()),
+    };
+    let started = std::time::Instant::now();
 
     // Auto-detect Content-Type for JSON-like bodies
     let has_content_type = headers.keys().any(|k| k.to_lowercase() == "content-type");
@@ -100,7 +136,13 @@ pub fn do_request(
 
     let result = tokio::task::block_in_place(|| {
         tokio::runtime::Handle::current().block_on(async move {
-            let client = reqwest::Client::new();
+            let mut builder = reqwest::Client::builder();
+            if let Some(secs) = timeout_secs {
+                builder = builder.timeout(std::time::Duration::from_secs(secs));
+            }
+            let client = builder
+                .build()
+                .map_err(|e| format!("request failed: {}", e))?;
 
             let mut req = match method.as_str() {
                 "GET" => client.get(&url),
@@ -121,26 +163,46 @@ pub fn do_request(
                 req = req.body(b);
             }
 
-            let resp = req
-                .send()
-                .await
-                .map_err(|e| format!("request failed: {}", e))?;
+            let mut attempt = 0u32;
+            let resp = loop {
+                let attempt_req = match req.try_clone() {
+                    Some(r) => r,
+                    None => return Err("request failed: body cannot be sent again".to_string()),
+                };
+                match attempt_req.send().await {
+                    Ok(r) if r.status().is_server_error() && attempt < retries => {}
+                    Ok(r) => break r,
+                    Err(_) if attempt < retries => {}
+                    Err(e) => return Err(format!("request failed: {}", e)),
+                }
+                attempt += 1;
+                tokio::time::sleep(std::time::Duration::from_millis(400 * attempt as u64)).await;
+            };
             let status = resp.status().as_u16();
+            let header_text = resp
+                .headers()
+                .iter()
+                .map(|(k, v)| format!("{}: {}", k, v.to_str().unwrap_or("")))
+                .collect::<Vec<String>>()
+                .join("\n");
             let text = resp
                 .text()
                 .await
                 .map_err(|e| format!("failed to read response body: {}", e))?;
-            Ok((status, text))
+            Ok((status, text, header_text))
         })
     });
 
     match result {
-        Ok((status, body)) => {
-            // Store status and body in context for ZhttpStatus / ZhttpResult
+        Ok((status, body, header_text)) => {
+            let latency = started.elapsed().as_millis().to_string();
             tokio::task::block_in_place(|| {
                 tokio::runtime::Handle::current().block_on(async {
                     *ctx.http_last_status.lock().await = status;
                     *ctx.http_last_body.lock().await = body.clone();
+                    let mut vars = ctx.temp_vars.lock().await;
+                    vars.insert("__http_headers".to_string(), header_text);
+                    vars.insert("__http_latency".to_string(), latency);
                 })
             });
             Ok((status, body))

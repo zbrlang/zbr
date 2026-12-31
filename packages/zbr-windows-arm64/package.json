@@ -1,6 +1,6 @@
 {
   "name": "@zbrlang/zbr-windows-arm64",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "os": ["win32"],
   "cpu": ["arm64"],
   "files": ["zbr-windows-arm64.exe"],

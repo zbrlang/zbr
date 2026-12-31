@@ -56,7 +56,8 @@ use std::collections::HashMap;
 pub const MAX_TEXT: usize = 100_000;
 
 pub const RUNTIME_FUNCTIONS: &[&str] = &[
-    "if", "tryRun", "delay", "repeat", "forSplit", "forJson", "async", "await", "alias", "eval",
+    "if", "tryRun", "delay", "repeat", "forSplit", "forJson", "forRange", "whileLoop", "switch", "async",
+    "await", "alias", "eval",
 ];
 
 fn edit_distance(a: &str, b: &str) -> usize {
@@ -3186,6 +3187,406 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
             func: time::toOrdinal::run,
             min_args: 1,
             max_args: 1,
+        },
+    );
+    registry.insert(
+        "coalesce".to_string(),
+        FnMeta {
+            func: control::coalesce::run,
+            min_args: 1,
+            max_args: 100,
+        },
+    );
+    registry.insert(
+        "isEmpty".to_string(),
+        FnMeta {
+            func: control::isEmpty::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isEmail".to_string(),
+        FnMeta {
+            func: control::isEmail::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "isSnowflake".to_string(),
+        FnMeta {
+            func: control::isSnowflake::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "breakLoop".to_string(),
+        FnMeta {
+            func: loops::breakLoop::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "continueLoop".to_string(),
+        FnMeta {
+            func: loops::continueLoop::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "arg".to_string(),
+        FnMeta {
+            func: context::arg::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "argsFrom".to_string(),
+        FnMeta {
+            func: context::argsFrom::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "lastArg".to_string(),
+        FnMeta {
+            func: context::lastArg::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "commandPrefix".to_string(),
+        FnMeta {
+            func: context::commandPrefix::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "httpBasicAuth".to_string(),
+        FnMeta {
+            func: http::httpBasicAuth::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "httpBearer".to_string(),
+        FnMeta {
+            func: http::httpBearer::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "httpBody".to_string(),
+        FnMeta {
+            func: http::httpBody::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "httpGetAllHeaders".to_string(),
+        FnMeta {
+            func: http::httpGetAllHeaders::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "httpLatency".to_string(),
+        FnMeta {
+            func: http::httpLatency::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "httpQuery".to_string(),
+        FnMeta {
+            func: http::httpQuery::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "httpFormField".to_string(),
+        FnMeta {
+            func: http::httpFormField::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "httpRetry".to_string(),
+        FnMeta {
+            func: http::httpRetry::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "httpTimeout".to_string(),
+        FnMeta {
+            func: http::httpTimeout::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "hexToInt".to_string(),
+        FnMeta {
+            func: utility::hexToInt::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "intToHex".to_string(),
+        FnMeta {
+            func: utility::intToHex::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "hslToRgb".to_string(),
+        FnMeta {
+            func: utility::hslToRgb::run,
+            min_args: 3,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "rgbToHsl".to_string(),
+        FnMeta {
+            func: utility::rgbToHsl::run,
+            min_args: 3,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "colorBlend".to_string(),
+        FnMeta {
+            func: utility::colorBlend::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "colorLighten".to_string(),
+        FnMeta {
+            func: utility::colorLighten::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "colorDarken".to_string(),
+        FnMeta {
+            func: utility::colorDarken::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "colorContrast".to_string(),
+        FnMeta {
+            func: utility::colorContrast::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "isLightColor".to_string(),
+        FnMeta {
+            func: utility::isLightColor::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "colorName".to_string(),
+        FnMeta {
+            func: utility::colorName::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "crc32".to_string(),
+        FnMeta {
+            func: utility::crc32::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "sha1".to_string(),
+        FnMeta {
+            func: utility::sha1::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "sha512".to_string(),
+        FnMeta {
+            func: utility::sha512::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "nanoid".to_string(),
+        FnMeta {
+            func: utility::nanoid::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "randomHex".to_string(),
+        FnMeta {
+            func: utility::randomHex::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "randomPassword".to_string(),
+        FnMeta {
+            func: utility::randomPassword::run,
+            min_args: 0,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "progressBar".to_string(),
+        FnMeta {
+            func: utility::progressBar::run,
+            min_args: 2,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "parsePermissions".to_string(),
+        FnMeta {
+            func: utility::parsePermissions::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "findGuild".to_string(),
+        FnMeta {
+            func: utility::findGuild::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "clearEmbed".to_string(),
+        FnMeta {
+            func: embeds::clearEmbed::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "embedFieldCount".to_string(),
+        FnMeta {
+            func: embeds::embedFieldCount::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "embedLength".to_string(),
+        FnMeta {
+            func: embeds::embedLength::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "removeField".to_string(),
+        FnMeta {
+            func: embeds::removeField::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "editField".to_string(),
+        FnMeta {
+            func: embeds::editField::run,
+            min_args: 3,
+            max_args: 5,
+        },
+    );
+    registry.insert(
+        "embedToJson".to_string(),
+        FnMeta {
+            func: embeds::embedToJson::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "embedFromJson".to_string(),
+        FnMeta {
+            func: embeds::embedFromJson::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "aiSummarize".to_string(),
+        FnMeta {
+            func: ai::aiSummarize::run,
+            min_args: 2,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "aiTranslate".to_string(),
+        FnMeta {
+            func: ai::aiTranslate::run,
+            min_args: 3,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "aiRewrite".to_string(),
+        FnMeta {
+            func: ai::aiRewrite::run,
+            min_args: 3,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "aiSentiment".to_string(),
+        FnMeta {
+            func: ai::aiSentiment::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "aiModerate".to_string(),
+        FnMeta {
+            func: ai::aiModerate::run,
+            min_args: 2,
+            max_args: 3,
         },
     );
     registry.insert(
@@ -6382,7 +6783,10 @@ mod tests {
             "Zdelay",
             "ZforJson",
             "ZforSplit",
+            "ZforRange",
             "Zrepeat",
+            "Zswitch",
+            "ZwhileLoop",
         ]
         .iter()
         .map(|n| n.to_string())
