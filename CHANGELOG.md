@@ -2,6 +2,21 @@
 
 All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.org/docs/changelog) website.
 
+## v1.13.0 - Flow Control, HTTP, Colors & Embed Tools
+
+This release adds 53 functions: loops with break and continue, a switch, HTTP request options, color tools, embed JSON and AI helpers.
+
+### New Functions
+
+- **Flow**: `Zswitch{value;case;result;...;default?}` picks a result and only runs the one that matches. `ZforRange{start;end;code}` and `ZwhileLoop{condition;code;max?}` are new loops, and `ZbreakLoop` and `ZcontinueLoop` now work in every loop, including `Zrepeat`, `ZforSplit` and `ZforJson`.
+- **Checks**: `Zcoalesce`, `ZisEmpty`, `ZisEmail` and `ZisSnowflake`.
+- **Message words**: `Zarg{index}`, `ZargsFrom{index}` and `ZlastArg` read the words after the command. `ZcommandPrefix` returns the trigger that started it.
+- **HTTP**: `ZhttpQuery`, `ZhttpFormField`, `ZhttpBasicAuth`, `ZhttpBearer`, `ZhttpTimeout{seconds}` and `ZhttpRetry{count}` set up the next request. `ZhttpBody`, `ZhttpGetAllHeaders` and `ZhttpLatency` read the last response.
+- **Colors**: `ZhexToInt`, `ZintToHex`, `ZhslToRgb`, `ZrgbToHsl`, `ZcolorBlend`, `ZcolorLighten`, `ZcolorDarken`, `ZcolorContrast`, `ZisLightColor` and `ZcolorName`.
+- **Utility**: `Zcrc32`, `Zsha1`, `Zsha512`, `Znanoid`, `ZrandomHex`, `ZrandomPassword{length?;symbols?}`, `ZprogressBar{current;max;length?;filled?;empty?}`, `ZparsePermissions` and `ZfindGuild`.
+- **Embeds**: `ZembedToJson` and `ZembedFromJson` move an embed in and out of JSON. `ZclearEmbed`, `ZeditField`, `ZremoveField`, `ZembedFieldCount` and `ZembedLength` manage fields and size.
+- **AI**: `ZaiSummarize`, `ZaiTranslate`, `ZaiRewrite`, `ZaiSentiment` and `ZaiModerate` use your Gemini API key.
+
 ## v1.12.0 - JSON, Math & Time Helpers
 
 This release adds 69 functions for working with JSON arrays, doing maths and handling dates and times.
