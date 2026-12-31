@@ -3,3 +3,7 @@ pub mod allowUserMentions;
 pub mod message;
 pub mod option;
 pub mod r#type;
+pub mod arg;
+pub mod argsFrom;
+pub mod lastArg;
+pub mod commandPrefix;
