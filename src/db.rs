@@ -932,3 +932,43 @@ pub async fn set_schedule_paused(
     .await?;
     Ok(result.rows_affected() > 0)
 }
+
+fn variable_number(raw: &str) -> Result<f64, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Ok(0.0);
+    }
+    trimmed
+        .parse::<f64>()
+        .ok()
+        .filter(|v| v.is_finite())
+        .ok_or_else(|| format!("the variable holds \"{}\", which is not a number", raw))
+}
+
+async fn read_var_row(
+    conn: &mut sqlx::SqliteConnection,
+    scope: &str,
+    bot_id: &str,
+    guild_id: &str,
+    user_id: &str,
+    name: &str,
+) -> Result<String, String> {
+    let row = if scope == "user" {
+        sqlx::query_scalar::<_, String>(
+            "SELECT value FROM user_vars WHERE bot_id=? AND guild_id=? AND user_id=? AND name=?",
+        )
+        .bind(bot_id)
+        .bind(guild_id)
+        .bind(user_id)
+        .bind(name)
+        .fetch_optional(&mut *conn)
+        .await
+    } else {
+        sqlx::query_scalar::<_, String>("SELECT value FROM global_vars WHERE bot_id=? AND name=?")
+            .bind(bot_id)
+            .bind(name)
+            .fetch_optional(&mut *conn)
+            .await
+    };
+    row.map(|v| v.unwrap_or_default()).map_err(|e| e.to_string())
+}
