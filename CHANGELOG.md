@@ -2,6 +2,17 @@
 
 All notable changes to the ZBR project are documented here and in the [changelog](https://zbrlang.org/docs/changelog) website.
 
+## v1.14.0 - Variable Math, Monetization & Schedule Tools
+
+This release adds 23 functions for safer variable updates, purchases and schedules.
+
+### New Functions
+
+- **Safe counters**: `ZincrVar`, `ZdecrVar`, `ZincrUserVar` and `ZdecrUserVar` change a number in one step, so two commands running at once cannot overwrite each other. `ZtransferVar{name;fromID;toID;amount}` moves an amount between two users and fails if the sender has too little.
+- **Variable tools**: `ZcopyVar`, `ZrenameVar`, `ZswapVars`, `ZuserVarList`, `ZserverVarList`, `ZuserVarCount` and `ZvarExpire{name;duration;scope?;userID?}`, which deletes a variable after a duration.
+- **Monetization**: `ZentitlementList`, `ZsubscriptionStatus`, `ZskuName`, `ZcreateTestEntitlement`, `ZdeleteTestEntitlement`, `ZconsumeEntitlement` and `ZpremiumButton`, which adds a purchase button.
+- **Schedules**: `ZscheduleCount`, `ZscheduleInfo`, `ZscheduleRunNow` and `ZscheduleReschedule`.
+
 ## v1.13.0 - Flow Control, HTTP, Colors & Embed Tools
 
 This release adds 53 functions: loops with break and continue, a switch, HTTP request options, color tools, embed JSON and AI helpers.
