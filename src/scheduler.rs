@@ -21,6 +21,7 @@ pub fn start(bot: Bot, ctx: Context) {
         loop {
             tokio::time::sleep(Duration::from_secs(CHECK_INTERVAL_SECS)).await;
             run_due(&bot, &ctx).await;
+            crate::db::expire_vars(&bot.db).await;
             if ticks % CLEANUP_EVERY_TICKS == 0 {
                 crate::db::cleanup_old_trackers(&bot.db).await;
             }
