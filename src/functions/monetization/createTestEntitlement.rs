@@ -18,3 +18,21 @@ fn go(args: &[String], ctx: &DiscordContext) -> Result<String, String> {
             ))
         }
     };
+    let body = crate::functions::monetization::helpers::call(
+        ctx,
+        "POST",
+        "/applications/@me/entitlements",
+        vec![],
+        Some(
+            serde_json::json!({"sku_id": skuID.to_string(), "owner_id": ownerID.to_string(), "owner_type": owner_type}),
+        ),
+    )?;
+    Ok(body["id"].as_str().unwrap_or_default().to_string())
+}
+
+pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
+    match go(&args, ctx) {
+        Ok(value) => FnOutput::Text(value),
+        Err(message) => FnOutput::error("createTestEntitlement", message),
+    }
+}
