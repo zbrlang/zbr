@@ -3591,6 +3591,80 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
         },
     );
     registry.insert(
+        "incrVar".to_string(),
+        FnMeta {
+            func: variables::incrVar::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "decrVar".to_string(),
+        FnMeta {
+            func: variables::decrVar::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "incrUserVar".to_string(),
+        FnMeta {
+            func: variables::incrUserVar::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "decrUserVar".to_string(),
+        FnMeta {
+            func: variables::decrUserVar::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "transferVar".to_string(),
+        FnMeta {
+            func: variables::transferVar::run,
+            min_args: 4,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "copyVar".to_string(),
+        FnMeta {
+            func: variables::copyVar::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "renameVar".to_string(),
+        FnMeta {
+            func: variables::renameVar::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "swapVars".to_string(),
+        FnMeta {
+            func: variables::swapVars::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "userVarList".to_string(),
+        FnMeta {
+            func: variables::userVarList::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "serverVarList".to_string(),
+    registry.insert(
         "userStatus".to_string(),
         FnMeta {
             func: users::userStatus::run,
