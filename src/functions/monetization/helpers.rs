@@ -22,3 +22,25 @@ pub fn call(
                 .header("Authorization", &token)
                 .query(&query);
             if let Some(b) = body {
+                request = request.json(&b);
+            }
+            let response = request
+                .send()
+                .await
+                .map_err(|e| format!("HTTP error: {}", e))?;
+            let status = response.status();
+            let text = response
+                .text()
+                .await
+                .map_err(|e| format!("response error: {}", e))?;
+            if !status.is_success() {
+                let short: String = text.chars().take(200).collect();
+                return Err(format!("Discord answered {}: {}", status, short));
+            }
+            if text.trim().is_empty() {
+                return Ok(serde_json::Value::Null);
+            }
+            serde_json::from_str(&text).map_err(|e| format!("response error: {}", e))
+        })
+    })
+}
