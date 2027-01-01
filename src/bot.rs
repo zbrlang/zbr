@@ -2531,11 +2531,18 @@ fn build_components(data: &ComponentData) -> Vec<CreateActionRow> {
 
             let mut b = if btn.style == "link" {
                 CreateButton::new_link(&btn.custom_id)
+            } else if btn.style == "premium" {
+                CreateButton::new_premium(crate::ids::new::<serenity::model::id::SkuId>(
+                    btn.custom_id.parse::<u64>().unwrap_or(1),
+                ))
             } else {
                 CreateButton::new(&btn.custom_id).style(style)
             };
 
-            b = b.label(&btn.label).disabled(btn.disabled);
+            if btn.style != "premium" {
+                b = b.label(&btn.label);
+            }
+            b = b.disabled(btn.disabled);
 
             if let Some(emoji_str) = &btn.emoji {
                 if let Ok(id) = emoji_str.parse::<u64>() {
