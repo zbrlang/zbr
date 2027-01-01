@@ -1052,3 +1052,43 @@ pub async fn adjust_var(
         guild_id.to_string(),
         user_id.to_string(),
         name.to_string(),
+    );
+    in_transaction(pool, move |conn| {
+        Box::pin(async move {
+            let current = variable_number(
+                &read_var_row(conn, &scope, &bot_id, &guild_id, &user_id, &name).await?,
+            )?;
+            let updated = current + delta;
+            if !updated.is_finite() {
+                return Err("the result is too large".to_string());
+            }
+            let text = crate::functions::argtools::fmt_num(updated);
+            write_var_row(conn, &scope, &bot_id, &guild_id, &user_id, &name, &text).await?;
+            Ok(text)
+        })
+    })
+    .await
+}
+
+pub async fn transfer_user_var(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+    from_id: &str,
+    to_id: &str,
+    amount: f64,
+) -> Result<(String, String), String> {
+    let (bot_id, guild_id, name, from_id, to_id) = (
+        bot_id.to_string(),
+        guild_id.to_string(),
+        name.to_string(),
+        from_id.to_string(),
+        to_id.to_string(),
+    );
+    in_transaction(pool, move |conn| {
+        Box::pin(async move {
+            let from_now = variable_number(
+                &read_var_row(conn, "user", &bot_id, &guild_id, &from_id, &name).await?,
+            )?;
+            let to_now = variable_number(
