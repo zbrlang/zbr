@@ -79,6 +79,23 @@ pub async fn connect() -> SqlitePool {
 
     sqlx::query(
         "
+        CREATE TABLE IF NOT EXISTS var_expiry (
+            bot_id TEXT NOT NULL,
+            scope TEXT NOT NULL,
+            guild_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            name TEXT NOT NULL,
+            expires_at INTEGER NOT NULL,
+            PRIMARY KEY (bot_id, scope, guild_id, user_id, name)
+        )
+    ",
+    )
+    .execute(&pool)
+    .await
+    .expect("Failed to create var_expiry table");
+
+    sqlx::query(
+        "
         CREATE TABLE IF NOT EXISTS user_cooldowns (
             bot_id TEXT NOT NULL,
             guild_id TEXT NOT NULL,
