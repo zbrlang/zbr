@@ -25,3 +25,28 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     crate::db::set_schedule_next_run(
                         &db,
                         &bot_id,
+                        &guild_id,
+                        &name,
+                        chrono::Utc::now().timestamp(),
+                    )
+                    .await?;
+                    Ok(Some(true))
+                }
+            }
+        })
+    });
+    match result {
+        Ok(Some(true)) => FnOutput::Empty,
+        Ok(Some(false)) => {
+            FnOutput::error("scheduleRunNow", format!("schedule '{}' is paused", name))
+        }
+        Ok(None) => FnOutput::error(
+            "scheduleRunNow",
+            crate::error_messages::not_found("schedule", &name),
+        ),
+        Err(e) => FnOutput::error(
+            "scheduleRunNow",
+            crate::error_messages::action_failed_reason("update schedule", &e.to_string()),
+        ),
+    }
+}
