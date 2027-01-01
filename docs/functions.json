@@ -3058,6 +3058,31 @@
     "example": "ZcreateServerTemplate{My Template;Cool server layout}"
   },
   {
+    "name": "ZcreateTestEntitlement",
+    "description": "Gives a user or a server a free test entitlement for a SKU so you can try purchase flows. Returns the entitlement ID. Delete it with ZdeleteTestEntitlement.",
+    "syntax": "ZcreateTestEntitlement{skuID;ownerID;ownerType?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "skuID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "ownerID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "ownerType",
+        "type": "string",
+        "required": false,
+        "default": "user"
+      }
+    ],
+    "example": "ZcreateTestEntitlement{123456789012345678;234567890123456789}"
+  },
+  {
     "name": "ZcreationDate",
     "description": "Returns the creation date derived from any Discord snowflake ID, formatted according to the optional format string.",
     "syntax": "ZcreationDate{id?;format?}",
@@ -3220,6 +3245,51 @@
       }
     ],
     "example": "ZdecimalToHex{}"
+  },
+  {
+    "name": "ZdecrUserVar",
+    "description": "Subtracts from a user variable in one safe step and returns the new value. It uses the person who ran the command unless you pass a user.",
+    "syntax": "ZdecrUserVar{name;amount?;userID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": false
+      }
+    ],
+    "example": "ZdecrUserVar{coins;10}"
+  },
+  {
+    "name": "ZdecrVar",
+    "description": "Subtracts from a global variable in one safe step and returns the new value.",
+    "syntax": "ZdecrVar{name;amount?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "required": false,
+        "default": "1"
+      }
+    ],
+    "example": "ZdecrVar{lives}"
   },
   {
     "name": "Zdefer",
@@ -3397,6 +3467,20 @@
       }
     ],
     "example": "ZdeleteSticker{1234567890123456789}"
+  },
+  {
+    "name": "ZdeleteTestEntitlement",
+    "description": "Removes a test entitlement that was made with ZcreateTestEntitlement.",
+    "syntax": "ZdeleteTestEntitlement{entitlementID}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "entitlementID",
+        "type": "snowflake",
+        "required": true
+      }
+    ],
+    "example": "ZdeleteTestEntitlement{123456789012345678}"
   },
   {
     "name": "ZdeleteWebhookMessage",
