@@ -50,3 +50,54 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
                     "scheduleReschedule",
                     format!("duration must be at least {} seconds", MIN_INTERVAL_SECS),
                 );
+            }
+            (seconds.to_string(), now + seconds)
+        }
+        "cron" => {
+            let cron = match parse_cron(&spec) {
+                Ok(c) => c,
+                Err(e) => return FnOutput::error("scheduleReschedule", e),
+            };
+            match cron.next_after(now, parse_timezone(&schedule.timezone)) {
+                Some(next) => (spec.clone(), next),
+                None => {
+                    return FnOutput::error("scheduleReschedule", "that cron expression never runs")
+                }
+            }
+        }
+        _ => {
+            let at = if spec.chars().all(|c| c.is_ascii_digit()) {
+                match spec.parse::<i64>() {
+                    Ok(t) => t,
+                    Err(_) => {
+                        return FnOutput::error(
+                            "scheduleReschedule",
+                            crate::error_messages::expected_integer(2, "spec", &spec),
+                        )
+                    }
+                }
+            } else {
+                match crate::functions::cooldown::helpers::parse_duration(&spec) {
+                    Ok(s) => now.saturating_add(s),
+                    Err(e) => return FnOutput::error("scheduleReschedule", e),
+                }
+            };
+            if at <= now {
+                return FnOutput::error("scheduleReschedule", "time must be in the future");
+            }
+            (at.to_string(), at)
+        }
+    };
+    let result = tokio::task::block_in_place(|| {
+        tokio::runtime::Handle::current().block_on(crate::db::update_schedule_spec(
+            &db, &bot_id, &guild_id, &name, &stored, next_run,
+        ))
+    });
+    match result {
+        Ok(_) => FnOutput::Empty,
+        Err(e) => FnOutput::error(
+            "scheduleReschedule",
+            crate::error_messages::action_failed_reason("update schedule", &e.to_string()),
+        ),
+    }
+}
