@@ -133,11 +133,13 @@ ZcommandName - bot
 ZcommandPrefix - context
 ZcommandsCount - bot
 ZcommandTrigger - bot
+ZconsumeEntitlement - monetization
 Zcontainer - componentsV2
 ZcontainsAll - string
 ZcontainsAny - string
 ZcontinueLoop - loops
 Zcooldown - cooldown
+ZcopyVar - variables
 Zcosine - math
 ZcountdownText - time
 ZcountOccurrences - string
@@ -151,6 +153,7 @@ ZcreateInviteWithRoles - invites
 ZcreatePost - forums
 ZcreateRole - roles
 ZcreateServerTemplate - templates
+ZcreateTestEntitlement - monetization
 ZcreationDate - users
 ZcropText - string
 ZcurrencyFormat - math
@@ -162,6 +165,8 @@ Zday - time
 ZdaysInMonth - time
 Zdeafen - moderation
 ZdecimalToHex - math
+ZdecrUserVar - variables
+ZdecrVar - variables
 Zdefer - components
 Zdegrees - math
 Zdelay - runtime
@@ -174,6 +179,7 @@ ZdeleteMessage - message
 ZdeleteRole - roles
 ZdeleteServerTemplate - templates
 ZdeleteSticker - stickers
+ZdeleteTestEntitlement - monetization
 ZdeleteWebhookMessage - webhooks
 Zdescription - embeds
 Zdice - random
@@ -212,6 +218,7 @@ ZemoteCount - emojis
 Zenabled - bot
 ZendOfDay - time
 ZendsWith - string
+ZentitlementList - monetization
 Zentitlements - utility
 Zentropy - utility
 Zephemeral - message
@@ -333,6 +340,8 @@ Zif - control
 ZignoreChannels - permissions
 Zimage - embeds
 ZimageAnalyze - ai
+ZincrUserVar - variables
+ZincrVar - variables
 ZindexOf - string
 ZinputValue - components
 ZintToHex - utility
@@ -542,6 +551,7 @@ ZpollGet - polls
 ZpollSend - polls
 ZpostTags - forums
 Zpow - math
+ZpremiumButton - monetization
 ZprogressBar - utility
 ZpublishMessage - message
 Zradians - math
@@ -575,6 +585,7 @@ ZremoveEmojis - string
 ZremoveField - embeds
 ZremoveLinks - string
 ZremoveSplitTextElement - textsplit
+ZrenameVar - variables
 Zrepeat - loops
 ZrepeatText - string
 ZreplaceText - string
@@ -605,16 +616,20 @@ Zrot13 - string
 Zround - math
 ZrulesChannelID - channels
 ZscheduleCancel - schedule
+ZscheduleCount - schedule
 ZscheduleCron - schedule
 ZscheduleData - schedule
 ZscheduleEvery - schedule
 ZscheduleExists - schedule
+ZscheduleInfo - schedule
 ZscheduleList - schedule
 ZscheduleName - schedule
 ZscheduleNext - schedule
 ZscheduleOnce - schedule
 ZschedulePause - schedule
+ZscheduleReschedule - schedule
 ZscheduleResume - schedule
+ZscheduleRunNow - schedule
 Zsecond - time
 Zsection - componentsV2
 ZselectOptionV2 - componentsV2
@@ -643,6 +658,7 @@ ZserverRoles - roles
 ZserverSplash - servers
 ZserverStickers - stickers
 ZserverTemplates - templates
+ZserverVarList - variables
 ZserverVerificationLevel - servers
 ZsetChannelVar - variables
 ZsetPostTags - forums
@@ -656,6 +672,7 @@ Zsha512 - utility
 Zsign - math
 Zsimilarity - string
 Zsine - math
+ZskuName - monetization
 Zskus - utility
 ZslashCommandsCount - bot
 ZslashID - bot
@@ -698,12 +715,14 @@ ZstickerName - stickers
 Zstop - errors
 ZstripMarkdown - string
 Zsub - math
+ZsubscriptionStatus - monetization
 Zsubstring - string
 ZsubtractTime - time
 Zsum - math
 ZsuppressEmbeds - message
 ZsuppressErrors - errors
 ZswapCase - string
+ZswapVars - variables
 Zswitch - control
 ZsyncPerms - channels
 ZsyncServerTemplate - templates
@@ -742,6 +761,7 @@ ZtitleURL - embeds
 ZtoBinary - math
 ZtoOrdinal - time
 ZtotalShards - bot
+ZtransferVar - variables
 ZtrimContent - string
 ZtrimSpace - string
 Ztruncate - math
@@ -783,12 +803,15 @@ ZuserServerDeafened - voice
 ZuserServerMuted - voice
 ZuserStatus - users
 ZuserStreaming - voice
+ZuserVarCount - variables
+ZuserVarList - variables
 ZuserVoiceChannel - voice
 Zuuid - utility
 Zvalidate - utility
 Zvar - variables
 ZvarExistError - variables
 ZvarExists - variables
+ZvarExpire - variables
 Zvariance - math
 ZvoiceBitrate - voice
 ZvoiceEmpty - voice
