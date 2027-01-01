@@ -13739,6 +13739,35 @@
     "example": "ZtotalShards{}"
   },
   {
+    "name": "ZtransferVar",
+    "description": "Moves an amount of a user variable from one user to another in one safe step. It fails if the sender does not have enough. Returns the new amounts as JSON.",
+    "syntax": "ZtransferVar{name;fromID;toID;amount}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "fromID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "toID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "example": "ZtransferVar{coins;123456789012345678;234567890123456789;50}"
+  },
+  {
     "name": "ZtrimContent",
     "description": "Collapses multiple consecutive spaces into a single space and trims leading and trailing whitespace.",
     "syntax": "ZtrimContent{text}",
@@ -14444,6 +14473,34 @@
     "example": "ZuserStreaming{123456789012345678}"
   },
   {
+    "name": "ZuserVarCount",
+    "description": "Counts how many users in this server have a value stored for a user variable.",
+    "syntax": "ZuserVarCount{name}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZuserVarCount{coins}"
+  },
+  {
+    "name": "ZuserVarList",
+    "description": "Returns every variable stored for a user in this server as a JSON object. It uses the person who ran the command unless you pass a user.",
+    "syntax": "ZuserVarList{userID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": false
+      }
+    ],
+    "example": "ZuserVarList{123456789012345678}"
+  },
+  {
     "name": "ZuserVoiceChannel",
     "description": "Returns the ID of the voice channel the specified user is in, or an empty string if they are not in voice.",
     "syntax": "ZuserVoiceChannel{userID?}",
@@ -14551,6 +14608,36 @@
       }
     ],
     "example": "ZvarExists{maintenance_mode}"
+  },
+  {
+    "name": "ZvarExpire",
+    "description": "Makes a variable delete itself after a duration such as 1h or 7d. The scope is global, server or user. It is checked every few seconds, and the variable is removed even if its value changed in between.",
+    "syntax": "ZvarExpire{name;duration;scope?;userID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "scope",
+        "type": "string",
+        "required": false,
+        "default": "global"
+      },
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": false
+      }
+    ],
+    "example": "ZvarExpire{boost;1h;user}"
   },
   {
     "name": "Zvariance",
