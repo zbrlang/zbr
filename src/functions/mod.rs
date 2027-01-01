@@ -2,6 +2,7 @@
 
 pub mod actions;
 pub mod argtools;
+pub mod monetization;
 pub mod audit;
 pub mod blacklists;
 pub mod bot;
