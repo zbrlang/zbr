@@ -11,3 +11,7 @@ pub mod scheduleNext;
 pub mod scheduleOnce;
 pub mod schedulePause;
 pub mod scheduleResume;
+pub mod scheduleCount;
+pub mod scheduleInfo;
+pub mod scheduleRunNow;
+pub mod scheduleReschedule;
