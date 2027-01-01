@@ -12941,6 +12941,25 @@
     "example": "Zsub{10;3;2}"
   },
   {
+    "name": "ZsubscriptionStatus",
+    "description": "Returns active if the user has a current purchase or subscription, expired if they only have ended ones, or none. Pass a SKU to check just that one.",
+    "syntax": "ZsubscriptionStatus{userID;skuID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": true
+      },
+      {
+        "name": "skuID",
+        "type": "snowflake",
+        "required": false
+      }
+    ],
+    "example": "ZsubscriptionStatus{123456789012345678;234567890123456789}"
+  },
+  {
     "name": "Zsubstring",
     "description": "Returns a portion of the text starting at a 1-based character position, optionally limited to a specified length.",
     "syntax": "Zsubstring{text;start;length?}",
@@ -13048,6 +13067,25 @@
       }
     ],
     "example": "ZswapCase{Hello World}"
+  },
+  {
+    "name": "ZswapVars",
+    "description": "Swaps the values of two global variables in one safe step.",
+    "syntax": "ZswapVars{first;second}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "first",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "second",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZswapVars{first;second}"
   },
   {
     "name": "Zswitch",
