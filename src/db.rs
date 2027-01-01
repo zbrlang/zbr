@@ -972,3 +972,83 @@ async fn read_var_row(
     };
     row.map(|v| v.unwrap_or_default()).map_err(|e| e.to_string())
 }
+
+async fn write_var_row(
+    conn: &mut sqlx::SqliteConnection,
+    scope: &str,
+    bot_id: &str,
+    guild_id: &str,
+    user_id: &str,
+    name: &str,
+    value: &str,
+) -> Result<(), String> {
+    let result = if scope == "user" {
+        sqlx::query(
+            "INSERT INTO user_vars (bot_id, guild_id, user_id, name, value)
+             VALUES (?, ?, ?, ?, ?)
+             ON CONFLICT(bot_id, guild_id, user_id, name) DO UPDATE SET value=excluded.value",
+        )
+        .bind(bot_id)
+        .bind(guild_id)
+        .bind(user_id)
+        .bind(name)
+        .bind(value)
+        .execute(&mut *conn)
+        .await
+    } else {
+        sqlx::query(
+            "INSERT INTO global_vars (bot_id, name, value)
+             VALUES (?, ?, ?)
+             ON CONFLICT(bot_id, name) DO UPDATE SET value=excluded.value",
+        )
+        .bind(bot_id)
+        .bind(name)
+        .bind(value)
+        .execute(&mut *conn)
+        .await
+    };
+    result.map(|_| ()).map_err(|e| e.to_string())
+}
+
+async fn in_transaction<T, F>(pool: &SqlitePool, work: F) -> Result<T, String>
+where
+    F: for<'c> FnOnce(
+        &'c mut sqlx::SqliteConnection,
+    )
+        -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, String>> + Send + 'c>>,
+{
+    let mut conn = pool.acquire().await.map_err(|e| e.to_string())?;
+    sqlx::query("BEGIN IMMEDIATE")
+        .execute(&mut *conn)
+        .await
+        .map_err(|e| e.to_string())?;
+    match work(&mut conn).await {
+        Ok(v) => {
+            sqlx::query("COMMIT")
+                .execute(&mut *conn)
+                .await
+                .map_err(|e| e.to_string())?;
+            Ok(v)
+        }
+        Err(e) => {
+            let _ = sqlx::query("ROLLBACK").execute(&mut *conn).await;
+            Err(e)
+        }
+    }
+}
+
+pub async fn adjust_var(
+    pool: &SqlitePool,
+    scope: &str,
+    bot_id: &str,
+    guild_id: &str,
+    user_id: &str,
+    name: &str,
+    delta: f64,
+) -> Result<String, String> {
+    let (scope, bot_id, guild_id, user_id, name) = (
+        scope.to_string(),
+        bot_id.to_string(),
+        guild_id.to_string(),
+        user_id.to_string(),
+        name.to_string(),
