@@ -142,6 +142,11 @@ jobs:
         run: |
           VERSION=${{ steps.tag_version.outputs.VERSION }}
           for pkg in packages/zbr-*; do
+            name=@zbrlang/$(basename $pkg)
+            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
+              echo "$name@$VERSION is already published, skipping"
+              continue
+            fi
             cd $pkg
             npm pkg set version=$VERSION
             npm publish --access public
@@ -158,6 +163,10 @@ jobs:
           npm pkg set optionalDependencies.@zbrlang/zbr-darwin-arm64=$VERSION
           npm pkg set optionalDependencies.@zbrlang/zbr-windows-x64=$VERSION
           npm pkg set optionalDependencies.@zbrlang/zbr-windows-arm64=$VERSION
+          if npm view "@zbrlang/zbr@$VERSION" version >/dev/null 2>&1; then
+            echo "@zbrlang/zbr@$VERSION is already published, skipping"
+            exit 0
+          fi
           npm publish --access public
 
   rebuild_hf_space:
