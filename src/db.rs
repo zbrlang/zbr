@@ -1092,3 +1092,43 @@ pub async fn transfer_user_var(
                 &read_var_row(conn, "user", &bot_id, &guild_id, &from_id, &name).await?,
             )?;
             let to_now = variable_number(
+                &read_var_row(conn, "user", &bot_id, &guild_id, &to_id, &name).await?,
+            )?;
+            if from_now < amount {
+                return Err(format!(
+                    "the sender only has {}, which is less than {}",
+                    crate::functions::argtools::fmt_num(from_now),
+                    crate::functions::argtools::fmt_num(amount)
+                ));
+            }
+            let from_text = crate::functions::argtools::fmt_num(from_now - amount);
+            let to_text = crate::functions::argtools::fmt_num(to_now + amount);
+            write_var_row(conn, "user", &bot_id, &guild_id, &from_id, &name, &from_text).await?;
+            write_var_row(conn, "user", &bot_id, &guild_id, &to_id, &name, &to_text).await?;
+            Ok((from_text, to_text))
+        })
+    })
+    .await
+}
+
+pub async fn copy_global_var(
+    pool: &SqlitePool,
+    bot_id: &str,
+    from: &str,
+    to: &str,
+    remove_source: bool,
+    overwrite: bool,
+) -> Result<(), String> {
+    let (bot_id, from, to) = (bot_id.to_string(), from.to_string(), to.to_string());
+    in_transaction(pool, move |conn| {
+        Box::pin(async move {
+            let exists: i64 =
+                sqlx::query_scalar("SELECT COUNT(*) FROM global_vars WHERE bot_id=? AND name=?")
+                    .bind(&bot_id)
+                    .bind(&from)
+                    .fetch_one(&mut *conn)
+                    .await
+                    .map_err(|e| e.to_string())?;
+            if exists == 0 {
+                return Err(format!("the variable \"{}\" does not exist", from));
+            }
