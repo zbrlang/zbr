@@ -11238,6 +11238,20 @@
     "example": "ZscheduleExists{morning}"
   },
   {
+    "name": "ZscheduleInfo",
+    "description": "Returns the details of a schedule as JSON: its kind, spec, channel, timezone, next run, whether it is paused and its data.",
+    "syntax": "ZscheduleInfo{name}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZscheduleInfo{daily}"
+  },
+  {
     "name": "ZscheduleList",
     "description": "Returns the names of all schedules in the server.",
     "syntax": "ZscheduleList{separator?}",
@@ -11323,6 +11337,25 @@
       }
     ],
     "example": "ZschedulePause{morning}"
+  },
+  {
+    "name": "ZscheduleReschedule",
+    "description": "Changes when an existing schedule runs, keeping its name, channel and data. The spec is a duration for every-schedules, a cron expression for cron schedules and a time for one-time schedules.",
+    "syntax": "ZscheduleReschedule{name;spec}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "spec",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZscheduleReschedule{daily;12h}"
   },
   {
     "name": "ZscheduleResume",
