@@ -21,3 +21,25 @@ fn go(args: &[String], ctx: &DiscordContext) -> Result<String, String> {
         !e["deleted"].as_bool().unwrap_or(false)
             && !e["consumed"].as_bool().unwrap_or(false)
             && match e["ends_at"].as_str() {
+                None => true,
+                Some(t) => chrono::DateTime::parse_from_rfc3339(t)
+                    .map(|d| d > now)
+                    .unwrap_or(false),
+            }
+    });
+    Ok(if active {
+        "active"
+    } else if list.is_empty() {
+        "none"
+    } else {
+        "expired"
+    }
+    .to_string())
+}
+
+pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
+    match go(&args, ctx) {
+        Ok(value) => FnOutput::Text(value),
+        Err(message) => FnOutput::error("subscriptionStatus", message),
+    }
+}
