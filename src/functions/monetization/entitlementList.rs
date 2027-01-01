@@ -22,3 +22,26 @@ fn go(args: &[String], ctx: &DiscordContext) -> Result<String, String> {
         .as_array()
         .map(|a| {
             a.iter()
+                .map(|e| {
+                    serde_json::json!({
+                        "id": e["id"],
+                        "skuID": e["sku_id"],
+                        "userID": e["user_id"],
+                        "type": e["type"],
+                        "startsAt": e["starts_at"],
+                        "endsAt": e["ends_at"],
+                        "consumed": e["consumed"].as_bool().unwrap_or(false),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(serde_json::Value::Array(list).to_string())
+}
+
+pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
+    match go(&args, ctx) {
+        Ok(value) => FnOutput::Text(value),
+        Err(message) => FnOutput::error("entitlementList", message),
+    }
+}
