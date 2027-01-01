@@ -2228,4 +2228,48 @@ mod tests {
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn variables_schedule_monetization_helpers_work() {
+        let cases: Vec<(&str, &str)> = vec![
+            ("ZincrVar{hits}", "1"),
+            ("ZincrVar{hits;5}", "6"),
+            ("ZincrVar{hits;1.5}", "7.5"),
+            ("ZincrVar{hits;x}", "ERR"),
+            ("ZsetVar{word;hello}", ""),
+            ("ZincrVar{word}", "ERR"),
+            ("ZincrVar{}", "ERR"),
+            ("ZdecrVar{lives;3}", "-3"),
+            ("ZdecrVar{lives}", "-4"),
+            ("ZdecrVar{lives;x}", "ERR"),
+            ("ZincrUserVar{coins;10;111111111111111111}", "10"),
+            ("ZincrUserVar{coins;5;111111111111111111}", "15"),
+            ("ZincrUserVar{coins;1}", "1"),
+            ("ZincrUserVar{coins;1;abc}", "ERR"),
+            ("ZincrUserVar{}", "ERR"),
+            ("ZdecrUserVar{coins;3;111111111111111111}", "12"),
+            ("ZdecrUserVar{coins;x}", "ERR"),
+            ("ZtransferVar{coins;111111111111111111;222222222222222222;5}", "{\"from\":\"7\",\"to\":\"5\"}"),
+            ("ZtransferVar{coins;111111111111111111;222222222222222222;500}", "ERR"),
+            ("ZtransferVar{coins;111111111111111111;222222222222222222;-1}", "ERR"),
+            ("ZtransferVar{coins;111111111111111111;111111111111111111;1}", "ERR"),
+            ("ZtransferVar{coins;x;222222222222222222;1}", "ERR"),
+            ("ZtransferVar{coins;111111111111111111;222222222222222222}", "ERR"),
+            ("ZsetVar{va;1}", ""),
+            ("ZsetVar{vb;2}", ""),
+            ("ZcopyVar{va;vc}", ""),
+            ("ZgetVar{vc}", "1"),
+            ("ZcopyVar{nothere;vd}", "ERR"),
+            ("ZcopyVar{va}", "ERR"),
+            ("ZrenameVar{vc;vd}", ""),
+            ("ZgetVar{vd}", "1"),
+            ("ZgetVar{vc}", ""),
+            ("ZrenameVar{vd;va}", "ERR"),
+            ("ZrenameVar{nothere;ve}", "ERR"),
+            ("ZswapVars{va;vb}", ""),
+            ("ZgetVar{va}", "2"),
+            ("ZgetVar{vb}", "1"),
+            ("ZswapVars{va}", "ERR"),
+            ("ZsetUserVar{note;hi;333333333333333333}", ""),
+            ("ZuserVarList{333333333333333333}", "{\"note\":\"hi\"}"),
 }
