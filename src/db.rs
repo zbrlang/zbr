@@ -1252,3 +1252,78 @@ pub async fn set_var_expiry(
     .execute(pool)
     .await?;
     Ok(())
+}
+
+pub async fn expire_vars(pool: &SqlitePool) {
+    let now = chrono::Utc::now().timestamp();
+    let due = sqlx::query_as::<_, (String, String, String, String, String)>(
+        "SELECT bot_id, scope, guild_id, user_id, name FROM var_expiry WHERE expires_at<=?",
+    )
+    .bind(now)
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default();
+    for (bot_id, scope, guild_id, user_id, name) in due {
+        let removed = match scope.as_str() {
+            "user" => {
+                sqlx::query(
+                    "DELETE FROM user_vars WHERE bot_id=? AND guild_id=? AND user_id=? AND name=?",
+                )
+                .bind(&bot_id)
+                .bind(&guild_id)
+                .bind(&user_id)
+                .bind(&name)
+                .execute(pool)
+                .await
+            }
+            "server" => {
+                sqlx::query("DELETE FROM server_vars WHERE bot_id=? AND guild_id=? AND name=?")
+                    .bind(&bot_id)
+                    .bind(&guild_id)
+                    .bind(&name)
+                    .execute(pool)
+                    .await
+            }
+            _ => {
+                sqlx::query("DELETE FROM global_vars WHERE bot_id=? AND name=?")
+                    .bind(&bot_id)
+                    .bind(&name)
+                    .execute(pool)
+                    .await
+            }
+        };
+        if removed.is_ok() {
+            let _ = sqlx::query(
+                "DELETE FROM var_expiry WHERE bot_id=? AND scope=? AND guild_id=? AND user_id=? AND name=?",
+            )
+            .bind(&bot_id)
+            .bind(&scope)
+            .bind(&guild_id)
+            .bind(&user_id)
+            .bind(&name)
+            .execute(pool)
+            .await;
+        }
+    }
+}
+
+pub async fn update_schedule_spec(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+    spec: &str,
+    next_run: i64,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query(
+        "UPDATE schedules SET spec=?, next_run=? WHERE bot_id=? AND guild_id=? AND name=?",
+    )
+    .bind(spec)
+    .bind(next_run)
+    .bind(bot_id)
+    .bind(guild_id)
+    .bind(name)
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected() > 0)
+}
