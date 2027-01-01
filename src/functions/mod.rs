@@ -3701,6 +3701,79 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
             min_args: 1,
             max_args: 1,
         },
+    );
+    registry.insert(
+        "scheduleRunNow".to_string(),
+        FnMeta {
+            func: schedule::scheduleRunNow::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleReschedule".to_string(),
+        FnMeta {
+            func: schedule::scheduleReschedule::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "entitlementList".to_string(),
+        FnMeta {
+            func: monetization::entitlementList::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "skuName".to_string(),
+        FnMeta {
+            func: monetization::skuName::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "subscriptionStatus".to_string(),
+        FnMeta {
+            func: monetization::subscriptionStatus::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "createTestEntitlement".to_string(),
+        FnMeta {
+            func: monetization::createTestEntitlement::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "deleteTestEntitlement".to_string(),
+        FnMeta {
+            func: monetization::deleteTestEntitlement::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "consumeEntitlement".to_string(),
+        FnMeta {
+            func: monetization::consumeEntitlement::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "premiumButton".to_string(),
+        FnMeta {
+            func: monetization::premiumButton::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
     registry.insert(
         "userStatus".to_string(),
         FnMeta {
