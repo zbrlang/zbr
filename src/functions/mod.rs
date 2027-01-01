@@ -2,6 +2,7 @@
 
 pub mod actions;
 pub mod argtools;
+pub mod monetization;
 pub mod audit;
 pub mod blacklists;
 pub mod bot;
@@ -3587,6 +3588,190 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
             func: ai::aiModerate::run,
             min_args: 2,
             max_args: 3,
+        },
+    );
+    registry.insert(
+        "incrVar".to_string(),
+        FnMeta {
+            func: variables::incrVar::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "decrVar".to_string(),
+        FnMeta {
+            func: variables::decrVar::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "incrUserVar".to_string(),
+        FnMeta {
+            func: variables::incrUserVar::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "decrUserVar".to_string(),
+        FnMeta {
+            func: variables::decrUserVar::run,
+            min_args: 1,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "transferVar".to_string(),
+        FnMeta {
+            func: variables::transferVar::run,
+            min_args: 4,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "copyVar".to_string(),
+        FnMeta {
+            func: variables::copyVar::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "renameVar".to_string(),
+        FnMeta {
+            func: variables::renameVar::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "swapVars".to_string(),
+        FnMeta {
+            func: variables::swapVars::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "userVarList".to_string(),
+        FnMeta {
+            func: variables::userVarList::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "serverVarList".to_string(),
+        FnMeta {
+            func: variables::serverVarList::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "userVarCount".to_string(),
+        FnMeta {
+            func: variables::userVarCount::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "varExpire".to_string(),
+        FnMeta {
+            func: variables::varExpire::run,
+            min_args: 2,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "scheduleCount".to_string(),
+        FnMeta {
+            func: schedule::scheduleCount::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "scheduleInfo".to_string(),
+        FnMeta {
+            func: schedule::scheduleInfo::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleRunNow".to_string(),
+        FnMeta {
+            func: schedule::scheduleRunNow::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "scheduleReschedule".to_string(),
+        FnMeta {
+            func: schedule::scheduleReschedule::run,
+            min_args: 2,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "entitlementList".to_string(),
+        FnMeta {
+            func: monetization::entitlementList::run,
+            min_args: 0,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "skuName".to_string(),
+        FnMeta {
+            func: monetization::skuName::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "subscriptionStatus".to_string(),
+        FnMeta {
+            func: monetization::subscriptionStatus::run,
+            min_args: 1,
+            max_args: 2,
+        },
+    );
+    registry.insert(
+        "createTestEntitlement".to_string(),
+        FnMeta {
+            func: monetization::createTestEntitlement::run,
+            min_args: 2,
+            max_args: 3,
+        },
+    );
+    registry.insert(
+        "deleteTestEntitlement".to_string(),
+        FnMeta {
+            func: monetization::deleteTestEntitlement::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "consumeEntitlement".to_string(),
+        FnMeta {
+            func: monetization::consumeEntitlement::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "premiumButton".to_string(),
+        FnMeta {
+            func: monetization::premiumButton::run,
+            min_args: 1,
+            max_args: 2,
         },
     );
     registry.insert(
