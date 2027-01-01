@@ -22,3 +22,25 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
     });
     match result {
         Ok(Some(s)) => FnOutput::Text(
+            serde_json::json!({
+                "name": s.name,
+                "kind": s.kind,
+                "spec": s.spec,
+                "channelID": s.channel_id,
+                "timezone": s.timezone,
+                "nextRun": s.next_run,
+                "paused": s.paused,
+                "data": s.data,
+            })
+            .to_string(),
+        ),
+        Ok(None) => FnOutput::error(
+            "scheduleInfo",
+            crate::error_messages::not_found("schedule", &name),
+        ),
+        Err(e) => FnOutput::error(
+            "scheduleInfo",
+            crate::error_messages::action_failed_reason("read schedule", &e.to_string()),
+        ),
+    }
+}
