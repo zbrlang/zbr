@@ -1132,3 +1132,83 @@ pub async fn copy_global_var(
             if exists == 0 {
                 return Err(format!("the variable \"{}\" does not exist", from));
             }
+            if !overwrite {
+                let taken: i64 = sqlx::query_scalar(
+                    "SELECT COUNT(*) FROM global_vars WHERE bot_id=? AND name=?",
+                )
+                .bind(&bot_id)
+                .bind(&to)
+                .fetch_one(&mut *conn)
+                .await
+                .map_err(|e| e.to_string())?;
+                if taken > 0 {
+                    return Err(format!("the variable \"{}\" already exists", to));
+                }
+            }
+            let value = read_var_row(conn, "global", &bot_id, "", "", &from).await?;
+            write_var_row(conn, "global", &bot_id, "", "", &to, &value).await?;
+            if remove_source {
+                sqlx::query("DELETE FROM global_vars WHERE bot_id=? AND name=?")
+                    .bind(&bot_id)
+                    .bind(&from)
+                    .execute(&mut *conn)
+                    .await
+                    .map_err(|e| e.to_string())?;
+            }
+            Ok(())
+        })
+    })
+    .await
+}
+
+pub async fn swap_global_vars(
+    pool: &SqlitePool,
+    bot_id: &str,
+    first: &str,
+    second: &str,
+) -> Result<(), String> {
+    let (bot_id, first, second) = (bot_id.to_string(), first.to_string(), second.to_string());
+    in_transaction(pool, move |conn| {
+        Box::pin(async move {
+            let a = read_var_row(conn, "global", &bot_id, "", "", &first).await?;
+            let b = read_var_row(conn, "global", &bot_id, "", "", &second).await?;
+            write_var_row(conn, "global", &bot_id, "", "", &first, &b).await?;
+            write_var_row(conn, "global", &bot_id, "", "", &second, &a).await?;
+            Ok(())
+        })
+    })
+    .await
+}
+
+pub async fn list_user_vars(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    user_id: &str,
+) -> Vec<(String, String)> {
+    sqlx::query_as::<_, (String, String)>(
+        "SELECT name, value FROM user_vars WHERE bot_id=? AND guild_id=? AND user_id=? ORDER BY name",
+    )
+    .bind(bot_id)
+    .bind(guild_id)
+    .bind(user_id)
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default()
+}
+
+pub async fn list_server_vars(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+) -> Vec<(String, String)> {
+    sqlx::query_as::<_, (String, String)>(
+        "SELECT name, value FROM server_vars WHERE bot_id=? AND guild_id=? ORDER BY name",
+    )
+    .bind(bot_id)
+    .bind(guild_id)
+    .fetch_all(pool)
+    .await
+    .unwrap_or_default()
+}
+
