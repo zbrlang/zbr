@@ -3664,6 +3664,43 @@ pub fn register(registry: &mut HashMap<String, FnMeta>) {
     );
     registry.insert(
         "serverVarList".to_string(),
+        FnMeta {
+            func: variables::serverVarList::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "userVarCount".to_string(),
+        FnMeta {
+            func: variables::userVarCount::run,
+            min_args: 1,
+            max_args: 1,
+        },
+    );
+    registry.insert(
+        "varExpire".to_string(),
+        FnMeta {
+            func: variables::varExpire::run,
+            min_args: 2,
+            max_args: 4,
+        },
+    );
+    registry.insert(
+        "scheduleCount".to_string(),
+        FnMeta {
+            func: schedule::scheduleCount::run,
+            min_args: 0,
+            max_args: 0,
+        },
+    );
+    registry.insert(
+        "scheduleInfo".to_string(),
+        FnMeta {
+            func: schedule::scheduleInfo::run,
+            min_args: 1,
+            max_args: 1,
+        },
     registry.insert(
         "userStatus".to_string(),
         FnMeta {
