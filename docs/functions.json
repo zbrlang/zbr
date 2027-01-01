@@ -4332,6 +4332,20 @@
     "example": "ZendsWith{Hello World;World}"
   },
   {
+    "name": "ZentitlementList",
+    "description": "Returns a user's current purchases and subscriptions as a JSON array of id, skuID, userID, type, startsAt, endsAt and consumed.",
+    "syntax": "ZentitlementList{userID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": false
+      }
+    ],
+    "example": "ZentitlementList{123456789012345678}"
+  },
+  {
     "name": "Zentitlements",
     "description": "Returns the bot application's entitlements as a JSON array.",
     "syntax": "Zentitlements{}",
@@ -6294,6 +6308,51 @@
       }
     ],
     "example": "ZimageAnalyze{AIza...;https://example.com/image.png;What is in this image?}"
+  },
+  {
+    "name": "ZincrUserVar",
+    "description": "Adds to a user variable in one safe step and returns the new value. It uses the person who ran the command unless you pass a user.",
+    "syntax": "ZincrUserVar{name;amount?;userID?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "userID",
+        "type": "snowflake",
+        "required": false
+      }
+    ],
+    "example": "ZincrUserVar{coins;10}"
+  },
+  {
+    "name": "ZincrVar",
+    "description": "Adds to a global variable in one safe step and returns the new value. A variable that does not exist yet starts at 0.",
+    "syntax": "ZincrVar{name;amount?}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "required": false,
+        "default": "1"
+      }
+    ],
+    "example": "ZincrVar{visits}"
   },
   {
     "name": "ZindexOf",
