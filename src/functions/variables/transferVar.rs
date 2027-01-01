@@ -22,3 +22,26 @@ pub fn run(args: Vec<String>, ctx: &DiscordContext) -> FnOutput {
         varutil::database(ctx, "transferVar").map_err(|_| "no database available".to_string())
     );
     let guild = crate::tryf!(
+        "transferVar",
+        varutil::guild(ctx, "transferVar").map_err(|_| crate::error_messages::not_in_guild())
+    );
+    let bot_id = ctx.bot_id.clone();
+    let result = tokio::task::block_in_place(|| {
+        tokio::runtime::Handle::current().block_on(crate::db::transfer_user_var(
+            &db, &bot_id, &guild, &name, &from, &to, amount,
+        ))
+    });
+    match result {
+        Ok((from_now, to_now)) => {
+            varutil::forget(
+                ctx,
+                vec![
+                    varutil::user_key(ctx, &from, &name),
+                    varutil::user_key(ctx, &to, &name),
+                ],
+            );
+            FnOutput::Text(serde_json::json!({"from": from_now, "to": to_now}).to_string())
+        }
+        Err(e) => FnOutput::error("transferVar", e),
+    }
+}
