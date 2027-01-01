@@ -1212,3 +1212,43 @@ pub async fn list_server_vars(
     .unwrap_or_default()
 }
 
+pub async fn count_user_var_holders(
+    pool: &SqlitePool,
+    bot_id: &str,
+    guild_id: &str,
+    name: &str,
+) -> i64 {
+    sqlx::query_scalar(
+        "SELECT COUNT(*) FROM user_vars WHERE bot_id=? AND guild_id=? AND name=? AND value != ''",
+    )
+    .bind(bot_id)
+    .bind(guild_id)
+    .bind(name)
+    .fetch_one(pool)
+    .await
+    .unwrap_or(0)
+}
+
+pub async fn set_var_expiry(
+    pool: &SqlitePool,
+    bot_id: &str,
+    scope: &str,
+    guild_id: &str,
+    user_id: &str,
+    name: &str,
+    expires_at: i64,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO var_expiry (bot_id, scope, guild_id, user_id, name, expires_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(bot_id, scope, guild_id, user_id, name) DO UPDATE SET expires_at=excluded.expires_at",
+    )
+    .bind(bot_id)
+    .bind(scope)
+    .bind(guild_id)
+    .bind(user_id)
+    .bind(name)
+    .bind(expires_at)
+    .execute(pool)
+    .await?;
+    Ok(())
