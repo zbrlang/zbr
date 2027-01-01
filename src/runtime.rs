@@ -2316,4 +2316,48 @@ mod tests {
             ("ZsubscriptionStatus{abc}", "ERR"),
             ("ZsubscriptionStatus{}", "ERR"),
             ("ZsubscriptionStatus{123456789012345678;x}", "ERR"),
+            ("ZsubscriptionStatus{123456789012345678}", "ERR"),
+            ("ZcreateTestEntitlement{abc;1}", "ERR"),
+            ("ZcreateTestEntitlement{123456789012345678}", "ERR"),
+            ("ZcreateTestEntitlement{123456789012345678;234567890123456789;team}", "ERR"),
+            ("ZcreateTestEntitlement{123456789012345678;234567890123456789}", "ERR"),
+            ("ZdeleteTestEntitlement{abc}", "ERR"),
+            ("ZdeleteTestEntitlement{}", "ERR"),
+            ("ZdeleteTestEntitlement{123456789012345678}", "ERR"),
+            ("ZconsumeEntitlement{abc}", "ERR"),
+            ("ZconsumeEntitlement{}", "ERR"),
+            ("ZconsumeEntitlement{123456789012345678}", "ERR"),
+            ("ZpremiumButton{123456789012345678}", ""),
+            ("ZpremiumButton{abc}", "ERR"),
+            ("ZpremiumButton{}", "ERR"),
+        ];
+        let path = std::env::temp_dir().join(format!("zbr-variables_schedule_monetization_helpers_work-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        std::env::set_var("DATABASE_URL", format!("sqlite:{}", path.display()));
+        let mut shared = ctx();
+        shared.db = Some(Arc::new(crate::db::connect().await));
+        let mut failures = Vec::new();
+        for (line, want) in cases {
+            let context = shared.clone();
+            let mut got = String::new();
+            for part in line.split('\n') {
+                got = run_in(context.clone(), part);
+            }
+            let good = if want == "OK" {
+                !got.starts_with("error:")
+            } else if want == "ERR" {
+                got.starts_with("error:")
+            } else if let Some(prefix) = want.strip_prefix("PRE:") {
+                got.starts_with(prefix)
+            } else if let Some(options) = want.strip_prefix("ONEOF:") {
+                options.split('|').any(|option| option == got)
+            } else {
+                got == want
+            };
+            if !good {
+                failures.push(format!("{line} => {got:?} (wanted {want:?})"));
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
 }
