@@ -2643,6 +2643,20 @@
     "example": "ZcommandsCount{}"
   },
   {
+    "name": "ZconsumeEntitlement",
+    "description": "Marks a one-time purchase as used, so the user can buy that SKU again.",
+    "syntax": "ZconsumeEntitlement{entitlementID}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "entitlementID",
+        "type": "snowflake",
+        "required": true
+      }
+    ],
+    "example": "ZconsumeEntitlement{123456789012345678}"
+  },
+  {
     "name": "Zcontainer",
     "description": "A Components V2 container that groups components with an optional accent colour. Use none for no colour.",
     "syntax": "Zcontainer{color;component;...}",
@@ -2725,6 +2739,25 @@
       }
     ],
     "example": "Zcooldown{5m;You are on cooldown!}"
+  },
+  {
+    "name": "ZcopyVar",
+    "description": "Copies the value of a global variable into another global variable, replacing it.",
+    "syntax": "ZcopyVar{from;to}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "from",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZcopyVar{highscore;oldHighscore}"
   },
   {
     "name": "Zcosine",
