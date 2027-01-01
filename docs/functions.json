@@ -11372,6 +11372,20 @@
     "example": "ZscheduleResume{morning}"
   },
   {
+    "name": "ZscheduleRunNow",
+    "description": "Makes a schedule run at the next check, which is within a few seconds, without changing its normal times.",
+    "syntax": "ZscheduleRunNow{name}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "example": "ZscheduleRunNow{daily}"
+  },
+  {
     "name": "Zsecond",
     "description": "Returns the current second using the active timezone.",
     "syntax": "Zsecond{}",
@@ -11940,6 +11954,14 @@
     "example": "ZserverTemplates{}"
   },
   {
+    "name": "ZserverVarList",
+    "description": "Returns every variable stored for this server as a JSON object.",
+    "syntax": "ZserverVarList",
+    "variadic": false,
+    "arguments": [],
+    "example": "ZserverVarList"
+  },
+  {
     "name": "ZserverVerificationLevel",
     "description": "Returns the verification level of the current guild as a string such as none, low, medium, high, or very_high.",
     "syntax": "ZserverVerificationLevel{}",
@@ -12180,6 +12202,20 @@
       }
     ],
     "example": "Zsine{90;degrees}"
+  },
+  {
+    "name": "ZskuName",
+    "description": "Returns the name of one of the bot's SKUs.",
+    "syntax": "ZskuName{skuID}",
+    "variadic": false,
+    "arguments": [
+      {
+        "name": "skuID",
+        "type": "snowflake",
+        "required": true
+      }
+    ],
+    "example": "ZskuName{123456789012345678}"
   },
   {
     "name": "Zskus",
