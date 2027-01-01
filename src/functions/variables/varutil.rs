@@ -47,3 +47,50 @@ pub fn forget(ctx: &DiscordContext, keys: Vec<String>) {
     });
 }
 
+pub fn global_key(ctx: &DiscordContext, name: &str) -> String {
+    format!("global:{}:{}", name, ctx.bot_id)
+}
+
+pub fn user_key(ctx: &DiscordContext, user_id: &str, name: &str) -> String {
+    format!("user:{}:{}:{}:{}", ctx.guild_id, user_id, name, ctx.bot_id)
+}
+
+pub fn adjust(
+    ctx: &DiscordContext,
+    function: &str,
+    scope: &str,
+    user_id: &str,
+    name: &str,
+    delta: f64,
+) -> FnOutput {
+    let db = match database(ctx, function) {
+        Ok(d) => d,
+        Err(e) => return e,
+    };
+    let guild_id = if scope == "user" {
+        match guild(ctx, function) {
+            Ok(g) => g,
+            Err(e) => return e,
+        }
+    } else {
+        String::new()
+    };
+    let bot_id = ctx.bot_id.clone();
+    let result = tokio::task::block_in_place(|| {
+        tokio::runtime::Handle::current().block_on(crate::db::adjust_var(
+            &db, scope, &bot_id, &guild_id, user_id, name, delta,
+        ))
+    });
+    match result {
+        Ok(value) => {
+            let key = if scope == "user" {
+                user_key(ctx, user_id, name)
+            } else {
+                global_key(ctx, name)
+            };
+            forget(ctx, vec![key]);
+            FnOutput::Text(value)
+        }
+        Err(e) => FnOutput::error(function, e),
+    }
+}
